@@ -1,0 +1,59 @@
+# 执行器配置示例
+# 复制此配置到你的 application.yml 中
+
+app:
+  executor:
+    # 是否启用执行器功能
+    enabled: true
+    
+    # 线程池配置
+    thread-pool:
+      # 核心线程数，建议设置为CPU核心数
+      core-pool-size: 8
+      
+      # 最大线程数，建议设置为CPU核心数的2倍
+      max-pool-size: 16
+      
+      # 线程空闲时间（秒），超过核心线程数的线程在空闲时的最大存活时间
+      keep-alive-time: 60
+      
+      # 任务队列容量，根据任务量调整
+      queue-capacity: 1000
+      
+      # 线程名前缀，便于调试和监控
+      thread-name-prefix: "tylin-executor-"
+      
+      # 是否允许核心线程超时，设置为true时核心线程也会超时
+      allow-core-thread-time-out: false
+      
+      # 拒绝策略：abort(抛出异常)、caller_runs(调用者运行)、discard(丢弃)、discard_oldest(丢弃最旧)
+      rejection-policy: "caller_runs"
+    
+    # Disruptor配置
+    disruptor:
+      # Ring Buffer大小，必须是2的幂次方，建议根据任务量调整
+      buffer-size: 1024
+      
+      # 消费者线程数，建议设置为CPU核心数
+      consumer-threads: 8
+      
+      # 生产者类型：single(单生产者)、multi(多生产者)
+      producer-type: "single"
+      
+      # 等待策略：
+      # blocking: 阻塞等待，CPU使用率低，延迟较高
+      # yielding: 让出CPU等待，CPU使用率中等，延迟中等
+      # sleeping: 睡眠等待，CPU使用率低，延迟较高
+      # busy_spin: 忙等待，CPU使用率高，延迟最低
+      wait-strategy: "blocking"
+      
+      # 是否启用多生产者模式
+      multi-producer: false
+
+# 日志配置示例
+logging:
+  level:
+    com.tylin.executor: DEBUG
+    com.lmax.disruptor: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

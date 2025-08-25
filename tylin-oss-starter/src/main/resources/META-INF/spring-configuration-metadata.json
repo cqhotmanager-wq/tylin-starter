@@ -1,0 +1,93 @@
+{
+  "groups": [
+    {
+      "name": "tylin.oss",
+      "type": "com.tylin.oss.config.OssProperties",
+      "sourceType": "com.tylin.oss.config.OssProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "tylin.oss.type",
+      "type": "java.lang.String",
+      "description": "OSS类型：aliyun, tencent, minio",
+      "defaultValue": "aliyun"
+    },
+    {
+      "name": "tylin.oss.aliyun.access-key-id",
+      "type": "java.lang.String",
+      "description": "阿里云OSS访问密钥ID"
+    },
+    {
+      "name": "tylin.oss.aliyun.access-key-secret",
+      "type": "java.lang.String",
+      "description": "阿里云OSS访问密钥Secret"
+    },
+    {
+      "name": "tylin.oss.aliyun.endpoint",
+      "type": "java.lang.String",
+      "description": "阿里云OSS服务端点"
+    },
+    {
+      "name": "tylin.oss.aliyun.bucket-name",
+      "type": "java.lang.String",
+      "description": "阿里云OSS存储桶名称"
+    },
+    {
+      "name": "tylin.oss.aliyun.region",
+      "type": "java.lang.String",
+      "description": "阿里云OSS区域"
+    },
+    {
+      "name": "tylin.oss.tencent.secret-id",
+      "type": "java.lang.String",
+      "description": "腾讯云COS访问密钥ID"
+    },
+    {
+      "name": "tylin.oss.tencent.secret-key",
+      "type": "java.lang.String",
+      "description": "腾讯云COS访问密钥Key"
+    },
+    {
+      "name": "tylin.oss.tencent.bucket-name",
+      "type": "java.lang.String",
+      "description": "腾讯云COS存储桶名称"
+    },
+    {
+      "name": "tylin.oss.tencent.region",
+      "type": "java.lang.String",
+      "description": "腾讯云COS区域"
+    },
+    {
+      "name": "tylin.oss.tencent.app-id",
+      "type": "java.lang.String",
+      "description": "腾讯云COS应用ID"
+    },
+    {
+      "name": "tylin.oss.minio.access-key",
+      "type": "java.lang.String",
+      "description": "MinIO访问密钥ID"
+    },
+    {
+      "name": "tylin.oss.minio.secret-key",
+      "type": "java.lang.String",
+      "description": "MinIO访问密钥Secret"
+    },
+    {
+      "name": "tylin.oss.minio.endpoint",
+      "type": "java.lang.String",
+      "description": "MinIO服务端点"
+    },
+    {
+      "name": "tylin.oss.minio.bucket-name",
+      "type": "java.lang.String",
+      "description": "MinIO存储桶名称"
+    },
+    {
+      "name": "tylin.oss.minio.secure",
+      "type": "java.lang.Boolean",
+      "description": "MinIO是否使用HTTPS",
+      "defaultValue": false
+    }
+  ]
+}
