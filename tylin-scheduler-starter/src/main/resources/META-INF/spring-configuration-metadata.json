@@ -1,0 +1,111 @@
+{
+  "groups": [
+    {
+      "name": "tylin.scheduler",
+      "type": "com.tylin.scheduler.config.SchedulerProperties",
+      "sourceType": "com.tylin.scheduler.config.SchedulerProperties"
+    },
+    {
+      "name": "tylin.scheduler.powerjob",
+      "type": "com.tylin.scheduler.config.SchedulerProperties$PowerJobProperties",
+      "sourceType": "com.tylin.scheduler.config.SchedulerProperties$PowerJobProperties"
+    },
+    {
+      "name": "tylin.scheduler.simple-task",
+      "type": "com.tylin.scheduler.config.SchedulerProperties$SimpleTaskProperties",
+      "sourceType": "com.tylin.scheduler.config.SchedulerProperties$SimpleTaskProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "tylin.scheduler.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用调度器",
+      "defaultValue": true
+    },
+    {
+      "name": "tylin.scheduler.powerjob.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用PowerJob",
+      "defaultValue": true
+    },
+    {
+      "name": "tylin.scheduler.powerjob.server-address",
+      "type": "java.lang.String",
+      "description": "PowerJob服务器地址",
+      "defaultValue": "127.0.0.1:7700"
+    },
+    {
+      "name": "tylin.scheduler.powerjob.app-name",
+      "type": "java.lang.String",
+      "description": "应用名称",
+      "defaultValue": "tylin-scheduler"
+    },
+    {
+      "name": "tylin.scheduler.powerjob.port",
+      "type": "java.lang.Integer",
+      "description": "Worker端口",
+      "defaultValue": 27777
+    },
+         {
+       "name": "tylin.scheduler.powerjob.max-worker-count",
+       "type": "java.lang.Integer",
+       "description": "最大工作线程数",
+       "defaultValue": 4
+     },
+     {
+       "name": "tylin.scheduler.powerjob.app-type",
+       "type": "java.lang.String",
+       "description": "应用类型",
+       "defaultValue": "powerjob-worker"
+     },
+     {
+       "name": "tylin.scheduler.powerjob.test-mode",
+       "type": "java.lang.Boolean",
+       "description": "是否启用测试模式",
+       "defaultValue": false
+     },
+    {
+      "name": "tylin.scheduler.simple-task.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用简单定时任务",
+      "defaultValue": true
+    },
+    {
+      "name": "tylin.scheduler.simple-task.thread-pool-size",
+      "type": "java.lang.Integer",
+      "description": "线程池大小",
+      "defaultValue": 5
+    },
+    {
+      "name": "tylin.scheduler.simple-task.thread-name-prefix",
+      "type": "java.lang.String",
+      "description": "线程名称前缀",
+      "defaultValue": "simple-scheduler-"
+    },
+    {
+      "name": "tylin.scheduler.simple-task.wait-for-tasks-to-complete-on-shutdown",
+      "type": "java.lang.Boolean",
+      "description": "等待任务完成关闭",
+      "defaultValue": true
+    },
+    {
+      "name": "tylin.scheduler.simple-task.await-termination-seconds",
+      "type": "java.lang.Integer",
+      "description": "等待终止时间（秒）",
+      "defaultValue": 30
+    },
+    {
+      "name": "tylin.scheduler.simple-task.allow-core-thread-time-out",
+      "type": "java.lang.Boolean",
+      "description": "是否允许核心线程超时",
+      "defaultValue": true
+    },
+    {
+      "name": "tylin.scheduler.simple-task.core-thread-time-out",
+      "type": "java.lang.Integer",
+      "description": "核心线程超时时间（秒）",
+      "defaultValue": 60
+    }
+  ]
+}

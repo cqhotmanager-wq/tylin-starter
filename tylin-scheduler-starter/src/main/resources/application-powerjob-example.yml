@@ -1,0 +1,70 @@
+# PowerJob配置示例
+app:
+  scheduler:
+    # 是否启用调度器
+    enabled: true
+    
+    powerjob:
+      # 是否启用PowerJob
+      enabled: true
+      
+      # 应用名称
+      app-name: "app-scheduler-app"
+      
+      # Worker端口
+      port: 27777
+      
+      # PowerJob服务器地址列表
+      # 支持多个服务器地址配置，用于高可用部署
+      server-address:
+        - "127.0.0.1:7700"      # 主服务器
+        - "127.0.0.1:7701"      # 备用服务器1
+        - "127.0.0.1:7702"      # 备用服务器2
+      
+      # 协议类型（HTTP/HTTPS）
+      protocol: "HTTP"
+      
+      # 最大结果长度（字节）
+      max-result-length: 8192
+      
+      # 是否允许延迟连接服务器
+      allow-lazy-connect-server: false
+      
+      # 最大追加工作流上下文长度
+      max-appended-wf-context-length: 1024
+      
+      # 标签
+      tag: "app-worker"
+      
+      # 最大轻量级任务数量
+      max-lightweight-task-num: 100
+      
+      # 最大重量级任务数量
+      max-heavyweight-task-num: 10
+      
+      # 健康报告间隔（毫秒）
+      health-report-interval: 10000
+    
+    simple-task:
+      # 是否启用简单定时任务
+      enabled: true
+      
+      # 线程池大小
+      thread-pool-size: 5
+      
+      # 线程名称前缀
+      thread-name-prefix: "simple-scheduler-"
+      
+      # 核心线程超时时间（秒）
+      # 注意：此配置通过setKeepAliveTime和allowCoreThreadTimeOut实现
+      core-thread-time-out: 60
+      
+      # 等待终止时间（秒）
+      # 注意：此配置在shutdown时通过awaitTermination实现
+      await-termination-seconds: 30
+
+# 日志配置
+logging:
+  level:
+    com.tylin.scheduler: DEBUG
+    tech.powerjob: INFO
