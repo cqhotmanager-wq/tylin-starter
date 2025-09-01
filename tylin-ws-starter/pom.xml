@@ -7,10 +7,9 @@
         <version>1.0-SNAPSHOT</version>
     </parent>
     <groupId>com.tylin.ws</groupId>
-    <artifactId>tylin-ws-stater</artifactId>
+    <artifactId>tylin-ws-starter</artifactId>
     <name>tylin-ws-starter</name>
-    <description>WebSocket and SSE Push Service Starter</description>
-    <url>http://maven.apache.org</url>
+
     
     <dependencies>
         <!-- Spring Boot Starter Web -->
