@@ -1,0 +1,34 @@
+{
+  "properties": [
+    {
+      "name": "security.custom.permit-all-paths",
+      "type": "java.util.List<java.lang.String>",
+      "description": "需要放行的路径列表",
+      "defaultValue": ["/login", "/static/**", "/public/**"]
+    },
+    {
+      "name": "security.custom.user-service-class",
+      "type": "java.lang.String",
+      "description": "自定义用户服务类的全限定名",
+      "defaultValue": ""
+    },
+    {
+      "name": "security.custom.user.name",
+      "type": "java.lang.String",
+      "description": "默认用户名",
+      "defaultValue": "admin"
+    },
+    {
+      "name": "security.custom.user.password",
+      "type": "java.lang.String",
+      "description": "默认用户密码",
+      "defaultValue": "admin123"
+    },
+    {
+      "name": "security.custom.user.roles",
+      "type": "java.lang.String",
+      "description": "默认用户角色",
+      "defaultValue": "ADMIN"
+    }
+  ]
+}

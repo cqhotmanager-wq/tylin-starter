@@ -22,7 +22,7 @@ import java.util.concurrent.TimeUnit;
  */
 @Slf4j
 @Service
-@ConditionalOnProperty(name = "tylin.oss.type", havingValue = "minio")
+@ConditionalOnProperty(name = "app.oss.type", havingValue = "minio")
 public class MinioOssServiceImpl implements OssService {
 
     @Autowired

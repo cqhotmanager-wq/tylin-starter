@@ -23,7 +23,7 @@ import java.util.Date;
  */
 @Slf4j
 @Service
-@ConditionalOnProperty(name = "tylin.oss.type", havingValue = "aliyun")
+@ConditionalOnProperty(name = "app.oss.type", havingValue = "aliyun")
 public class AliyunOssServiceImpl implements OssService {
 
     @Autowired

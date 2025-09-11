@@ -1,0 +1,20 @@
+app:
+  security:
+    # 放行路径配置（必填）
+    permit-all-paths:
+      - /api/public/**
+      - /static/**
+      - /health
+      - /login
+      - /actuator/**
+    
+    # 自定义用户服务类（可选）
+    # 如果配置了此属性，将使用自定义的UserDetailsService
+    # 如果不配置，将使用默认的UserDetailsService
+    user-service-class: com.example.app.service.CustomUserService
+    
+    # 默认用户配置（当没有自定义用户服务时使用）
+    user:
+      name: admin
+      password: admin123
+      roles: ADMIN,USER

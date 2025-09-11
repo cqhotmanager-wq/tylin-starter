@@ -29,7 +29,7 @@ import java.util.Date;
  */
 @Slf4j
 @Service
-@ConditionalOnProperty(name = "tylin.oss.type", havingValue = "tencent")
+@ConditionalOnProperty(name = "app.oss.type", havingValue = "tencent")
 public class TencentOssServiceImpl implements OssService {
 
     @Autowired

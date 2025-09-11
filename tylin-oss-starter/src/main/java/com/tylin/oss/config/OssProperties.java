@@ -2,12 +2,14 @@ package com.tylin.oss.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.stereotype.Component;
 
 /**
  * OSS配置属性
  */
 @Data
-@ConfigurationProperties(prefix = "tylin.oss")
+@Component
+@ConfigurationProperties(prefix = "app.oss")
 public class OssProperties {
 
     /**
