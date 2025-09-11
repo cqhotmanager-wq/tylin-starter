@@ -6,12 +6,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
-import org.springframework.web.socket.config.annotation.EnableWebSocket;
-import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
-import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
-import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
-import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
-import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
+import org.springframework.web.socket.config.annotation.*;
 import org.springframework.web.socket.server.standard.ServletServerContainerFactoryBean;
 
 /**
@@ -30,7 +25,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
     
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        var handlerRegistration = registry.addHandler(webSocketHandler, properties.getEndpoint())
+        WebSocketHandlerRegistration handlerRegistration = registry.addHandler(webSocketHandler, properties.getEndpoint())
                 .setAllowedOrigins(properties.getAllowedOrigins());
         
         // 根据配置决定是否启用SockJS
@@ -74,7 +69,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
         
         @Override
         public void registerStompEndpoints(StompEndpointRegistry registry) {
-            var endpointRegistration = registry.addEndpoint(properties.getStompEndpoint())
+            StompWebSocketEndpointRegistration endpointRegistration = registry.addEndpoint(properties.getStompEndpoint())
                     .setAllowedOrigins(properties.getAllowedOrigins());
             
             // 根据配置决定是否启用SockJS

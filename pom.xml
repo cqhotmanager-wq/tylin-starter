@@ -16,6 +16,7 @@
         <module>tylin-scheduler-starter</module>
         <module>tylin-ws-starter</module>
         <module>tylin-workflow-starter</module>
+        <module>tylin-jwt-starter</module>
     </modules>
     <properties>
         <spring.boot.version>2.7.2</spring.boot.version>

@@ -44,7 +44,23 @@ flowable:
     password: 123456
     driver-class-name: com.mysql.cj.jdbc.Driver
     database-schema-update: true
+
+# Spring Boot Flowable 自动配置（推荐）
+spring:
+  flowable:
+    enabled: true
+    async-executor-enabled: true
+    async-executor-activate: true
+    async-executor-thread-pool-size: 10
+    async-executor-queue-size: 100
+    database-schema-update: true
+    history-level: full
+    job-executor-enabled: true
 ```
+
+**注意**：由于 Flowable 6.8.1 版本中某些方法可能不存在，建议使用 Spring Boot 的自动配置属性来配置异步执行器，而不是在代码中手动调用这些方法。
+
+**修复说明**：已修复 `setTransactionManager` 方法不存在的问题，现在使用 `SpringProcessEngineConfiguration` 来正确支持事务管理。
 
 ### 4. 使用示例
 
