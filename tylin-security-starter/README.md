@@ -1,23 +1,32 @@
-# Tylin Security Starter 使用说明
+# tylin-security-starter 集成 JWT 功能
 
-## 概述
+## 功能概述
 
-Tylin Security Starter 是一个基于 Spring Security 的自动配置模块，主要功能是实现 `UserDetailsService` 的动态加载，支持自定义用户服务或使用默认用户服务。
+`tylin-security-starter` 现已集成 `tylin-jwt-starter` 的JWT功能，提供完整的JSON格式认证解决方案。
 
-## 核心功能
+## 主要特性
 
-### 1. UserDetailsService 动态加载
-- **自定义用户服务**：通过配置 `user-service-class` 属性指定自定义的 `UserDetailsService` 实现类
-- **默认用户服务**：当没有配置自定义用户服务时，自动使用默认的 `UserDetailsService`，支持配置默认用户信息
+- ✅ **JWT Token 认证**: 基于JWT的无状态认证
+- ✅ **JSON 错误响应**: 统一的JSON格式错误处理
+- ✅ **自动配置**: 开箱即用的安全配置
+- ✅ **灵活配置**: 支持自定义用户服务和JWT参数
+- ✅ **模块化设计**: 专注于集成，不重复实现JWT功能
 
-### 2. 路径权限配置
-- 支持配置放行路径，无需认证即可访问
-- 使用 Ant 风格的路径模式匹配
+## 快速开始
 
-## 配置说明
+### 1. 添加依赖
 
-### 基础配置
+```xml
+<dependency>
+    <groupId>com.tylin.security</groupId>
+    <artifactId>tylin-security-starter</artifactId>
+    <version>1.0-SNAPSHOT</version>
+</dependency>
+```
 
+### 2. 配置文件
+
+#### 使用默认用户服务
 ```yaml
 app:
   security:
@@ -26,189 +35,239 @@ app:
       - /api/public/**
       - /static/**
       - /health
-      - /login
+      - /auth/login
       - /actuator/**
     
-    # 自定义用户服务类（可选）
-    user-service-class: com.example.app.service.CustomUserService
-    
-    # 默认用户配置（当没有自定义用户服务时使用）
+    # 默认用户配置
     user:
       name: admin
       password: admin123
       roles: ADMIN,USER
+  
+  # JWT 配置
+  jwt:
+    enabled: true
+    secret: "mySecretKey123456789012345678901234567890123456789012345678901234567890"
+    expiration: 3600  # 1小时过期
 ```
 
-### 配置项说明
-
-| 配置项 | 类型 | 必填 | 默认值 | 说明 |
-|--------|------|------|--------|------|
-| `permit-all-paths` | List<String> | 是 | - | 放行路径列表，支持 Ant 风格匹配 |
-| `user-service-class` | String | 否 | - | 自定义 UserDetailsService 类名 |
-| `user.name` | String | 否 | admin | 默认用户名 |
-| `user.password` | String | 否 | admin123 | 默认用户密码 |
-| `user.roles` | String | 否 | ADMIN | 默认用户角色，多个角色用逗号分隔 |
-
-## 使用方式
-
-### 方式一：使用默认用户服务
-
+#### 使用自定义用户服务
 ```yaml
 app:
   security:
+    # 放行路径配置（必填）
     permit-all-paths:
       - /api/public/**
       - /static/**
       - /health
-      - /login
-    user:
-      name: myadmin
-      password: mypassword
-      roles: ADMIN,USER
+      - /auth/login
+      - /actuator/**
+    
+    # 自定义用户服务类
+    user-service-class: com.example.app.service.CustomUserService
+  
+  # JWT 配置
+  jwt:
+    enabled: true
+    secret: "mySecretKey123456789012345678901234567890123456789012345678901234567890"
+    expiration: 3600  # 1小时过期
 ```
 
-**特点：**
-- 不需要编写任何代码
-- 使用内存中的默认用户
-- 适合开发环境或简单应用
+### 3. 使用示例
 
-### 方式二：使用自定义用户服务
+#### 访问受保护资源
 
-#### 1. 创建自定义 UserDetailsService
+**请求:**
+```bash
+GET /api/protected
+Authorization: Bearer <your-jwt-token>
+```
+
+**成功响应:**
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": "protected resource data"
+}
+```
+
+**未认证响应:**
+```json
+{
+  "code": 401,
+  "msg": "未认证，请先登录",
+  "data": null
+}
+```
+
+**权限不足响应:**
+```json
+{
+  "code": 403,
+  "msg": "权限不足，拒绝访问",
+  "data": null
+}
+```
+
+#### 登录接口
+
+登录接口需要由使用方自己实现，本模块只提供JWT认证功能。建议在您的应用中实现登录接口，使用 `tylin-jwt-starter` 的 `JwtTokenProvider` 生成token。
+
+## 配置说明
+
+### Security 配置
+
+| 配置项 | 说明 | 默认值 | 必填 |
+|--------|------|--------|------|
+| `app.security.permit-all-paths` | 放行路径列表 | - | 是 |
+| `app.security.user-service-class` | 自定义用户服务类 | - | 否 |
+| `app.security.user.name` | 默认用户名 | admin | 否 |
+| `app.security.user.password` | 默认用户密码 | admin123 | 否 |
+| `app.security.user.roles` | 默认用户角色 | ADMIN | 否 |
+
+### JWT 配置
+
+| 配置项 | 说明 | 默认值 | 必填 |
+|--------|------|--------|------|
+| `app.jwt.enabled` | 是否启用JWT | true | 否 |
+| `app.jwt.secret` | JWT密钥 | defaultSecretKey | 否 |
+| `app.jwt.expiration` | Token过期时间(秒) | 3600 | 否 |
+
+## 自定义用户服务
+
+如果需要使用自定义的用户服务，可以实现 `UserDetailsService` 接口：
 
 ```java
 @Service
-public class CustomUserDetailsService implements UserDetailsService {
+public class CustomUserService implements UserDetailsService {
     
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        // 从数据库或其他数据源加载用户信息
-        User user = userRepository.findByUsername(username);
-        if (user == null) {
-            throw new UsernameNotFoundException("用户不存在: " + username);
-        }
-        
-        return org.springframework.security.core.userdetails.User.builder()
-            .username(user.getUsername())
-            .password(user.getPassword())
-            .roles(user.getRoles().toArray(new String[0]))
-            .build();
+        // 自定义用户加载逻辑
+        return User.builder()
+                .username(username)
+                .password(passwordEncoder.encode("password"))
+                .roles("USER")
+                .build();
     }
 }
 ```
 
-#### 2. 配置自定义用户服务
+然后在配置中指定：
 
 ```yaml
 app:
   security:
-    permit-all-paths:
-      - /api/public/**
-      - /static/**
-      - /health
-      - /login
-    user-service-class: com.example.app.service.CustomUserDetailsService
+    user-service-class: com.example.app.service.CustomUserService
 ```
 
-**特点：**
-- 支持从数据库加载用户信息
-- 支持复杂的用户权限管理
-- 适合生产环境
+## 实现登录接口
 
-## 工作原理
-
-### 1. 条件加载机制
-
-框架使用 Spring 的条件注解来实现 `UserDetailsService` 的动态加载：
-
-- **OnCustomUserServiceCondition**：当配置了 `user-service-class` 时生效
-- **OnMissingCustomUserServiceCondition**：当没有配置 `user-service-class` 时生效
-
-### 2. 自动配置流程
-
-1. 检查是否配置了 `user-service-class`
-2. 如果配置了，使用 `UserDetailsServiceFactory` 创建自定义用户服务
-3. 如果没有配置，使用 `DefaultUserDetailsService` 作为默认用户服务
-4. 自动配置 Spring Security 的安全过滤器链
-
-### 3. 核心组件
-
-- **SecurityProperties**：配置属性类
-- **SecurityAutoConfiguration**：自动配置类
-- **UserDetailsServiceFactory**：用户服务工厂
-- **DefaultUserDetailsService**：默认用户服务实现
-- **OnCustomUserServiceCondition**：自定义用户服务条件
-- **OnMissingCustomUserServiceCondition**：默认用户服务条件
-
-## 示例项目
-
-### 1. 简单配置示例
-
-```yaml
-app:
-  security:
-    permit-all-paths:
-      - /api/public/**
-      - /static/**
-      - /health
-      - /login
-    user:
-      name: admin
-      password: admin123
-      roles: ADMIN
-```
-
-### 2. 自定义用户服务示例
+本模块只提供JWT认证功能，登录接口需要由使用方自己实现。建议在您的应用中实现登录接口：
 
 ```java
-@Service
-public class DatabaseUserDetailsService implements UserDetailsService {
+@RestController
+@RequestMapping("/auth")
+public class LoginController {
     
     @Autowired
-    private UserRepository userRepository;
+    private JwtTokenProvider jwtTokenProvider;
     
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findByUsername(username);
-        if (user == null) {
-            throw new UsernameNotFoundException("用户不存在: " + username);
-        }
+    @Autowired
+    private AuthenticationManager authenticationManager;
+    
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+        // 1. 验证用户名密码
+        Authentication authentication = authenticationManager.authenticate(
+            new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
+        );
         
-        return org.springframework.security.core.userdetails.User.builder()
-            .username(user.getUsername())
-            .password(user.getPassword())
-            .roles(user.getRoles().toArray(new String[0]))
-            .build();
+        // 2. 生成JWT token
+        UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+        List<String> roles = userDetails.getAuthorities().stream()
+            .map(GrantedAuthority::getAuthority)
+            .map(authority -> authority.replace("ROLE_", ""))
+            .collect(Collectors.toList());
+        
+        String token = jwtTokenProvider.generateToken(userDetails.getUsername(), roles);
+        
+        // 3. 返回token
+        return ResponseEntity.ok(Map.of("token", token));
     }
 }
 ```
 
-```yaml
-app:
-  security:
-    permit-all-paths:
-      - /api/public/**
-      - /static/**
-      - /health
-      - /login
-    user-service-class: com.example.app.service.DatabaseUserDetailsService
-```
+## 安全建议
 
-## 注意事项
+1. **JWT密钥安全**: 
+   - JWT密钥长度必须至少256位（32字节）
+   - 生产环境请使用强随机密钥替换默认密钥
+   - 可以使用 `openssl rand -base64 32` 生成安全的随机密钥
+2. **HTTPS**: 生产环境建议使用HTTPS传输
+3. **Token过期**: 根据业务需求设置合适的Token过期时间
+4. **密码策略**: 使用强密码策略
+5. **权限控制**: 合理配置放行路径和权限
 
-1. **路径配置**：`permit-all-paths` 是必填项，至少需要配置一个放行路径
-2. **用户服务类**：自定义用户服务类必须实现 `UserDetailsService` 接口
-3. **密码编码**：框架自动配置了 `BCryptPasswordEncoder`，建议使用 BCrypt 加密密码
-4. **角色配置**：角色名称会自动添加 `ROLE_` 前缀，如 `ADMIN` 会变成 `ROLE_ADMIN`
+## 故障排除
 
-## 扩展功能
+### 常见问题
 
-如果需要更复杂的安全配置，可以：
+1. **跳转到默认登录页面**
+   - 确保配置了 `app.jwt.enabled=true`
+   - 检查 `JsonAuthExceptionHandler` Bean是否正确注册
+   - 确认表单登录已被禁用
 
-1. 创建自定义的 `SecurityFilterChain` Bean
-2. 继承 `SecurityAutoConfiguration` 类
-3. 使用 `@ConditionalOnProperty` 注解实现更细粒度的条件控制
+2. **401 未认证错误**
+   - 检查JWT token是否正确
+   - 确认token未过期
+   - 验证Authorization头格式：`Bearer <token>`
 
-## 总结
+3. **403 权限不足错误**
+   - 检查用户角色配置
+   - 确认路径权限设置
 
-Tylin Security Starter 通过简单的配置即可实现 Spring Security 的自动配置，主要解决了 `UserDetailsService` 的动态加载问题，让开发者可以灵活选择使用默认用户服务或自定义用户服务，大大简化了 Spring Security 的集成工作。
+4. **登录失败**
+   - 验证用户名密码
+   - 检查用户服务配置
+
+5. **No AuthenticationProvider found 错误**
+   - 确保自定义用户服务正确实现 `UserDetailsService`
+   - 检查 `user-service-class` 配置是否正确
+   - 验证AuthenticationManager配置
+
+6. **WeakKeyException 错误**
+   - JWT密钥长度不足，需要至少256位（32字节）
+   - 检查 `app.jwt.secret` 配置的密钥长度
+   - 使用 `openssl rand -base64 32` 生成安全的随机密钥
+
+### 调试步骤
+
+1. **检查Bean注册**
+   ```bash
+   # 启动时查看日志，确认以下Bean被创建：
+   # - JwtTokenProvider
+   # - SecurityJwtAuthenticationFilter
+   # - JsonAuthExceptionHandler
+   # - AuthController
+   ```
+
+2. **启用调试日志**
+   ```yaml
+   logging:
+     level:
+       com.tylin.security: DEBUG
+       com.tylin.jwt: DEBUG
+       org.springframework.security: DEBUG
+   ```
+
+3. **测试接口**
+   ```bash
+   # 测试受保护接口（需要先获取token）
+   curl http://localhost:8080/api/protected \
+     -H "Authorization: Bearer <your-jwt-token>"
+   
+   # 测试未认证访问
+   curl http://localhost:8080/api/protected
+   ```

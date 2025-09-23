@@ -5,16 +5,22 @@ app:
       - /api/public/**
       - /static/**
       - /health
-      - /login
+      - /auth/login
       - /actuator/**
     
     # 自定义用户服务类（可选）
     # 如果配置了此属性，将使用自定义的UserDetailsService
     # 如果不配置，将使用默认的UserDetailsService
-    user-service-class: com.example.app.service.CustomUserService
+    # user-service-class: com.example.app.service.CustomUserService
     
     # 默认用户配置（当没有自定义用户服务时使用）
     user:
       name: admin
       password: admin123
       roles: ADMIN,USER
+  
+  # JWT 配置
+  jwt:
+    enabled: true
+    secret: "mySecretKey123456789012345678901234567890123456789012345678901234567890"
+    expiration: 3600  # 1小时过期

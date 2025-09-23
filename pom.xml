@@ -18,6 +18,7 @@
         <module>tylin-workflow-starter</module>
         <module>tylin-jwt-starter</module>
         <module>tylin-security-starter</module>
+        <module>tylin-swagger-starter</module>
     </modules>
     <properties>
         <spring.boot.version>2.7.2</spring.boot.version>

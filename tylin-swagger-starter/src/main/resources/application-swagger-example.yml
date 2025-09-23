@@ -1,0 +1,51 @@
+# Swagger 配置示例 - 使用 SpringDoc OpenAPI
+app:
+  swagger:
+    # 是否启用 Swagger
+    enabled: true
+    # API 文档标题
+    title: "Tylin API Documentation"
+    # API 文档描述
+    description: "Tylin 应用 API 接口文档"
+    # API 版本
+    version: "1.0.0"
+    # 联系人信息
+    contact-name: "Tylin Development Team"
+    contact-email: "dev@tylin.com"
+    contact-url: "https://www.tylin.com"
+    # 许可证信息
+    license: "Apache License 2.0"
+    license-url: "https://www.apache.org/licenses/LICENSE-2.0"
+    # 服务条款
+    terms-of-service-url: "https://www.tylin.com/terms"
+    # 扫描配置
+    base-package: "com.tylin"
+    path-mapping: "/"
+    # UI 配置
+    ui-enabled: true
+    ui-path: "/swagger-ui.html"
+    api-docs-path: "/v3/api-docs"
+
+# SpringDoc OpenAPI 配置
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+    filter: true
+    display-request-duration: true
+    display-operation-id: true
+    default-models-expand-depth: 1
+    default-model-expand-depth: 1
+    doc-expansion: none
+    show-extensions: true
+    show-common-extensions: true
+    supported-submit-methods:
+      - get
+      - post
+      - put
+      - delete
+      - patch

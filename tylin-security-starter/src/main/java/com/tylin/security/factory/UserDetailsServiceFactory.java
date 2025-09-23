@@ -2,7 +2,10 @@ package com.tylin.security.factory;
 
 
 import com.tylin.security.properties.SecurityProperties;
+import com.tylin.security.service.DefaultUserDetailsService;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.util.StringUtils;
 import java.lang.reflect.Constructor;
 
@@ -21,6 +24,9 @@ public class UserDetailsServiceFactory {
      * 安全配置属性
      */
     private final SecurityProperties securityProperties;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     /**
      * 构造函数注入安全配置属性
@@ -43,14 +49,13 @@ public class UserDetailsServiceFactory {
      */
     public UserDetailsService createUserDetailsService() throws Exception {
         String userServiceClass = securityProperties.getUserServiceClass();
-
         // 如果配置了自定义用户服务类名，则创建自定义用户服务
         if (StringUtils.hasText(userServiceClass)) {
             return createCustomUserService(userServiceClass);
         }
 
         // 如果没有配置自定义用户服务，返回null，使用默认用户服务
-        return null;
+        return new DefaultUserDetailsService(securityProperties, passwordEncoder);
     }
 
     /**

@@ -1,11 +1,9 @@
 package com.tylin.common.config;
 
 
-import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
-@Data
 @Component
 @ConfigurationProperties(prefix = "app")
 public class AppConfig {
@@ -40,5 +38,51 @@ public class AppConfig {
      */
     private static String docRoot;
 
+    public static String getAppName() {
+        return appName;
+    }
 
+    public static void setAppName(String appName) {
+        AppConfig.appName = appName;
+    }
+
+    public static String getAppVersion() {
+        return appVersion;
+    }
+
+    public static void setAppVersion(String appVersion) {
+        AppConfig.appVersion = appVersion;
+    }
+
+    public static String getAppCode() {
+        return appCode;
+    }
+
+    public static void setAppCode(String appCode) {
+        AppConfig.appCode = appCode;
+    }
+
+    public static String getUploadRoot() {
+        return uploadRoot;
+    }
+
+    public static void setUploadRoot(String uploadRoot) {
+        AppConfig.uploadRoot = uploadRoot;
+    }
+
+    public static String getImageRoot() {
+        return imageRoot;
+    }
+
+    public static void setImageRoot(String imageRoot) {
+        AppConfig.imageRoot = imageRoot;
+    }
+
+    public static String getDocRoot() {
+        return docRoot;
+    }
+
+    public static void setDocRoot(String docRoot) {
+        AppConfig.docRoot = docRoot;
+    }
 }

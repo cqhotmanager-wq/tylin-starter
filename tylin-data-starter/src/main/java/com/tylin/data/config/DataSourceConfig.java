@@ -3,6 +3,7 @@ package com.tylin.data.config;
 import com.baomidou.mybatisplus.annotation.DbType;
 import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import com.tylin.data.handler.BaseMetaObjectHandler;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -61,5 +62,10 @@ public class DataSourceConfig {
         }
         interceptor.addInnerInterceptor(pagination);
         return interceptor;
+    }
+
+    @Bean
+    public BaseMetaObjectHandler baseMetaObjectHandler() {
+        return new BaseMetaObjectHandler();
     }
 }

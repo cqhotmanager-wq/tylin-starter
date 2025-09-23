@@ -1,7 +1,6 @@
 package com.tylin.common.util;
 
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
 
 /**
  * 雪花算法ID生成器
@@ -12,7 +11,6 @@ import org.springframework.stereotype.Component;
  * @author reagan
  */
 @Slf4j
-@Component
 public class SnowflakeIdUtils {
     /**
      * 开始时间截 (2024-01-01)
@@ -98,13 +96,7 @@ public class SnowflakeIdUtils {
      */
     private long lastTimestamp = -1L;
 
-    /**
-     * 默认构造函数
-     * 使用默认的机器ID和数据中心ID
-     */
-    public SnowflakeIdUtils() {
-        this(0L, 0L);
-    }
+ 
 
     /**
      * 构造函数

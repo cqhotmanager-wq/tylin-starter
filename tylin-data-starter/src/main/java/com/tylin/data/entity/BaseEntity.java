@@ -1,14 +1,13 @@
 package com.tylin.data.entity;
 
+import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
-import javax.annotation.sql.DataSourceDefinition;
 import java.io.Serializable;
-import java.util.Date;
-import java.util.HashMap;
+import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
@@ -24,49 +23,33 @@ public class BaseEntity implements Serializable
 {
     private static final long serialVersionUID = 1L;
 
-    /** 
-     * 搜索值
-     * 用于模糊搜索，不参与JSON序列化
-     */
-    @JsonIgnore
-    private String searchValue;
 
-    /** 
-     * 创建者
-     * 记录数据创建的用户标识
-     */
-    private String createBy;
 
-    /** 
-     * 创建时间
-     * 记录数据创建的时间，格式为yyyy-MM-dd HH:mm:ss，时区为GMT+8
-     */
+    @TableId(type = IdType.INPUT)
+    private Long id;
+
+
+    @TableField("create_by")
+    private Long createBy;
+
+
+    @TableField(value = "create_time", fill = FieldFill.INSERT)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-    private Date createTime;
+    private LocalDateTime createTime;
 
-    /** 
-     * 更新者
-     * 记录数据最后更新的用户标识
-     */
-    private String updateBy;
 
-    /** 
-     * 更新时间
-     * 记录数据最后更新的时间，格式为yyyy-MM-dd HH:mm:ss，时区为GMT+8
-     */
+    @TableField("update_by")
+    private Long updateBy;
+
+
+    @TableField(value = "update_time", fill = FieldFill.INSERT_UPDATE)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-    private Date updateTime;
+    private LocalDateTime updateTime;
 
-    /** 
-     * 备注
-     * 用于记录额外的说明信息
-     */
-    private String remark;
 
-    /** 
-     * 请求参数
-     * 用于存储额外的请求参数，仅在非空时参与JSON序列化
-     */
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private Map<String, Object> params;
+    @TableField("is_deleted")
+    @TableLogic
+    private Integer isDeleted;
+
+
 }
