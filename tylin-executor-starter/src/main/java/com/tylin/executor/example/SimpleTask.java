@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit;
  * <p>演示如何创建和实现任务接口的简单示例。
  * 该任务模拟一个需要一定时间处理的业务操作。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @Slf4j

@@ -1,6 +1,7 @@
 package com.tylin.security.filters;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.tylin.jwt.util.JwtTokenProvider;
 import com.tylin.security.domain.param.UserLoginParam;
 import com.tylin.security.handler.JsonAuthenticationFailureHandler;
 import com.tylin.security.handler.JsonAuthenticationSuccessHandler;
@@ -20,10 +21,10 @@ public class JsonLoginAuthenticationFilter extends UsernamePasswordAuthenticatio
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public JsonLoginAuthenticationFilter(AuthenticationManager authenticationManager) {
+    public JsonLoginAuthenticationFilter(AuthenticationManager authenticationManager, JwtTokenProvider jwtTokenProvider) {
         super.setAuthenticationManager(authenticationManager);
 
-        this.setAuthenticationSuccessHandler(new JsonAuthenticationSuccessHandler());
+        this.setAuthenticationSuccessHandler(new JsonAuthenticationSuccessHandler(jwtTokenProvider));
         this.setAuthenticationFailureHandler(new JsonAuthenticationFailureHandler());
 
         // 设置登录 URL

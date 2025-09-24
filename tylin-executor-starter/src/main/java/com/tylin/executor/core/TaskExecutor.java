@@ -12,7 +12,7 @@ import java.util.concurrent.Future;
  * <p>定义了任务执行器的核心契约，提供任务的提交、执行、监控等功能。
  * 支持同步和异步两种执行方式，以及批量任务处理。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 public interface TaskExecutor {

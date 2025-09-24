@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
  * 
  * <p>配置属性前缀：{@code app.eventbus}</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @Configuration

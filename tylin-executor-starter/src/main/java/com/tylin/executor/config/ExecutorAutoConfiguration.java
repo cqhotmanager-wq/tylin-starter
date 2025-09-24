@@ -21,7 +21,7 @@ import org.springframework.context.annotation.Configuration;
  *   <li>配置线程池和Disruptor参数</li>
  * </ul></p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @Configuration

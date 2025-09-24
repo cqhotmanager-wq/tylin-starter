@@ -33,7 +33,7 @@ import javax.net.ssl.SSLContext;
  * 
  * <p>配置属性前缀：{@code app.http}</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @Configuration

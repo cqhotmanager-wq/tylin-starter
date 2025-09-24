@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Configuration;
  * tylin-common-starter 自动配置类
  * 提供通用功能的自动配置，包括应用配置和全局异常处理
  *
- * @author tylin
+ * @author reagan
  */
 @Slf4j
 @Configuration

@@ -1,4 +1,4 @@
-package com.tylin.swagger.util;
+package com.tylin.doc.util;
 
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
@@ -13,9 +13,9 @@ import java.util.List;
  * Swagger 工具类 - 使用 SpringDoc OpenAPI
  * 提供常用的 OpenAPI 配置方法
  *
- * @author tylin
+ * @author reagan
  */
-public class SwaggerUtils {
+public class ApiDocUtils {
 
     /**
      * 创建默认的 OpenAPI 配置

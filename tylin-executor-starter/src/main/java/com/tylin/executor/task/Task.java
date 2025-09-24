@@ -8,7 +8,7 @@ import java.util.concurrent.CompletableFuture;
  * <p>定义了任务的基本契约，所有需要并发执行的任务都应该实现此接口。
  * 支持同步和异步两种执行方式。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 public interface Task<T> {

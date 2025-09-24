@@ -19,8 +19,8 @@ Tylin Swagger Starter 是一个基于 Springfox 的 Swagger 自动配置模块�
 
 ```xml
 <dependency>
-    <groupId>com.tylin.swagger</groupId>
-    <artifactId>tylin-swagger-starter</artifactId>
+    <groupId>com.tylin.doc</groupId>
+    <artifactId>tylin-doc-starter</artifactId>
     <version>1.0-SNAPSHOT</version>
 </dependency>
 ```

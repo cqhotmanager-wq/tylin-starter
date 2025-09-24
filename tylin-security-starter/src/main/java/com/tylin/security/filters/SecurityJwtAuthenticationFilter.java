@@ -19,17 +19,18 @@ import java.util.stream.Collectors;
  * JWT认证过滤器
  * 集成到Spring Security中，用于处理JWT token的认证
  *
- * @author tylin
+ * @author reagan
  */
 @Slf4j
 public class SecurityJwtAuthenticationFilter extends OncePerRequestFilter {
     
     private final JwtTokenProvider jwtTokenProvider;
-    
+
     public SecurityJwtAuthenticationFilter(JwtTokenProvider jwtTokenProvider) {
         this.jwtTokenProvider = jwtTokenProvider;
     }
-    
+
+
     @Override
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,

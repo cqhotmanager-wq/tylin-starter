@@ -1,14 +1,14 @@
-package com.tylin.swagger.properties;
+package com.tylin.doc.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * Swagger 配置属性
  *
- * @author tylin
+ * @author reagan
  */
-@ConfigurationProperties(prefix = "app.swagger")
-public class SwaggerProperties {
+@ConfigurationProperties(prefix = "app.doc")
+public class ApiDocProperties {
 
     /**
      * 是否启用 Swagger

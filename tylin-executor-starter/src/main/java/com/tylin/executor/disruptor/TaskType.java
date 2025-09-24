@@ -5,7 +5,7 @@ package com.tylin.executor.disruptor;
  * 
  * <p>定义了系统中支持的任务类型，不同类型的任务可能有不同的处理策略和优先级。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 public enum TaskType {

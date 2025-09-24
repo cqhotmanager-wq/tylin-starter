@@ -9,7 +9,7 @@ import lombok.Data;
  * <p>用于在Disruptor的Ring Buffer中传递任务信息。该类封装了任务对象和相关的元数据，
  * 支持任务的分发和执行。</p>
  *
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @Data

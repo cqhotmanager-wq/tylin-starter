@@ -12,7 +12,7 @@ package com.tylin.eventbus.core;
  *   <li>{@link #onEvent(EventMessage)} - 处理具体的事件</li>
  * </ul></p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  * @param <T> 处理器能够处理的事件载荷类型
  */

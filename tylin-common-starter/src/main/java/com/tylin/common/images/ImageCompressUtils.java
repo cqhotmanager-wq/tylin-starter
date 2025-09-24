@@ -35,7 +35,7 @@ import java.util.Iterator;
  *   <li>BMP (.bmp)：无压缩位图</li>
  * </ul></p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 public class ImageCompressUtils {

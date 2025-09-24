@@ -22,7 +22,7 @@ import org.springframework.kafka.core.KafkaTemplate;
  * <p>该实现使用Spring Kafka提供的KafkaTemplate进行消息发送，
  * 使用@KafkaListener注解进行消息消费。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 public class KafkaEventBus implements EventBus {

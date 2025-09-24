@@ -14,7 +14,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * <p>Disruptor框架的事件处理器，负责从Ring Buffer中获取任务事件并提交到线程池执行。
  * 支持任务优先级、超时控制和异常处理。</p>
  *
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @Slf4j

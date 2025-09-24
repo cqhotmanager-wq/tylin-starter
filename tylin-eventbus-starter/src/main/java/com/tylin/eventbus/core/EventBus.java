@@ -9,7 +9,7 @@ package com.tylin.eventbus.core;
  * <p>该接口定义了事件发布的基本契约，具体的实现可以基于不同的消息中间件，
  * 如RabbitMQ、Kafka、RocketMQ等。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 public interface EventBus {

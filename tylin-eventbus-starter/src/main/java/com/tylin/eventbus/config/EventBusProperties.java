@@ -18,7 +18,7 @@ import java.util.List;
  * <p>配置前缀为 {@code app.eventbus}，可以通过配置文件或环境变量进行配置。
  * 支持热更新，修改配置后无需重启应用。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @ConfigurationProperties(prefix = "app.eventbus")

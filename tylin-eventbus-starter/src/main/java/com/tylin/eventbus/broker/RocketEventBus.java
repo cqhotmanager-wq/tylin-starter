@@ -23,7 +23,7 @@ import org.apache.rocketmq.spring.core.RocketMQTemplate;
  * <p>该实现使用Spring RocketMQ提供的RocketMQTemplate进行消息发送，
  * 使用@RocketMQMessageListener注解进行消息消费。支持主题和标签的组合使用。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @RocketMQMessageListener(consumerGroup = "#{@eventRocketConsumerGroup}", topic = "#{@eventRocketTopic}")

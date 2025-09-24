@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
  * <p>演示如何使用TaskExecutor来提交和执行各种类型的任务。
  * 包括单个任务、批量任务、异步任务等不同使用场景。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @Slf4j

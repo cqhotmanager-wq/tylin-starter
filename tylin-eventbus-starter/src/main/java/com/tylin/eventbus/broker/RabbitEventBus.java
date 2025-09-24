@@ -23,7 +23,7 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
  * 使用@RabbitListener注解进行消息消费。支持主题交换机模式，
  * 通过路由键实现灵活的消息路由。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 public class RabbitEventBus implements EventBus {

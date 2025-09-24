@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>该分发器使用线程安全的ConcurrentHashMap来存储处理器映射，支持并发访问。
  * 在构造时自动扫描并注册所有可用的EventHandler实现。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 public class EventDispatcher {

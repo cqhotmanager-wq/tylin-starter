@@ -1,6 +1,6 @@
-package com.tylin.swagger.config;
+package com.tylin.doc.config;
 
-import com.tylin.swagger.properties.SwaggerProperties;
+import com.tylin.doc.properties.ApiDocProperties;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -11,21 +11,21 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
 /**
- * Swagger 自动配置类 - 使用 SpringDoc OpenAPI
+ * ApiDoc 自动配置类 - 使用 SpringDoc OpenAPI
  *
- * @author tylin
+ * @author reagan
  */
 @Configuration
-@ConditionalOnClass({SwaggerConfiguration.class})
+@ConditionalOnClass({ApiDocConfiguration.class})
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@ConditionalOnProperty(prefix = "app.swagger", name = "enabled", havingValue = "true", matchIfMissing = true)
-@EnableConfigurationProperties(SwaggerProperties.class)
-@Import({SwaggerConfiguration.class})
-public class SwaggerAutoConfiguration {
+@ConditionalOnProperty(prefix = "app.doc", name = "enabled", havingValue = "true", matchIfMissing = true)
+@EnableConfigurationProperties(ApiDocProperties.class)
+@Import({ApiDocConfiguration.class})
+public class ApiDocAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public SwaggerProperties swaggerProperties() {
-        return new SwaggerProperties();
+    public ApiDocProperties ApiDocProperties() {
+        return new ApiDocProperties();
     }
 }

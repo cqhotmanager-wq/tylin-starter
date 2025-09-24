@@ -6,8 +6,8 @@
         <artifactId>tylin-starter</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
-    <groupId>com.tylin.swagger</groupId>
-    <artifactId>tylin-swagger-starter</artifactId>
+    <groupId>com.tylin.doc</groupId>
+    <artifactId>tylin-doc-starter</artifactId>
 
     <dependencies>
         <!-- Spring Boot Web -->

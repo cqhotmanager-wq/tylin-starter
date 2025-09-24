@@ -10,7 +10,7 @@ import lombok.Data;
  * 
  * <p>该类使用泛型设计，可以承载任意类型的数据，提供了类型安全的事件传输。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  * @param <T> 事件载荷的数据类型
  */

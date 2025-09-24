@@ -2,8 +2,8 @@
   "groups": [
     {
       "name": "tylin.swagger",
-      "type": "com.tylin.swagger.properties.SwaggerProperties",
-      "sourceType": "com.tylin.swagger.properties.SwaggerProperties"
+      "type": "com.tylin.doc.properties.ApiDocProperties",
+      "sourceType": "com.tylin.doc.properties.ApiDocProperties"
     }
   ],
   "properties": [

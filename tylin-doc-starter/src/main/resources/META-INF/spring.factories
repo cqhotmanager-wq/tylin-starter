@@ -1,2 +1,2 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-com.tylin.swagger.config.SwaggerAutoConfiguration
+com.tylin.doc.config.ApiDocAutoConfiguration

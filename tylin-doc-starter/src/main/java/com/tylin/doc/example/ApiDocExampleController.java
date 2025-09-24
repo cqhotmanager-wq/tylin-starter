@@ -1,4 +1,4 @@
-package com.tylin.swagger.example;
+package com.tylin.doc.example;
 
 import io.swagger.v3.oas.annotations.*;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -16,12 +16,12 @@ import java.util.List;
  * Swagger 示例 Controller - 使用 SpringDoc OpenAPI
  * 展示如何使用 OpenAPI 3.0 注解
  *
- * @author tylin
+ * @author reagan
  */
 @RestController
-@RequestMapping("/api/swagger-example")
-@Tag(name = "Swagger 示例", description = "OpenAPI 3.0 注解使用示例")
-public class SwaggerExampleController {
+@RequestMapping("/api/doc-example")
+@Tag(name = "doc 示例", description = "OpenAPI 3.0 注解使用示例")
+public class ApiDocExampleController {
 
     /**
      * 示例用户实体

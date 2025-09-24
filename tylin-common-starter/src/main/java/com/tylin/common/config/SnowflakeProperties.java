@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * 雪花ID生成器配置属性
  * 用于配置雪花算法的机器ID和数据中心ID
  *
- * @author tylin
+ * @author reagan
  */
 @Data
 @ConfigurationProperties(prefix = "app.snowflake")

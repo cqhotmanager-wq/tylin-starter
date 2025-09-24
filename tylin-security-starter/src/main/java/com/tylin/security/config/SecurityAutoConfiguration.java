@@ -8,7 +8,7 @@ import com.tylin.security.filters.SecurityJwtAuthenticationFilter;
 import com.tylin.security.handler.JsonAuthExceptionHandler;
 import com.tylin.security.handler.JsonAuthenticationFailureHandler;
 import com.tylin.security.properties.SecurityProperties;
-import com.tylin.security.service.DefaultUserDetailsService;
+
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -21,7 +21,7 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.core.userdetails.UserDetailsService;
+
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -113,15 +113,7 @@ public class SecurityAutoConfiguration {
         return new SecurityJwtAuthenticationFilter(jwtTokenProvider);
     }
 
-    @Bean
-    public JsonAuthenticationFailureHandler getJsonAuthenticationFailureHandler() {
-        return new JsonAuthenticationFailureHandler();
-    }
 
-    @Bean
-    public JsonLoginAuthenticationFilter getJsonLoginAuthenticationFilter(AuthenticationManager authenticationManager) {
-        return new JsonLoginAuthenticationFilter(authenticationManager);
-    }
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider(UserDetailsServiceFactory factory) throws Exception {
@@ -149,9 +141,10 @@ public class SecurityAutoConfiguration {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    AuthenticationManager authenticationManager,
+                                                   JwtTokenProvider jwtTokenProvider,
                                                    JsonAuthExceptionHandler authExceptionHandler,
                                                    SecurityJwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
-        JsonLoginAuthenticationFilter jsonLoginFilter = new JsonLoginAuthenticationFilter(authenticationManager);
+        JsonLoginAuthenticationFilter loginFilter = new JsonLoginAuthenticationFilter(authenticationManager, jwtTokenProvider);
         // 将字符串路径转换为RequestMatcher对象
         List<AntPathRequestMatcher> permitAllMatchers = securityProperties.getPermitAllPaths().stream()
                 .map(AntPathRequestMatcher::new)
@@ -174,7 +167,7 @@ public class SecurityAutoConfiguration {
                         .accessDeniedHandler(authExceptionHandler)
                 )// 添加JWT认证过滤器
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(jsonLoginFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterAfter(loginFilter, UsernamePasswordAuthenticationFilter.class);
 
 
         return http.build();

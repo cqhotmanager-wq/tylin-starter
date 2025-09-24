@@ -20,7 +20,7 @@ import java.util.Map;
  * JSON格式的认证异常处理器
  * 处理未认证和权限不足的情况，返回JSON格式的错误响应
  *
- * @author tylin
+ * @author reagan
  */
 @Slf4j
 @Component

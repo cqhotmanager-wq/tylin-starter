@@ -11,7 +11,7 @@ import java.util.UUID;
  * <p>提供了Task接口的通用实现，包括任务ID、名称、优先级等基本属性的管理。
  * 子类只需要实现execute方法即可。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  * @param <T> 任务执行结果的类型
  */

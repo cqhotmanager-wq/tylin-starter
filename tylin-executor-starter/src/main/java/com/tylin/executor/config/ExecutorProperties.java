@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * <p>定义了线程池和Disruptor的配置参数，支持通过配置文件或环境变量进行配置。
  * 配置前缀为 {@code app.executor}，支持热更新。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 @ConfigurationProperties(prefix = "app.executor")

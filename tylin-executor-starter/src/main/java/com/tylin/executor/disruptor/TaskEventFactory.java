@@ -8,7 +8,7 @@ import com.lmax.disruptor.EventFactory;
  * <p>Disruptor框架使用的事件工厂，负责创建TaskEvent实例。
  * 该工厂支持事件对象的重用，提高性能并减少GC压力。</p>
  * 
- * @author tylin
+ * @author reagan
  * @since 1.0.0
  */
 public class TaskEventFactory implements EventFactory<TaskEvent> {
