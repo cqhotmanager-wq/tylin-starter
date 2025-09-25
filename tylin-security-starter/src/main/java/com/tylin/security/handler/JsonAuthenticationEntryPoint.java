@@ -14,11 +14,45 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 处理认证异常（未登录访问需要认证的接口）
+ * JSON格式认证入口点处理器
+ * <p>
+ * 当用户未认证访问受保护资源时，返回JSON格式的错误响应
+ * 替代Spring Security默认的HTML登录页面跳转
+ * 
+ * <p>主要功能：
+ * <ul>
+ *   <li>统一返回JSON格式的401未认证错误</li>
+ *   <li>根据请求头信息提供更友好的错误提示</li>
+ *   <li>支持中文错误消息</li>
+ * </ul>
+ * 
+ * <p>响应格式：
+ * <pre>
+ * {
+ *   "code": 401,
+ *   "message": "未认证，请先登录",
+ *   "data": null
+ * }
+ * </pre>
+ *
+ * @author reagan
+ * @since 1.0.0
+ * @see org.springframework.security.web.AuthenticationEntryPoint
  */
 @Component
 public class JsonAuthenticationEntryPoint implements AuthenticationEntryPoint {
     
+    /**
+     * 处理认证失败的情况
+     * <p>
+     * 当用户未认证访问受保护资源时调用此方法
+     * 根据请求头中的认证信息提供不同的错误提示
+     * 
+     * @param request HTTP请求对象
+     * @param response HTTP响应对象
+     * @param authException 认证异常
+     * @throws IOException IO异常
+     */
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response,
                          AuthenticationException authException) throws IOException {

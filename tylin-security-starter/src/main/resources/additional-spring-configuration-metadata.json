@@ -1,34 +1,52 @@
 {
   "properties": [
     {
-      "name": "security.custom.permit-all-paths",
+      "name": "app.security.permit-all-paths",
       "type": "java.util.List<java.lang.String>",
-      "description": "需要放行的路径列表",
-      "defaultValue": ["/login", "/static/**", "/public/**"]
+      "description": "需要放行的路径列表，支持Ant风格路径匹配。这些路径无需认证即可访问",
+      "defaultValue": ["/api/public/**", "/static/**", "/health", "/auth/login", "/actuator/**"]
     },
     {
-      "name": "security.custom.user-service-class",
+      "name": "app.security.user-service-class",
       "type": "java.lang.String",
-      "description": "自定义用户服务类的全限定名",
+      "description": "自定义用户服务类的全限定名。如果配置了此属性，将使用自定义的UserDetailsService；如果不配置，将使用默认的UserDetailsService",
       "defaultValue": ""
     },
     {
-      "name": "security.custom.user.name",
+      "name": "app.security.user.name",
       "type": "java.lang.String",
-      "description": "默认用户名",
+      "description": "默认用户名。当没有配置自定义用户服务时使用",
       "defaultValue": "admin"
     },
     {
-      "name": "security.custom.user.password",
+      "name": "app.security.user.password",
       "type": "java.lang.String",
-      "description": "默认用户密码",
+      "description": "默认用户密码。密码会被BCryptPasswordEncoder加密",
       "defaultValue": "admin123"
     },
     {
-      "name": "security.custom.user.roles",
+      "name": "app.security.user.roles",
       "type": "java.lang.String",
-      "description": "默认用户角色",
+      "description": "默认用户角色。多个角色用逗号分隔，如：ADMIN,USER。框架会自动添加ROLE_前缀",
       "defaultValue": "ADMIN"
+    },
+    {
+      "name": "app.jwt.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用JWT功能",
+      "defaultValue": true
+    },
+    {
+      "name": "app.jwt.secret",
+      "type": "java.lang.String",
+      "description": "JWT密钥。密钥长度必须至少256位（32字节），建议使用强随机密钥",
+      "defaultValue": "mySecretKey123456789012345678901234567890123456789012345678901234567890"
+    },
+    {
+      "name": "app.jwt.expiration",
+      "type": "java.lang.Long",
+      "description": "JWT Token过期时间（秒）",
+      "defaultValue": 3600
     }
   ]
 }

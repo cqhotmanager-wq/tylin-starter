@@ -1,16 +1,71 @@
-# tylin-security-starter 集成 JWT 功能
+# tylin-security-starter
 
 ## 功能概述
 
-`tylin-security-starter` 现已集成 `tylin-jwt-starter` 的JWT功能，提供完整的JSON格式认证解决方案。
+`tylin-security-starter` 是一个基于Spring Security的安全认证starter，集成了 `tylin-jwt-starter` 的JWT功能，提供完整的JSON格式认证解决方案。该模块专注于提供开箱即用的安全认证功能，支持JWT无状态认证和灵活的配置选项。
 
 ## 主要特性
 
-- ✅ **JWT Token 认证**: 基于JWT的无状态认证
-- ✅ **JSON 错误响应**: 统一的JSON格式错误处理
-- ✅ **自动配置**: 开箱即用的安全配置
-- ✅ **灵活配置**: 支持自定义用户服务和JWT参数
+- ✅ **JWT Token 认证**: 基于JWT的无状态认证，支持token验证和用户信息提取
+- ✅ **JSON 错误响应**: 统一的JSON格式错误处理，替代默认HTML页面
+- ✅ **自动配置**: 开箱即用的安全配置，无需手动配置Spring Security
+- ✅ **灵活配置**: 支持自定义用户服务和JWT参数，满足不同业务需求
 - ✅ **模块化设计**: 专注于集成，不重复实现JWT功能
+- ✅ **中文支持**: 提供友好的中文错误提示信息
+- ✅ **RESTful API**: 完全支持RESTful API的认证需求
+
+## 架构说明
+
+### 核心组件
+
+| 组件 | 功能描述 | 主要类 |
+|------|----------|--------|
+| **自动配置** | Spring Boot自动配置，集成所有安全组件 | `SecurityAutoConfiguration` |
+| **JWT过滤器** | 处理JWT token认证，设置安全上下文 | `SecurityJwtAuthenticationFilter` |
+| **登录过滤器** | 处理JSON格式的登录请求 | `JsonLoginAuthenticationFilter` |
+| **异常处理器** | 统一处理认证和授权异常 | `JsonAuthenticationEntryPoint`<br>`JsonAccessDeniedHandler` |
+| **成功处理器** | 认证成功后生成JWT token | `JsonAuthenticationSuccessHandler` |
+| **失败处理器** | 认证失败后返回JSON错误 | `JsonAuthenticationFailureHandler` |
+| **用户服务工厂** | 动态创建用户服务实例 | `UserDetailsServiceFactory` |
+| **默认用户服务** | 提供默认的用户认证服务 | `DefaultUserDetailsService` |
+
+### 认证流程
+
+```mermaid
+sequenceDiagram
+    participant Client as 客户端
+    participant LoginFilter as 登录过滤器
+    participant AuthManager as 认证管理器
+    participant UserService as 用户服务
+    participant SuccessHandler as 成功处理器
+    participant JWTProvider as JWT提供者
+    
+    Client->>LoginFilter: POST /auth/login (JSON)
+    LoginFilter->>AuthManager: 认证请求
+    AuthManager->>UserService: 验证用户
+    UserService-->>AuthManager: 用户信息
+    AuthManager-->>LoginFilter: 认证成功
+    LoginFilter->>SuccessHandler: 处理成功
+    SuccessHandler->>JWTProvider: 生成token
+    JWTProvider-->>SuccessHandler: JWT token
+    SuccessHandler-->>Client: 返回token
+```
+
+### JWT认证流程
+
+```mermaid
+sequenceDiagram
+    participant Client as 客户端
+    participant JWTFilter as JWT过滤器
+    participant JWTProvider as JWT提供者
+    participant SecurityContext as 安全上下文
+    
+    Client->>JWTFilter: 请求 + Authorization头
+    JWTFilter->>JWTProvider: 验证token
+    JWTProvider-->>JWTFilter: 验证结果
+    JWTFilter->>SecurityContext: 设置认证信息
+    JWTFilter-->>Client: 继续处理请求
+```
 
 ## 快速开始
 
@@ -162,6 +217,77 @@ app:
     user-service-class: com.example.app.service.CustomUserService
 ```
 
+## API文档
+
+### 登录接口
+
+**接口地址**: `POST /auth/login`
+
+**请求头**:
+```
+Content-Type: application/json
+```
+
+**请求体**:
+```json
+{
+  "username": "admin",
+  "password": "admin123"
+}
+```
+
+**成功响应** (200):
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+**失败响应** (401):
+```json
+{
+  "code": 401,
+  "msg": "用户名或密码错误",
+  "data": null
+}
+```
+
+### 受保护资源访问
+
+**请求头**:
+```
+Authorization: Bearer <jwt-token>
+```
+
+**成功响应** (200):
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": "protected resource data"
+}
+```
+
+**未认证响应** (401):
+```json
+{
+  "code": 401,
+  "message": "未认证，请先登录",
+  "data": null
+}
+```
+
+**权限不足响应** (403):
+```json
+{
+  "code": 403,
+  "message": "权限不足，拒绝访问",
+  "data": null
+}
+```
+
 ## 实现登录接口
 
 本模块只提供JWT认证功能，登录接口需要由使用方自己实现。建议在您的应用中实现登录接口：
@@ -199,7 +325,9 @@ public class LoginController {
 }
 ```
 
-## 安全建议
+## 最佳实践
+
+### 安全建议
 
 1. **JWT密钥安全**: 
    - JWT密钥长度必须至少256位（32字节）
@@ -209,6 +337,20 @@ public class LoginController {
 3. **Token过期**: 根据业务需求设置合适的Token过期时间
 4. **密码策略**: 使用强密码策略
 5. **权限控制**: 合理配置放行路径和权限
+
+### 开发建议
+
+1. **自定义用户服务**: 生产环境建议实现自定义UserDetailsService，避免使用默认用户
+2. **角色设计**: 合理设计用户角色，遵循最小权限原则
+3. **日志记录**: 启用安全相关的日志记录，便于问题排查
+4. **测试覆盖**: 编写完整的认证和授权测试用例
+5. **监控告警**: 监控认证失败、权限拒绝等异常情况
+
+### 性能优化
+
+1. **JWT缓存**: 对于频繁访问的用户，可以考虑缓存JWT验证结果
+2. **连接池**: 如果使用数据库用户服务，合理配置数据库连接池
+3. **异步处理**: 对于非关键的安全日志，可以考虑异步处理
 
 ## 故障排除
 

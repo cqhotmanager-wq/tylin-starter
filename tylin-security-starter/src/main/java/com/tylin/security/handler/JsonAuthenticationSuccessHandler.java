@@ -13,15 +13,66 @@ import java.io.IOException;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * JSON格式认证成功处理器
+ * <p>
+ * 当用户登录认证成功时，生成JWT token并返回JSON格式的响应
+ * 集成tylin-jwt-starter的JWT功能，提供无状态的认证方案
+ * 
+ * <p>主要功能：
+ * <ul>
+ *   <li>认证成功后生成JWT token</li>
+ *   <li>从认证信息中提取用户角色</li>
+ *   <li>返回统一的JSON格式响应</li>
+ * </ul>
+ * 
+ * <p>响应格式：
+ * <pre>
+ * {
+ *   "code": 200,
+ *   "msg": "success",
+ *   "data": "&lt;jwt-token&gt;"
+ * }
+ * </pre>
+ *
+ * @author reagan
+ * @since 1.0.0
+ * @see org.springframework.security.web.authentication.AuthenticationSuccessHandler
+ * @see com.tylin.jwt.util.JwtTokenProvider
+ */
 public class JsonAuthenticationSuccessHandler implements AuthenticationSuccessHandler {
+    /**
+     * JSON对象映射器
+     * 用于生成JSON响应数据
+     */
     private final ObjectMapper objectMapper = new ObjectMapper();
+    
+    /**
+     * JWT Token提供者
+     * 用于生成JWT token
+     */
     private final JwtTokenProvider jwtTokenProvider;
 
+    /**
+     * 构造函数
+     * 
+     * @param jwtTokenProvider JWT Token提供者实例
+     */
     public JsonAuthenticationSuccessHandler(JwtTokenProvider jwtTokenProvider) {
         this.jwtTokenProvider = jwtTokenProvider;
     }
 
 
+    /**
+     * 处理认证成功的情况
+     * <p>
+     * 当用户登录认证成功时调用此方法，生成JWT token并返回
+     * 
+     * @param request HTTP请求对象
+     * @param response HTTP响应对象
+     * @param authentication 认证信息
+     * @throws IOException IO异常
+     */
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request,
                                         HttpServletResponse response,
