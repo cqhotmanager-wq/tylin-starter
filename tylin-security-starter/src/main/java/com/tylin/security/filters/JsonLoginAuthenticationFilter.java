@@ -28,7 +28,7 @@ public class JsonLoginAuthenticationFilter extends UsernamePasswordAuthenticatio
         this.setAuthenticationFailureHandler(new JsonAuthenticationFailureHandler());
 
         // 设置登录 URL
-        this.setFilterProcessesUrl("/api/auth/login");
+        this.setFilterProcessesUrl("/auth/login");
     }
 
     @Override

@@ -5,8 +5,8 @@ import com.tylin.jwt.util.JwtTokenProvider;
 import com.tylin.security.factory.UserDetailsServiceFactory;
 import com.tylin.security.filters.JsonLoginAuthenticationFilter;
 import com.tylin.security.filters.SecurityJwtAuthenticationFilter;
-import com.tylin.security.handler.JsonAuthExceptionHandler;
-import com.tylin.security.handler.JsonAuthenticationFailureHandler;
+import com.tylin.security.handler.JsonAccessDeniedHandler;
+import com.tylin.security.handler.JsonAuthenticationEntryPoint;
 import com.tylin.security.properties.SecurityProperties;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -19,6 +19,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 
@@ -48,6 +49,7 @@ import java.util.stream.Collectors;
 @ConditionalOnWebApplication
 @ConditionalOnClass({EnableWebSecurity.class, SecurityFilterChain.class})
 @EnableConfigurationProperties(SecurityProperties.class)
+@EnableGlobalMethodSecurity(prePostEnabled = true)
 public class SecurityAutoConfiguration {
 
     /**
@@ -99,8 +101,13 @@ public class SecurityAutoConfiguration {
 
 
     @Bean
-    public JsonAuthExceptionHandler jsonAuthExceptionHandler() {
-        return new JsonAuthExceptionHandler();
+    public JsonAuthenticationEntryPoint jsonAuthenticationEntryPoint() {
+        return new JsonAuthenticationEntryPoint();
+    }
+
+    @Bean
+    public JsonAccessDeniedHandler jsonAccessDeniedHandler() {
+        return new JsonAccessDeniedHandler();
     }
 
     /**
@@ -133,7 +140,7 @@ public class SecurityAutoConfiguration {
      * - 禁用默认认证方式
      *
      * @param http                    HttpSecurity配置对象
-     * @param authExceptionHandler    JSON异常处理器
+     * @param jsonAuthenticationEntryPoint    JSON异常处理器
      * @param jwtAuthenticationFilter JWT认证过滤器
      * @return SecurityFilterChain实例
      * @throws Exception 配置过程中可能抛出的异常
@@ -142,7 +149,8 @@ public class SecurityAutoConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    AuthenticationManager authenticationManager,
                                                    JwtTokenProvider jwtTokenProvider,
-                                                   JsonAuthExceptionHandler authExceptionHandler,
+                                                   JsonAuthenticationEntryPoint jsonAuthenticationEntryPoint,
+                                                   JsonAccessDeniedHandler jsonAccessDeniedHandler,
                                                    SecurityJwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
         JsonLoginAuthenticationFilter loginFilter = new JsonLoginAuthenticationFilter(authenticationManager, jwtTokenProvider);
         // 将字符串路径转换为RequestMatcher对象
@@ -163,8 +171,8 @@ public class SecurityAutoConfiguration {
                         // 其他所有请求都需要认证
                         .anyRequest().authenticated()
                 ).exceptionHandling(exception -> exception
-                        .authenticationEntryPoint(authExceptionHandler)
-                        .accessDeniedHandler(authExceptionHandler)
+                        .authenticationEntryPoint(jsonAuthenticationEntryPoint)
+                        .accessDeniedHandler(jsonAccessDeniedHandler)
                 )// 添加JWT认证过滤器
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(loginFilter, UsernamePasswordAuthenticationFilter.class);

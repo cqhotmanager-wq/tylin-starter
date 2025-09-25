@@ -33,17 +33,19 @@ public class GlobalExceptionHandler {
     }
 
     // 处理系统异常
-    @ExceptionHandler(Exception.class)
+    /*@ExceptionHandler(Exception.class)
     public ApiResponse<?> handleException(Exception e) {
         log.error("系统异常", e);
         return ApiResponse.error(HttpStatus.ERROR, "服务器内部错误，请联系管理员");
     }
-
+*/
     // 处理系统异常
     @ExceptionHandler(ServiceException.class)
     public ApiResponse<?> handleException(ServiceException e) {
         log.error("服务器异常", e);
         return ApiResponse.error(e.getCode(), e.getMessage());
     }
+
+
 }
 
