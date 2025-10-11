@@ -7,6 +7,7 @@
 ## 主要特性
 
 - ✅ **JWT Token 认证**: 基于JWT的无状态认证，支持token验证和用户信息提取
+- ✅ **刷新Token机制**: 支持访问token和刷新token，提供token续期功能
 - ✅ **JSON 错误响应**: 统一的JSON格式错误处理，替代默认HTML页面
 - ✅ **自动配置**: 开箱即用的安全配置，无需手动配置Spring Security
 - ✅ **灵活配置**: 支持自定义用户服务和JWT参数，满足不同业务需求
@@ -23,6 +24,7 @@
 | **自动配置** | Spring Boot自动配置，集成所有安全组件 | `SecurityAutoConfiguration` |
 | **JWT过滤器** | 处理JWT token认证，设置安全上下文 | `SecurityJwtAuthenticationFilter` |
 | **登录过滤器** | 处理JSON格式的登录请求 | `JsonLoginAuthenticationFilter` |
+| **刷新过滤器** | 处理刷新token请求，生成新的token | `RefreshTokenAuthenticationFilter` |
 | **异常处理器** | 统一处理认证和授权异常 | `JsonAuthenticationEntryPoint`<br>`JsonAccessDeniedHandler` |
 | **成功处理器** | 认证成功后生成JWT token | `JsonAuthenticationSuccessHandler` |
 | **失败处理器** | 认证失败后返回JSON错误 | `JsonAuthenticationFailureHandler` |
@@ -46,9 +48,9 @@ sequenceDiagram
     UserService-->>AuthManager: 用户信息
     AuthManager-->>LoginFilter: 认证成功
     LoginFilter->>SuccessHandler: 处理成功
-    SuccessHandler->>JWTProvider: 生成token
-    JWTProvider-->>SuccessHandler: JWT token
-    SuccessHandler-->>Client: 返回token
+    SuccessHandler->>JWTProvider: 生成访问token和刷新token
+    JWTProvider-->>SuccessHandler: 访问token + 刷新token
+    SuccessHandler-->>Client: 返回token信息
 ```
 
 ### JWT认证流程
@@ -65,6 +67,25 @@ sequenceDiagram
     JWTProvider-->>JWTFilter: 验证结果
     JWTFilter->>SecurityContext: 设置认证信息
     JWTFilter-->>Client: 继续处理请求
+```
+
+### 刷新Token流程
+
+```mermaid
+sequenceDiagram
+    participant Client as 客户端
+    participant RefreshFilter as 刷新过滤器
+    participant JWTProvider as JWT提供者
+    participant UserService as 用户服务
+    
+    Client->>RefreshFilter: POST /auth/refresh (JSON)
+    RefreshFilter->>JWTProvider: 验证刷新token
+    JWTProvider-->>RefreshFilter: 验证结果
+    RefreshFilter->>UserService: 获取用户信息
+    UserService-->>RefreshFilter: 用户详情
+    RefreshFilter->>JWTProvider: 生成新token
+    JWTProvider-->>RefreshFilter: 新访问token + 新刷新token
+    RefreshFilter-->>Client: 返回新token信息
 ```
 
 ## 快速开始
@@ -97,13 +118,17 @@ app:
     user:
       name: admin
       password: admin123
-      roles: ADMIN,USER
+      # 支持角色和权限字符串，用逗号分隔
+      # 角色格式：ADMIN,USER（会自动添加ROLE_前缀）
+      # 权限格式：role:add,user:delete,menu:view
+      roles: ADMIN,USER,role:add,user:delete,menu:view
   
   # JWT 配置
   jwt:
     enabled: true
     secret: "mySecretKey123456789012345678901234567890123456789012345678901234567890"
     expiration: 3600  # 1小时过期
+    refresh-expiration: 604800  # 7天过期（刷新token）
 ```
 
 #### 使用自定义用户服务
@@ -126,6 +151,7 @@ app:
     enabled: true
     secret: "mySecretKey123456789012345678901234567890123456789012345678901234567890"
     expiration: 3600  # 1小时过期
+    refresh-expiration: 604800  # 7天过期（刷新token）
 ```
 
 ### 3. 使用示例
@@ -179,7 +205,7 @@ Authorization: Bearer <your-jwt-token>
 | `app.security.user-service-class` | 自定义用户服务类 | - | 否 |
 | `app.security.user.name` | 默认用户名 | admin | 否 |
 | `app.security.user.password` | 默认用户密码 | admin123 | 否 |
-| `app.security.user.roles` | 默认用户角色 | ADMIN | 否 |
+| `app.security.user.roles` | 默认用户角色和权限 | ADMIN | 否 |
 
 ### JWT 配置
 
@@ -187,7 +213,54 @@ Authorization: Bearer <your-jwt-token>
 |--------|------|--------|------|
 | `app.jwt.enabled` | 是否启用JWT | true | 否 |
 | `app.jwt.secret` | JWT密钥 | defaultSecretKey | 否 |
-| `app.jwt.expiration` | Token过期时间(秒) | 3600 | 否 |
+| `app.jwt.expiration` | 访问Token过期时间(秒) | 3600 | 否 |
+| `app.jwt.refresh-expiration` | 刷新Token过期时间(秒) | 604800 | 否 |
+
+## 权限配置
+
+### 权限字符串支持
+
+本模块支持细粒度的权限控制，使用权限字符串格式，如 `role:add`、`user:delete` 等。
+
+#### 配置示例
+
+```yaml
+app:
+  security:
+    user:
+      name: admin
+      password: admin123
+      # 支持混合配置：角色 + 权限字符串
+      roles: ADMIN,USER,role:add,user:delete,menu:view,department:manage
+```
+
+#### 权限格式说明
+
+- **角色格式**: `ADMIN`, `USER` - 会自动添加 `ROLE_` 前缀，变成 `ROLE_ADMIN`, `ROLE_USER`
+- **权限字符串**: `role:add`, `user:delete` - 直接使用，不添加前缀
+- **已带前缀**: `ROLE_ADMIN` - 如果已经包含 `ROLE_` 前缀，直接使用
+
+#### 在代码中使用
+
+```java
+@RestController
+public class UserController {
+    
+    @PreAuthorize("hasAuthority('user:delete')")
+    @DeleteMapping("/users/{id}")
+    public ResponseEntity<?> deleteUser(@PathVariable Long id) {
+        // 只有拥有 user:delete 权限的用户才能访问
+        return ResponseEntity.ok("删除成功");
+    }
+    
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/admin/users")
+    public ResponseEntity<?> getAllUsers() {
+        // 只有 ADMIN 角色才能访问
+        return ResponseEntity.ok("用户列表");
+    }
+}
+```
 
 ## 自定义用户服务
 
@@ -241,7 +314,13 @@ Content-Type: application/json
 {
   "code": 200,
   "msg": "success",
-  "data": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "tokenType": "Bearer",
+    "expiresIn": 3600,
+    "refreshExpiresIn": 604800
+  }
 }
 ```
 
@@ -284,6 +363,46 @@ Authorization: Bearer <jwt-token>
 {
   "code": 403,
   "message": "权限不足，拒绝访问",
+  "data": null
+}
+```
+
+### 刷新Token接口
+
+**接口地址**: `POST /auth/refresh`
+
+**请求头**:
+```
+Content-Type: application/json
+```
+
+**请求体**:
+```json
+{
+  "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+**成功响应** (200):
+```json
+{
+  "code": 200,
+  "msg": "success",
+  "data": {
+    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "tokenType": "Bearer",
+    "expiresIn": 3600,
+    "refreshExpiresIn": 604800
+  }
+}
+```
+
+**失败响应** (401):
+```json
+{
+  "code": 401,
+  "msg": "刷新token无效或已过期",
   "data": null
 }
 ```

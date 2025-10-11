@@ -20,4 +20,9 @@ public class JwtProperties {
      */
     private long expiration = 3600;
 
+    /**
+     * 刷新token过期时间（秒）
+     */
+    private long refreshExpiration = 604800; // 7天
+
 }

@@ -6,11 +6,10 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import tech.powerjob.worker.PowerJobSpringWorker;
 import tech.powerjob.worker.PowerJobWorker;
 import tech.powerjob.worker.common.PowerJobWorkerConfig;
-import tech.powerjob.worker.core.processor.ProcessResult;
-import tech.powerjob.worker.core.processor.TaskContext;
-import tech.powerjob.worker.core.processor.sdk.BasicProcessor;
+
 
 /**
  * PowerJob配置类
@@ -27,8 +26,8 @@ public class PowerJobConfig {
     /**
      * 配置PowerJob Worker
      */
-    @Bean
-    public PowerJobWorker powerJobWorker() {
+    @Bean(initMethod = "init", destroyMethod = "destroy")
+    public PowerJobWorker powerJobWorker() throws Exception {
         SchedulerProperties.PowerJobProperties config = schedulerProperties.getPowerjob();
         
         PowerJobWorkerConfig workerConfig = new PowerJobWorkerConfig();
@@ -75,26 +74,8 @@ public class PowerJobConfig {
         log.info("PowerJob Worker配置完成: appName={}, serverAddress={}, port={}, maxResultLength={}, tag={}", 
                 config.getAppName(), config.getServerAddress(), config.getPort(), 
                 config.getMaxResultLength(), config.getTag());
-        
         return new PowerJobWorker(workerConfig);
     }
     
-    /**
-     * 示例处理器
-     */
-    @Bean
-    public BasicProcessor exampleProcessor() {
-        return new BasicProcessor() {
-            @Override
-            public ProcessResult process(TaskContext context) throws Exception {
-                log.info("执行示例任务，任务ID: {}, 任务参数: {}", 
-                        context.getJobId(), context.getJobParams());
-                
-                // 模拟任务执行
-                Thread.sleep(1000);
-                
-                return new ProcessResult(true, "任务执行成功");
-            }
-        };
-    }
+
 }

@@ -1,7 +1,8 @@
-package com.tylin.ws.controller;
+package com.tylin.sse.controller;
 
-import com.tylin.ws.config.SseProperties;
-import com.tylin.ws.service.SseService;
+import com.tylin.sse.config.SseProperties;
+import com.tylin.sse.dto.SseMessage;
+import com.tylin.sse.service.SseService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -15,7 +16,7 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @Slf4j
 @RestController
 @RequestMapping("/api/sse")
-@ConditionalOnProperty(prefix = "app.ws.sse", name = "enabled", havingValue = "true")
+@ConditionalOnProperty(prefix = "app.sse", name = "enabled", havingValue = "true")
 public class SseController {
     
     @Autowired
@@ -144,8 +145,8 @@ public class SseController {
     /**
      * 创建SSE消息
      */
-    private com.tylin.ws.dto.SseMessage createSseMessage(String content) {
-        return com.tylin.ws.dto.SseMessage.builder()
+    private SseMessage createSseMessage(String content) {
+        return SseMessage.builder()
                 .messageId(java.util.UUID.randomUUID().toString())
                 .event("message")
                 .data(content)

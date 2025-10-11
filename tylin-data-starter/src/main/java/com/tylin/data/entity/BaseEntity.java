@@ -23,14 +23,12 @@ public class BaseEntity implements Serializable
 {
     private static final long serialVersionUID = 1L;
 
-
-
     @TableId(type = IdType.INPUT)
     private Long id;
 
 
     @TableField("create_by")
-    private Long createBy;
+    private String createBy;
 
 
     @TableField(value = "create_time", fill = FieldFill.INSERT)
@@ -39,7 +37,7 @@ public class BaseEntity implements Serializable
 
 
     @TableField("update_by")
-    private Long updateBy;
+    private String updateBy;
 
 
     @TableField(value = "update_time", fill = FieldFill.INSERT_UPDATE)

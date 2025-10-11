@@ -6,6 +6,7 @@ app:
       - /static/**
       - /health
       - /auth/login
+      - /auth/refresh
       - /actuator/**
     
     # 自定义用户服务类（可选）
@@ -17,10 +18,14 @@ app:
     user:
       name: admin
       password: admin123
-      roles: ADMIN,USER
+      # 支持角色和权限字符串，用逗号分隔
+      # 角色格式：ADMIN,USER（会自动添加ROLE_前缀）
+      # 权限格式：role:add,user:delete,menu:view
+      roles: ADMIN,USER,role:add,user:delete,menu:view
   
   # JWT 配置
   jwt:
     enabled: true
     secret: "mySecretKey123456789012345678901234567890123456789012345678901234567890"
     expiration: 3600  # 1小时过期
+    refresh-expiration: 604800  # 7天过期（刷新token）

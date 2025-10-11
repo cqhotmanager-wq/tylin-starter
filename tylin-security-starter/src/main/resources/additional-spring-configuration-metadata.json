@@ -4,7 +4,7 @@
       "name": "app.security.permit-all-paths",
       "type": "java.util.List<java.lang.String>",
       "description": "需要放行的路径列表，支持Ant风格路径匹配。这些路径无需认证即可访问",
-      "defaultValue": ["/api/public/**", "/static/**", "/health", "/auth/login", "/actuator/**"]
+      "defaultValue": ["/api/public/**", "/static/**", "/health", "/auth/login", "/auth/refresh", "/actuator/**"]
     },
     {
       "name": "app.security.user-service-class",
@@ -27,7 +27,7 @@
     {
       "name": "app.security.user.roles",
       "type": "java.lang.String",
-      "description": "默认用户角色。多个角色用逗号分隔，如：ADMIN,USER。框架会自动添加ROLE_前缀",
+      "description": "默认用户角色和权限。支持角色格式（ADMIN,USER，会自动添加ROLE_前缀）和权限字符串格式（role:add,user:delete），多个用逗号分隔",
       "defaultValue": "ADMIN"
     },
     {
@@ -45,8 +45,14 @@
     {
       "name": "app.jwt.expiration",
       "type": "java.lang.Long",
-      "description": "JWT Token过期时间（秒）",
+      "description": "JWT访问Token过期时间（秒）",
       "defaultValue": 3600
+    },
+    {
+      "name": "app.jwt.refresh-expiration",
+      "type": "java.lang.Long",
+      "description": "JWT刷新Token过期时间（秒）",
+      "defaultValue": 604800
     }
   ]
 }

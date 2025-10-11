@@ -1,7 +1,6 @@
 package com.tylin.ws.controller;
 
 import com.tylin.ws.dto.PushMessage;
-import com.tylin.ws.service.SseService;
 import com.tylin.ws.service.WebSocketService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,9 +22,6 @@ public class PushController {
     @Autowired
     private WebSocketService webSocketService;
     
-    @Autowired
-    private SseService sseService;
-    
     /**
      * 发送推送消息
      */
@@ -44,9 +40,6 @@ public class PushController {
             
             // 通过WebSocket发送
             webSocketService.sendPushMessage(pushMessage);
-            
-            // 通过SSE发送
-            sseService.sendPushMessage(pushMessage);
             
             return "推送消息发送成功";
         } catch (Exception e) {
@@ -74,7 +67,6 @@ public class PushController {
                     .build();
             
             webSocketService.sendPushMessage(pushMessage);
-            sseService.sendPushMessage(pushMessage);
             
             return "消息发送成功";
         } catch (Exception e) {
@@ -102,7 +94,6 @@ public class PushController {
                     .build();
             
             webSocketService.sendPushMessage(pushMessage);
-            sseService.sendPushMessage(pushMessage);
             
             return "消息发送成功";
         } catch (Exception e) {
@@ -130,7 +121,6 @@ public class PushController {
                     .build();
             
             webSocketService.sendPushMessage(pushMessage);
-            sseService.sendPushMessage(pushMessage);
             
             return "消息发送成功";
         } catch (Exception e) {
@@ -157,7 +147,6 @@ public class PushController {
                     .build();
             
             webSocketService.sendPushMessage(pushMessage);
-            sseService.sendPushMessage(pushMessage);
             
             return "广播消息发送成功";
         } catch (Exception e) {
@@ -173,8 +162,6 @@ public class PushController {
     public Object getStats() {
         return new Object() {
             public final int websocketOnlineCount = webSocketService.getOnlineUserCount();
-            public final int sseOnlineCount = sseService.getOnlineUserCount();
-            public final int totalOnlineCount = websocketOnlineCount + sseOnlineCount;
         };
     }
 }

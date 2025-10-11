@@ -1,11 +1,10 @@
-# Tylin WebSocket & SSE Push Service Starter
+# Tylin WebSocket Starter
 
-这是一个可配置的WebSocket和SSE（Server-Sent Events）服务器端推送服务启动器，提供了完整的实时通信解决方案。
+这是一个可配置的WebSocket服务器端推送服务启动器，提供了完整的实时通信解决方案。
 
 ## 功能特性
 
 - **WebSocket支持**: 全双工实时通信
-- **SSE支持**: 服务器推送事件，适用于单向实时数据推送
 - **可配置性**: 支持通过配置文件启用/禁用各个功能模块
 - **多种推送方式**: 支持点对点、用户组、角色、广播等多种推送方式
 - **主题订阅**: 支持基于主题的消息订阅和发布
@@ -20,7 +19,7 @@
 ```xml
 <dependency>
     <groupId>com.tylin.ws</groupId>
-    <artifactId>tylin-ws-stater</artifactId>
+    <artifactId>tylin-ws-starter</artifactId>
     <version>1.0-SNAPSHOT</version>
 </dependency>
 ```
@@ -30,16 +29,13 @@
 在 `application.yml` 中添加配置：
 
 ```yaml
-tylin:
+app:
   ws:
     enabled: true
     websocket:
       enabled: true
       endpoint: /ws
       allowed-origins: ["*"]
-    sse:
-      enabled: true
-      endpoint: /sse
 ```
 
 ### 3. 使用服务
@@ -47,9 +43,6 @@ tylin:
 ```java
 @Autowired
 private WebSocketService webSocketService;
-
-@Autowired
-private SseService sseService;
 
 // 发送消息给指定用户
 webSocketService.sendToUser("userId", message);
@@ -76,14 +69,6 @@ webSocketService.broadcast(message);
 | `tylin.ws.websocket.heartbeat-interval` | long | 30000 | 心跳间隔（毫秒） |
 | `tylin.ws.websocket.connection-timeout` | long | 60000 | 连接超时时间（毫秒） |
 
-### SSE配置
-
-| 属性 | 类型 | 默认值 | 说明 |
-|------|------|--------|------|
-| `tylin.ws.sse.enabled` | boolean | true | 是否启用SSE |
-| `tylin.ws.sse.endpoint` | string | /sse | SSE端点路径 |
-| `tylin.ws.sse.connection-timeout` | long | 300000 | 连接超时时间（毫秒） |
-| `tylin.ws.sse.heartbeat-interval` | long | 30000 | 心跳间隔（毫秒） |
 
 ## API接口
 
@@ -92,10 +77,6 @@ webSocketService.broadcast(message);
 - **连接**: `ws://localhost:8080/ws?userId={userId}`
 - **消息格式**: JSON格式的WebSocketMessage对象
 
-### SSE
-
-- **连接**: `GET /api/sse/connect?userId={userId}`
-- **发送消息**: `POST /api/sse/send/user?userId={userId}&message={message}`
 
 ### 推送服务
 
@@ -128,20 +109,6 @@ ws.onmessage = function(event) {
 };
 ```
 
-### SSE客户端示例
-
-```javascript
-// 建立SSE连接
-const eventSource = new EventSource('/api/sse/connect?userId=123');
-
-eventSource.onmessage = function(event) {
-    console.log('收到SSE消息:', event.data);
-};
-
-eventSource.onerror = function(error) {
-    console.error('SSE连接错误:', error);
-};
-```
 
 ### 服务端推送示例
 

@@ -1,4 +1,4 @@
-package com.tylin.ws.config;
+package com.tylin.sse.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * SSE配置属性
  */
 @Data
-@ConfigurationProperties(prefix = "app.ws.sse")
+@ConfigurationProperties(prefix = "app.sse")
 public class SseProperties {
     
     /**
@@ -40,4 +40,3 @@ public class SseProperties {
      */
     private long heartbeatInterval = 30000;
 }
-

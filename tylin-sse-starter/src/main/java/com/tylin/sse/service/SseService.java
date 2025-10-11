@@ -1,7 +1,6 @@
-package com.tylin.ws.service;
+package com.tylin.sse.service;
 
-import com.tylin.ws.dto.PushMessage;
-import com.tylin.ws.dto.SseMessage;
+import com.tylin.sse.dto.SseMessage;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 import java.util.Set;
@@ -35,11 +34,6 @@ public interface SseService {
      * 广播消息给所有在线用户
      */
     void broadcast(SseMessage message);
-    
-    /**
-     * 发送推送消息
-     */
-    void sendPushMessage(PushMessage pushMessage);
     
     /**
      * 获取在线用户数量

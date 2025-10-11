@@ -9,8 +9,6 @@
     
     <groupId>com.tylin.scheduler</groupId>
     <artifactId>tylin-scheduler-starter</artifactId>
-    <name>tylin-scheduler-starter</name>
-    <description>PowerJob Scheduler Starter</description>
     
     <properties>
         <powerjob.version>4.3.6</powerjob.version>
@@ -22,18 +20,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter</artifactId>
         </dependency>
-        
+
         <!-- PowerJob Worker -->
         <dependency>
             <groupId>tech.powerjob</groupId>
-            <artifactId>powerjob-worker-spring-boot-starter</artifactId>
-            <version>${powerjob.version}</version>
-        </dependency>
-        
-        <!-- PowerJob Common -->
-        <dependency>
-            <groupId>tech.powerjob</groupId>
-            <artifactId>powerjob-common</artifactId>
+            <artifactId>powerjob-worker</artifactId>
             <version>${powerjob.version}</version>
         </dependency>
         

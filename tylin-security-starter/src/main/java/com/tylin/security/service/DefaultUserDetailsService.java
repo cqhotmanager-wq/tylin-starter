@@ -7,6 +7,9 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * 默认用户服务实现类
  * 
@@ -57,10 +60,28 @@ public class DefaultUserDetailsService implements UserDetailsService {
         
         // 检查用户名是否匹配
         if (userConfig.getName().equals(username)) {
+            // 解析角色配置，支持权限字符串
+            String[] roleArray = userConfig.getRoles().split(",");
+            List<String> authorities = new ArrayList<>();
+            
+            for (String role : roleArray) {
+                String trimmedRole = role.trim();
+                if (trimmedRole.startsWith("ROLE_")) {
+                    // 已经是角色格式，直接添加
+                    authorities.add(trimmedRole);
+                } else if (trimmedRole.contains(":")) {
+                    // 权限字符串格式，直接添加
+                    authorities.add(trimmedRole);
+                } else {
+                    // 普通角色，添加ROLE_前缀
+                    authorities.add("ROLE_" + trimmedRole);
+                }
+            }
+            
             return User.builder()
                 .username(userConfig.getName())                                    // 设置用户名
                 .password(passwordEncoder.encode(userConfig.getPassword()))       // 加密密码
-                .roles(userConfig.getRoles().split(","))                          // 设置角色（多个角色用逗号分隔）
+                .authorities(authorities.toArray(new String[0]))                   // 设置权限列表
                 .build();
         }
         

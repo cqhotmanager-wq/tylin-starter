@@ -1,10 +1,9 @@
-package com.tylin.ws.service.impl;
+package com.tylin.sse.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.tylin.ws.config.SseProperties;
-import com.tylin.ws.dto.PushMessage;
-import com.tylin.ws.dto.SseMessage;
-import com.tylin.ws.service.SseService;
+import com.tylin.sse.config.SseProperties;
+import com.tylin.sse.dto.SseMessage;
+import com.tylin.sse.service.SseService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -31,7 +30,7 @@ public class SseServiceImpl implements SseService {
     
     @Autowired
     private ObjectMapper objectMapper;
-    
+
     @Autowired
     private ScheduledExecutorService scheduledExecutorService;
     
@@ -146,42 +145,6 @@ public class SseServiceImpl implements SseService {
     }
     
     @Override
-    public void sendPushMessage(PushMessage pushMessage) {
-        SseMessage sseMessage = SseMessage.builder()
-                .messageId(pushMessage.getMessageId())
-                .event("push")
-                .data(pushMessage.getContent())
-                .dataObject(pushMessage.getData())
-                .timestamp(LocalDateTime.now())
-                .build();
-        
-        if (pushMessage.isBroadcast()) {
-            broadcast(sseMessage);
-        } else {
-            // 发送给指定用户
-            if (pushMessage.getTargetUserIds() != null) {
-                for (String userId : pushMessage.getTargetUserIds()) {
-                    sendToUser(userId, sseMessage);
-                }
-            }
-            
-            // 发送给指定用户组
-            if (pushMessage.getTargetGroupIds() != null) {
-                for (String groupId : pushMessage.getTargetGroupIds()) {
-                    sendToUserGroup(groupId, sseMessage);
-                }
-            }
-            
-            // 发送给指定角色
-            if (pushMessage.getTargetRoles() != null) {
-                for (String role : pushMessage.getTargetRoles()) {
-                    sendToRole(role, sseMessage);
-                }
-            }
-        }
-    }
-    
-    @Override
     public int getOnlineUserCount() {
         return userEmitters.size();
     }
@@ -222,6 +185,21 @@ public class SseServiceImpl implements SseService {
                 sendToUser(userId, message);
             }
         }
+    }
+    
+    @Override
+    public void subscribe(String userId, String topic) {
+        topicSubscriptions.computeIfAbsent(topic, k -> new CopyOnWriteArraySet<>()).add(userId);
+        log.debug("用户 {} 订阅SSE主题 {}", userId, topic);
+    }
+    
+    @Override
+    public void unsubscribe(String userId, String topic) {
+        Set<String> subscribers = topicSubscriptions.get(topic);
+        if (subscribers != null) {
+            subscribers.remove(userId);
+        }
+        log.debug("用户 {} 取消订阅SSE主题 {}", userId, topic);
     }
     
     /**
@@ -284,24 +262,5 @@ public class SseServiceImpl implements SseService {
      */
     public void addUserRole(String userId, String role) {
         userRoles.computeIfAbsent(role, k -> new CopyOnWriteArraySet<>()).add(userId);
-    }
-    
-    /**
-     * 订阅主题
-     */
-    public void subscribe(String userId, String topic) {
-        topicSubscriptions.computeIfAbsent(topic, k -> new CopyOnWriteArraySet<>()).add(userId);
-        log.debug("用户 {} 订阅SSE主题 {}", userId, topic);
-    }
-    
-    /**
-     * 取消订阅主题
-     */
-    public void unsubscribe(String userId, String topic) {
-        Set<String> subscribers = topicSubscriptions.get(topic);
-        if (subscribers != null) {
-            subscribers.remove(userId);
-        }
-        log.debug("用户 {} 取消订阅SSE主题 {}", userId, topic);
     }
 }

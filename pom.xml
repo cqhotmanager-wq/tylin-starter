@@ -15,10 +15,12 @@
         <module>tylin-request-starter</module>
         <module>tylin-scheduler-starter</module>
         <module>tylin-ws-starter</module>
+        <module>tylin-sse-starter</module>
         <module>tylin-workflow-starter</module>
         <module>tylin-jwt-starter</module>
         <module>tylin-security-starter</module>
         <module>tylin-doc-starter</module>
+        <module>tylin-elastic-starter</module>
     </modules>
     <properties>
         <spring.boot.version>2.7.2</spring.boot.version>

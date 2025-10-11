@@ -21,11 +21,6 @@ public class PushServiceProperties {
     private WebSocketProperties websocket = new WebSocketProperties();
     
     /**
-     * SSE配置
-     */
-    private SseProperties sse = new SseProperties();
-    
-    /**
      * 消息队列配置
      */
     private MessageQueueProperties messageQueue = new MessageQueueProperties();

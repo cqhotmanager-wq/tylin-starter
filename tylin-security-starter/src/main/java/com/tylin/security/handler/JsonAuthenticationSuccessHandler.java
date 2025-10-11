@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.tylin.common.response.ApiResponse;
 import com.tylin.jwt.util.JwtTokenProvider;
+import com.tylin.security.domain.response.LoginResponse;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
@@ -66,7 +67,7 @@ public class JsonAuthenticationSuccessHandler implements AuthenticationSuccessHa
     /**
      * 处理认证成功的情况
      * <p>
-     * 当用户登录认证成功时调用此方法，生成JWT token并返回
+     * 当用户登录认证成功时调用此方法，生成访问token和刷新token并返回
      * 
      * @param request HTTP请求对象
      * @param response HTTP响应对象
@@ -79,12 +80,29 @@ public class JsonAuthenticationSuccessHandler implements AuthenticationSuccessHa
                                         Authentication authentication) throws IOException {
         response.setContentType("application/json;charset=UTF-8");
         String username = authentication.getName();
-        // 获取角色列表
-        List<String> roles = authentication.getAuthorities()
+        
+        // 获取权限列表
+        List<String> authorities = authentication.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
-        String token = jwtTokenProvider.generateToken(username, roles);
-        response.getWriter().write(objectMapper.writeValueAsString(ApiResponse.success(token)));
+
+        // 生成访问token和刷新token
+        String accessToken = jwtTokenProvider.generateToken(username, authorities);
+        String refreshToken = jwtTokenProvider.generateRefreshToken(username);
+        
+        // 计算过期时间（秒）
+        long accessExpiresIn = jwtTokenProvider.getExpirationTime(accessToken) / 1000 - System.currentTimeMillis() / 1000;
+        long refreshExpiresIn = jwtTokenProvider.getExpirationTime(refreshToken) / 1000 - System.currentTimeMillis() / 1000;
+        
+        // 构建响应
+        LoginResponse loginResponse = LoginResponse.builder()
+                .accessToken(accessToken)
+                .refreshToken(refreshToken)
+                .expiresIn(accessExpiresIn)
+                .refreshExpiresIn(refreshExpiresIn)
+                .build();
+        
+        response.getWriter().write(objectMapper.writeValueAsString(ApiResponse.success(loginResponse)));
     }
 }

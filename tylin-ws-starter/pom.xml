@@ -8,7 +8,6 @@
     </parent>
     <groupId>com.tylin.ws</groupId>
     <artifactId>tylin-ws-starter</artifactId>
-    <name>tylin-ws-starter</name>
 
     
     <dependencies>

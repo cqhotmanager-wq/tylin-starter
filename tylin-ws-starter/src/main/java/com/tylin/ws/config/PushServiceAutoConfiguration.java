@@ -1,9 +1,7 @@
 package com.tylin.ws.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.tylin.ws.service.SseService;
 import com.tylin.ws.service.WebSocketService;
-import com.tylin.ws.service.impl.SseServiceImpl;
 import com.tylin.ws.service.impl.WebSocketServiceImpl;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -18,8 +16,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
  * 推送服务自动配置类
  */
 @Configuration
-@ConditionalOnClass({WebSocketService.class, SseService.class})
-@EnableConfigurationProperties({PushServiceProperties.class, WebSocketProperties.class, SseProperties.class})
+@ConditionalOnClass(WebSocketService.class)
+@EnableConfigurationProperties({PushServiceProperties.class, WebSocketProperties.class})
 @ConditionalOnProperty(prefix = "app.ws", name = "enabled", havingValue = "true", matchIfMissing = true)
 @Import({WebSocketConfig.class})
 public class PushServiceAutoConfiguration {
@@ -57,13 +55,4 @@ public class PushServiceAutoConfiguration {
         return new WebSocketServiceImpl();
     }
     
-    /**
-     * 配置SSE服务
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    @ConditionalOnProperty(prefix = "tylin.ws.sse", name = "enabled", havingValue = "true")
-    public SseService sseService() {
-        return new SseServiceImpl();
-    }
 }

@@ -84,22 +84,22 @@ public class SecurityJwtAuthenticationFilter extends OncePerRequestFilter {
             try {
                 if (jwtTokenProvider.validateToken(token)) {
                     String username = jwtTokenProvider.getUsername(token);
-                    List<String> roles = jwtTokenProvider.getRoles(token);
+                    List<String> authorities = jwtTokenProvider.getAuthorities(token);
                     
                     // 创建认证对象
                     UsernamePasswordAuthenticationToken auth =
                             new UsernamePasswordAuthenticationToken(
                                     username,
                                     null,
-                                    roles.stream()
-                                            .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
+                                    authorities.stream()
+                                            .map(SimpleGrantedAuthority::new)
                                             .collect(Collectors.toList())
                             );
                     
                     // 设置到安全上下文
                     SecurityContextHolder.getContext().setAuthentication(auth);
                     
-                    log.debug("JWT认证成功: 用户={}, 角色={}", username, roles);
+                    log.debug("JWT认证成功: 用户={}, 权限={}", username, authorities);
                 } else {
                     log.debug("JWT token验证失败");
                 }

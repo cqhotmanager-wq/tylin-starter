@@ -4,6 +4,7 @@ package com.tylin.security.config;
 import com.tylin.jwt.util.JwtTokenProvider;
 import com.tylin.security.factory.UserDetailsServiceFactory;
 import com.tylin.security.filters.JsonLoginAuthenticationFilter;
+import com.tylin.security.filters.RefreshTokenAuthenticationFilter;
 import com.tylin.security.filters.SecurityJwtAuthenticationFilter;
 import com.tylin.security.handler.JsonAccessDeniedHandler;
 import com.tylin.security.handler.JsonAuthenticationEntryPoint;
@@ -120,6 +121,17 @@ public class SecurityAutoConfiguration {
         return new SecurityJwtAuthenticationFilter(jwtTokenProvider);
     }
 
+    /**
+     * 刷新token认证过滤器Bean
+     * 处理刷新token请求，生成新的访问token和刷新token
+     */
+    @Bean
+    @ConditionalOnMissingBean(RefreshTokenAuthenticationFilter.class)
+    public RefreshTokenAuthenticationFilter refreshTokenAuthenticationFilter(JwtTokenProvider jwtTokenProvider,
+                                                                             UserDetailsServiceFactory factory) throws Exception {
+        return new RefreshTokenAuthenticationFilter(jwtTokenProvider, factory.createUserDetailsService());
+    }
+
 
 
     @Bean
@@ -151,7 +163,8 @@ public class SecurityAutoConfiguration {
                                                    JwtTokenProvider jwtTokenProvider,
                                                    JsonAuthenticationEntryPoint jsonAuthenticationEntryPoint,
                                                    JsonAccessDeniedHandler jsonAccessDeniedHandler,
-                                                   SecurityJwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
+                                                   SecurityJwtAuthenticationFilter jwtAuthenticationFilter,
+                                                   RefreshTokenAuthenticationFilter refreshTokenAuthenticationFilter) throws Exception {
         JsonLoginAuthenticationFilter loginFilter = new JsonLoginAuthenticationFilter(authenticationManager, jwtTokenProvider);
         // 将字符串路径转换为RequestMatcher对象
         List<AntPathRequestMatcher> permitAllMatchers = securityProperties.getPermitAllPaths().stream()
@@ -175,7 +188,8 @@ public class SecurityAutoConfiguration {
                         .accessDeniedHandler(jsonAccessDeniedHandler)
                 )// 添加JWT认证过滤器
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterAfter(loginFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterAfter(loginFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(refreshTokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
 
         return http.build();

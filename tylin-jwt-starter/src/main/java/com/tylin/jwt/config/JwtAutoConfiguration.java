@@ -15,7 +15,7 @@ public class JwtAutoConfiguration {
 
     @Bean
     public JwtTokenProvider jwtTokenProvider(JwtProperties properties) {
-        return new JwtTokenProvider(properties.getSecret(), properties.getExpiration());
+        return new JwtTokenProvider(properties.getSecret(), properties.getExpiration(), properties.getRefreshExpiration());
     }
 
     @Bean

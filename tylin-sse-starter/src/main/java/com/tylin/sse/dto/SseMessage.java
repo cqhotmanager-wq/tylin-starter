@@ -1,4 +1,4 @@
-package com.tylin.ws.dto;
+package com.tylin.sse.dto;
 
 import lombok.Data;
 import lombok.Builder;
