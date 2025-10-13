@@ -2,33 +2,29 @@ package com.tylin.oss.service.impl;
 
 import io.minio.*;
 import io.minio.errors.ErrorResponseException;
-import io.minio.http.Method;
 import com.tylin.oss.config.OssProperties;
 import com.tylin.oss.service.OssService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.concurrent.TimeUnit;
 
 /**
  * MinIO服务实现
  */
 @Slf4j
-@Service
-@ConditionalOnProperty(name = "app.oss.type", havingValue = "minio")
 public class MinioOssServiceImpl implements OssService {
 
-    @Autowired
-    private OssProperties ossProperties;
+    private final OssProperties ossProperties;
 
     private MinioClient minioClient;
+
+    public MinioOssServiceImpl(OssProperties ossProperties) {
+        this.ossProperties = ossProperties;
+    }
 
     @PostConstruct
     public void init() {

@@ -37,7 +37,7 @@
 在`application.yml`中配置：
 
 ```yaml
-tylin:
+app:
   oss:
     type: aliyun  # 选择OSS类型：aliyun, tencent, minio
     
@@ -216,7 +216,7 @@ if (ossService.fileExists("important-file.pdf")) {
 ### 阿里云OSS配置
 
 ```yaml
-tylin:
+app:
   oss:
     type: aliyun
     aliyun:
@@ -235,7 +235,7 @@ tylin:
 ### 腾讯云COS配置
 
 ```yaml
-tylin:
+app:
   oss:
     type: tencent
     tencent:
@@ -254,7 +254,7 @@ tylin:
 ### MinIO配置
 
 ```yaml
-tylin:
+app:
   oss:
     type: minio
     minio:
@@ -297,7 +297,7 @@ tylin:
 A: 只需修改配置文件中的`tylin.oss.type`值即可：
 ```yaml
 # 切换到腾讯云COS
-tylin:
+app:
   oss:
     type: tencent
 ```

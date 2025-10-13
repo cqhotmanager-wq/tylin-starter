@@ -2,8 +2,6 @@ package com.tylin.oss.util;
 
 import com.tylin.oss.service.OssService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -19,11 +17,13 @@ import java.util.UUID;
  * 提供便捷的文件操作方法
  */
 @Slf4j
-@Component
 public class OssUtil {
 
-    @Autowired
-    private OssService ossService;
+    private final OssService ossService;
+
+    public OssUtil(OssService ossService) {
+        this.ossService = ossService;
+    }
 
     /**
      * 上传MultipartFile文件

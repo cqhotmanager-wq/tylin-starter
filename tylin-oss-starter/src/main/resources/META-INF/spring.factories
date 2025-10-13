@@ -1,2 +1,2 @@
-# OSS 服务通过 @Service 和 @ConditionalOnProperty 注解自动注册
-# 无需额外的自动配置类
+org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+com.tylin.oss.config.OssAutoConfiguration

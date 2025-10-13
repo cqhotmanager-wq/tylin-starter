@@ -13,9 +13,6 @@ import com.tylin.oss.config.OssProperties;
 import com.tylin.oss.service.OssService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Service;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
@@ -28,14 +25,15 @@ import java.util.Date;
  * 腾讯云COS服务实现
  */
 @Slf4j
-@Service
-@ConditionalOnProperty(name = "app.oss.type", havingValue = "tencent")
 public class TencentOssServiceImpl implements OssService {
 
-    @Autowired
-    private OssProperties ossProperties;
+    private final OssProperties ossProperties;
 
     private COSClient cosClient;
+
+    public TencentOssServiceImpl(OssProperties ossProperties) {
+        this.ossProperties = ossProperties;
+    }
 
     @PostConstruct
     public void init() {
