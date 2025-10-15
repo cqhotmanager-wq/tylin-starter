@@ -29,7 +29,7 @@
 在 `application.yml` 中添加配置：
 
 ```yaml
-tylin:
+app:
   elasticsearch:
     enabled: true
     hosts:

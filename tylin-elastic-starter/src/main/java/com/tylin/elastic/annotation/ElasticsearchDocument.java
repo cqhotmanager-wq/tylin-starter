@@ -9,7 +9,7 @@ import java.lang.annotation.Target;
  * Elasticsearch 文档注解
  * 用于标识实体类对应的 Elasticsearch 索引
  *
- * @author tylin
+ * @author reagan
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)

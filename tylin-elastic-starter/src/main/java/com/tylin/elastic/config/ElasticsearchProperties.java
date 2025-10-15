@@ -10,11 +10,11 @@ import java.util.List;
 /**
  * Elasticsearch 配置属性
  *
- * @author tylin
+ * @author reagan
  */
 @Data
 @Validated
-@ConfigurationProperties(prefix = "tylin.elasticsearch")
+@ConfigurationProperties(prefix = "app.elasticsearch")
 public class ElasticsearchProperties {
 
     /**

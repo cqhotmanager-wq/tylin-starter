@@ -6,10 +6,8 @@
         <artifactId>tylin-starter</artifactId>
         <version>1.0-SNAPSHOT</version>
     </parent>
+    <groupId>com.tylin.elastic</groupId>
     <artifactId>tylin-elastic-starter</artifactId>
-    <name>tylin-elastic-starter</name>
-    <description>Elasticsearch starter for tylin framework</description>
-    <url>http://maven.apache.org</url>
 
     <dependencies>
         <!-- Spring Boot Starter -->

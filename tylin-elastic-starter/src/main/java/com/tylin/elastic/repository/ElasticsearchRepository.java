@@ -15,7 +15,7 @@ import java.util.Map;
  * Elasticsearch 仓库基类
  * 提供基础的 CRUD 操作
  *
- * @author tylin
+ * @author reagan
  */
 @Slf4j
 public abstract class ElasticsearchRepository<T> {

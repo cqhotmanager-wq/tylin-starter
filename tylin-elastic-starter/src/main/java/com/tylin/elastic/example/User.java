@@ -7,7 +7,7 @@ import lombok.Data;
 /**
  * 用户实体示例
  *
- * @author tylin
+ * @author reagan
  */
 @Data
 @ElasticsearchDocument(

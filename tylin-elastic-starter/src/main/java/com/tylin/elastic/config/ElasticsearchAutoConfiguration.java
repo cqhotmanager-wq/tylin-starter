@@ -16,12 +16,12 @@ import org.springframework.context.annotation.Configuration;
 /**
  * Elasticsearch 自动配置类
  *
- * @author tylin
+ * @author reagan
  */
 @Slf4j
 @Configuration
 @ConditionalOnClass(RestHighLevelClient.class)
-@ConditionalOnProperty(prefix = "tylin.elasticsearch", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app.elasticsearch", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(ElasticsearchProperties.class)
 public class ElasticsearchAutoConfiguration {
 

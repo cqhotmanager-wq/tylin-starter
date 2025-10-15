@@ -1,5 +1,5 @@
 # Elasticsearch 配置示例
-tylin:
+app:
   elasticsearch:
     # 是否启用 Elasticsearch
     enabled: true

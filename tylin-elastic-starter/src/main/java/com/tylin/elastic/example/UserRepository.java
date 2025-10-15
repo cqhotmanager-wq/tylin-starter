@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 /**
  * 用户仓库示例
  *
- * @author tylin
+ * @author reagan
  */
 @Repository
 public class UserRepository extends ElasticsearchRepository<User> {

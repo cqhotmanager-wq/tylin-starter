@@ -36,7 +36,7 @@ import java.util.Map;
  * Elasticsearch 服务类
  * 封装常用的 Elasticsearch 操作
  *
- * @author tylin
+ * @author reagan
  */
 @Slf4j
 public class ElasticsearchService {

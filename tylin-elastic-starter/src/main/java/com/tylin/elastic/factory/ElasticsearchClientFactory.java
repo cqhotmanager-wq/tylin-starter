@@ -24,7 +24,7 @@ import java.util.stream.Collectors;
 /**
  * Elasticsearch 客户端工厂
  *
- * @author tylin
+ * @author reagan
  */
 @Slf4j
 public class ElasticsearchClientFactory {

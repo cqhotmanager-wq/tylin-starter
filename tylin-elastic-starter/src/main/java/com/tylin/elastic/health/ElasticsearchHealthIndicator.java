@@ -15,7 +15,7 @@ import java.util.Map;
  * Elasticsearch 健康检查工具类
  * 注意：需要添加 spring-boot-starter-actuator 依赖才能使用 HealthIndicator
  *
- * @author tylin
+ * @author reagan
  */
 @Slf4j
 @ConditionalOnClass(name = "org.springframework.boot.actuator.health.HealthIndicator")

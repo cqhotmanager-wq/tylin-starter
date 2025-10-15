@@ -9,7 +9,7 @@ import java.util.Collection;
 /**
  * Elasticsearch 查询构建工具类
  *
- * @author tylin
+ * @author reagan
  */
 public class ElasticsearchQueryBuilder {
 
