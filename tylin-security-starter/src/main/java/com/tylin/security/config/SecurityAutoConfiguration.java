@@ -117,7 +117,7 @@ public class SecurityAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean(SecurityJwtAuthenticationFilter.class)
-    public SecurityJwtAuthenticationFilter securityJwtAuthenticationFilter(JwtTokenProvider jwtTokenProvider) {
+    public SecurityJwtAuthenticationFilter securityJwtAuthenticationFilter(JwtTokenProvider jwtTokenProvider) throws Exception {
         return new SecurityJwtAuthenticationFilter(jwtTokenProvider);
     }
 
@@ -171,7 +171,20 @@ public class SecurityAutoConfiguration {
                 .map(AntPathRequestMatcher::new)
                 .collect(Collectors.toList());
 
-        http
+        http.sessionManagement(session -> session
+                        .sessionFixation(sessionFixation -> sessionFixation.migrateSession())
+                )
+// Cookie 配置
+                .securityContext(securityContext -> securityContext
+                        .requireExplicitSave(false) // Spring Security 5.4+
+                )
+                .headers(headers -> headers
+                        .httpStrictTransportSecurity(hsts -> hsts
+                                .includeSubDomains(true)
+                                .preload(true)
+                                .maxAgeInSeconds(31536000)
+                        )
+                )
                 .csrf(csrf -> csrf.disable())
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
@@ -187,9 +200,9 @@ public class SecurityAutoConfiguration {
                         .authenticationEntryPoint(jsonAuthenticationEntryPoint)
                         .accessDeniedHandler(jsonAccessDeniedHandler)
                 )// 添加JWT认证过滤器
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(loginFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(refreshTokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(refreshTokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
 
         return http.build();
