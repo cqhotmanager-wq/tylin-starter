@@ -1,5 +1,6 @@
 package com.tylin.oss.util;
 
+import com.tylin.oss.exception.OssException;
 import com.tylin.oss.service.OssService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.multipart.MultipartFile;
@@ -115,10 +116,10 @@ public class OssUtil {
      * 删除文件
      *
      * @param objectKey 对象键
-     * @return 是否删除成功
+     * @throws OssException 删除失败时抛出
      */
-    public boolean deleteFile(String objectKey) {
-        return ossService.deleteFile(objectKey);
+    public void deleteFile(String objectKey) throws OssException {
+        ossService.deleteFile(objectKey);
     }
 
     /**

@@ -4,6 +4,8 @@ import com.aliyun.oss.OSS;
 import com.aliyun.oss.OSSClientBuilder;
 import com.aliyun.oss.model.OSSObject;
 import com.tylin.oss.config.OssProperties;
+import com.tylin.oss.exception.OssErrorCode;
+import com.tylin.oss.exception.OssException;
 import com.tylin.oss.service.OssService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
@@ -31,13 +33,42 @@ public class AliyunOssServiceImpl implements OssService {
 
     @PostConstruct
     public void init() {
-        OssProperties.Aliyun config = ossProperties.getAliyun();
-        ossClient = new OSSClientBuilder().build(
-                config.getEndpoint(),
-                config.getAccessKeyId(),
-                config.getAccessKeySecret()
-        );
-        log.info("阿里云OSS客户端初始化成功，endpoint: {}", config.getEndpoint());
+        try {
+            OssProperties.Aliyun config = ossProperties.getAliyun();
+            
+            // 验证配置参数
+            if (config.getEndpoint() == null || config.getEndpoint().trim().isEmpty()) {
+                throw OssException.configurationError("阿里云OSS endpoint 配置缺失");
+            }
+            if (config.getAccessKeyId() == null || config.getAccessKeyId().trim().isEmpty()) {
+                throw OssException.configurationError("阿里云OSS accessKeyId 配置缺失");
+            }
+            if (config.getAccessKeySecret() == null || config.getAccessKeySecret().trim().isEmpty()) {
+                throw OssException.configurationError("阿里云OSS accessKeySecret 配置缺失");
+            }
+            if (config.getBucketName() == null || config.getBucketName().trim().isEmpty()) {
+                throw OssException.configurationError("阿里云OSS bucketName 配置缺失");
+            }
+            
+            ossClient = new OSSClientBuilder().build(
+                    config.getEndpoint(),
+                    config.getAccessKeyId(),
+                    config.getAccessKeySecret()
+            );
+            
+            // 验证存储桶是否存在
+            if (!ossClient.doesBucketExist(config.getBucketName())) {
+                throw OssException.configurationError("存储桶不存在: " + config.getBucketName());
+            }
+            
+            log.info("阿里云OSS客户端初始化成功，endpoint: {}, bucket: {}", 
+                    config.getEndpoint(), config.getBucketName());
+        } catch (Exception e) {
+            if (e instanceof OssException) {
+                throw e;
+            }
+            throw OssException.connectionFailed("阿里云OSS客户端初始化失败", e);
+        }
     }
 
     @PreDestroy
@@ -49,56 +80,106 @@ public class AliyunOssServiceImpl implements OssService {
     }
 
     @Override
-    public String uploadFile(String objectKey, InputStream inputStream, String contentType) {
+    public String uploadFile(String objectKey, InputStream inputStream, String contentType) throws OssException {
         try {
+            // 验证参数
+            if (objectKey == null || objectKey.trim().isEmpty()) {
+                throw new OssException(OssErrorCode.FILE_PATH_INVALID, "对象键不能为空");
+            }
+            if (inputStream == null) {
+                throw new OssException(OssErrorCode.FILE_UPLOAD_FAILED, "输入流不能为空");
+            }
+            
             ossClient.putObject(ossProperties.getAliyun().getBucketName(), objectKey, inputStream);
+            log.info("阿里云OSS文件上传成功: {}", objectKey);
             return getFileUrl(objectKey);
+        } catch (OssException e) {
+            throw e;
         } catch (Exception e) {
             log.error("阿里云OSS上传文件失败，objectKey: {}", objectKey, e);
-            throw new RuntimeException("文件上传失败", e);
+            throw OssException.uploadFailed(objectKey, e);
         }
     }
 
     @Override
-    public String uploadFile(String objectKey, byte[] data, String contentType) {
+    public String uploadFile(String objectKey, byte[] data, String contentType) throws OssException {
         try {
+            // 验证参数
+            if (objectKey == null || objectKey.trim().isEmpty()) {
+                throw new OssException(OssErrorCode.FILE_PATH_INVALID, "对象键不能为空");
+            }
+            if (data == null || data.length == 0) {
+                throw new OssException(OssErrorCode.FILE_UPLOAD_FAILED, "文件数据不能为空");
+            }
+            
             ossClient.putObject(ossProperties.getAliyun().getBucketName(), objectKey, new java.io.ByteArrayInputStream(data));
+            log.info("阿里云OSS文件上传成功: {}", objectKey);
             return getFileUrl(objectKey);
+        } catch (OssException e) {
+            throw e;
         } catch (Exception e) {
             log.error("阿里云OSS上传文件失败，objectKey: {}", objectKey, e);
-            throw new RuntimeException("文件上传失败", e);
+            throw OssException.uploadFailed(objectKey, e);
         }
     }
 
     @Override
-    public InputStream downloadFile(String objectKey) {
+    public InputStream downloadFile(String objectKey) throws OssException {
         try {
+            // 验证参数
+            if (objectKey == null || objectKey.trim().isEmpty()) {
+                throw new OssException(OssErrorCode.FILE_PATH_INVALID, "对象键不能为空");
+            }
+            
+            // 检查文件是否存在
+            if (!ossClient.doesObjectExist(ossProperties.getAliyun().getBucketName(), objectKey)) {
+                throw OssException.fileNotFound(objectKey);
+            }
+            
             OSSObject ossObject = ossClient.getObject(ossProperties.getAliyun().getBucketName(), objectKey);
+            log.info("阿里云OSS文件下载成功: {}", objectKey);
             return ossObject.getObjectContent();
+        } catch (OssException e) {
+            throw e;
         } catch (Exception e) {
             log.error("阿里云OSS下载文件失败，objectKey: {}", objectKey, e);
-            throw new RuntimeException("文件下载失败", e);
+            throw OssException.downloadFailed(objectKey, e);
         }
     }
 
     @Override
-    public void downloadFile(String objectKey, OutputStream outputStream) {
+    public void downloadFile(String objectKey, OutputStream outputStream) throws OssException {
         try (InputStream inputStream = downloadFile(objectKey)) {
             IOUtils.copy(inputStream, outputStream);
+            log.info("阿里云OSS文件下载到输出流成功: {}", objectKey);
+        } catch (OssException e) {
+            throw e;
         } catch (Exception e) {
             log.error("阿里云OSS下载文件到输出流失败，objectKey: {}", objectKey, e);
-            throw new RuntimeException("文件下载失败", e);
+            throw OssException.downloadFailed(objectKey, e);
         }
     }
 
     @Override
-    public boolean deleteFile(String objectKey) {
+    public void deleteFile(String objectKey) throws OssException {
         try {
+            // 验证参数
+            if (objectKey == null || objectKey.trim().isEmpty()) {
+                throw new OssException(OssErrorCode.FILE_PATH_INVALID, "对象键不能为空");
+            }
+            
+            // 检查文件是否存在
+            if (!ossClient.doesObjectExist(ossProperties.getAliyun().getBucketName(), objectKey)) {
+                throw OssException.fileNotFound(objectKey);
+            }
+            
             ossClient.deleteObject(ossProperties.getAliyun().getBucketName(), objectKey);
-            return true;
+            log.info("阿里云OSS文件删除成功: {}", objectKey);
+        } catch (OssException e) {
+            throw e;
         } catch (Exception e) {
             log.error("阿里云OSS删除文件失败，objectKey: {}", objectKey, e);
-            return false;
+            throw OssException.deleteFailed(objectKey, e);
         }
     }
 

@@ -10,6 +10,8 @@ import com.qcloud.cos.model.ObjectMetadata;
 import com.qcloud.cos.model.PutObjectRequest;
 import com.qcloud.cos.region.Region;
 import com.tylin.oss.config.OssProperties;
+import com.tylin.oss.exception.OssErrorCode;
+import com.tylin.oss.exception.OssException;
 import com.tylin.oss.service.OssService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
@@ -119,13 +121,13 @@ public class TencentOssServiceImpl implements OssService {
     }
 
     @Override
-    public boolean deleteFile(String objectKey) {
+    public void deleteFile(String objectKey) throws OssException {
         try {
             cosClient.deleteObject(ossProperties.getTencent().getBucketName(), objectKey);
-            return true;
+            log.info("腾讯云COS文件删除成功: {}", objectKey);
         } catch (Exception e) {
             log.error("腾讯云COS删除文件失败，objectKey: {}", objectKey, e);
-            return false;
+            throw new OssException(OssErrorCode.FILE_DELETE_FAILED, "文件删除失败", objectKey, null, e);
         }
     }
 

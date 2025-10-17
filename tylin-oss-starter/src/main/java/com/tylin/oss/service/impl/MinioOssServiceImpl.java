@@ -3,6 +3,8 @@ package com.tylin.oss.service.impl;
 import io.minio.*;
 import io.minio.errors.ErrorResponseException;
 import com.tylin.oss.config.OssProperties;
+import com.tylin.oss.exception.OssErrorCode;
+import com.tylin.oss.exception.OssException;
 import com.tylin.oss.service.OssService;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.IOUtils;
@@ -104,7 +106,7 @@ public class MinioOssServiceImpl implements OssService {
     }
 
     @Override
-    public boolean deleteFile(String objectKey) {
+    public void deleteFile(String objectKey) throws OssException {
         try {
             minioClient.removeObject(
                     RemoveObjectArgs.builder()
@@ -112,10 +114,10 @@ public class MinioOssServiceImpl implements OssService {
                             .object(objectKey)
                             .build()
             );
-            return true;
+            log.info("MinIO文件删除成功: {}", objectKey);
         } catch (Exception e) {
             log.error("MinIO删除文件失败，objectKey: {}", objectKey, e);
-            return false;
+            throw new OssException(OssErrorCode.FILE_DELETE_FAILED, "文件删除失败", objectKey, null, e);
         }
     }
 

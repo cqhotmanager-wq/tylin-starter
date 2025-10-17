@@ -3,6 +3,7 @@ package com.tylin.elastic.repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tylin.elastic.annotation.ElasticsearchDocument;
 import com.tylin.elastic.annotation.ElasticsearchId;
+import com.tylin.elastic.exception.ElasticsearchException;
 import com.tylin.elastic.service.ElasticsearchService;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.index.query.QueryBuilder;
@@ -50,9 +51,14 @@ public abstract class ElasticsearchRepository<T> {
      * 初始化索引
      */
     private void initializeIndex() {
-        ElasticsearchDocument annotation = entityClass.getAnnotation(ElasticsearchDocument.class);
-        if (annotation != null && annotation.createIndex() && !elasticsearchService.indexExists(indexName)) {
-            elasticsearchService.createIndex(indexName, annotation.mapping());
+        try {
+            ElasticsearchDocument annotation = entityClass.getAnnotation(ElasticsearchDocument.class);
+            if (annotation != null && annotation.createIndex() && !elasticsearchService.indexExists(indexName)) {
+                elasticsearchService.createIndex(indexName, annotation.mapping());
+            }
+        } catch (ElasticsearchException e) {
+            log.error("初始化索引失败: {}", indexName, e);
+            throw new RuntimeException("初始化索引失败: " + indexName, e);
         }
     }
 
@@ -60,11 +66,11 @@ public abstract class ElasticsearchRepository<T> {
      * 保存实体
      *
      * @param entity 实体对象
-     * @return 是否保存成功
+     * @throws ElasticsearchException 保存失败时抛出
      */
-    public boolean save(T entity) {
+    public void save(T entity) throws ElasticsearchException {
         String id = getId(entity);
-        return elasticsearchService.addDocument(indexName, id, entity);
+        elasticsearchService.addDocument(indexName, id, entity);
     }
 
     /**
@@ -72,58 +78,56 @@ public abstract class ElasticsearchRepository<T> {
      *
      * @param id ID
      * @return 实体对象
+     * @throws ElasticsearchException 查找失败时抛出
      */
-    public T findById(String id) {
+    public T findById(String id) throws ElasticsearchException {
         Map<String, Object> source = elasticsearchService.getDocument(indexName, id);
-        if (source != null) {
-            return objectMapper.convertValue(source, entityClass);
-        }
-        return null;
+        return objectMapper.convertValue(source, entityClass);
     }
 
     /**
      * 更新实体
      *
      * @param entity 实体对象
-     * @return 是否更新成功
+     * @throws ElasticsearchException 更新失败时抛出
      */
-    public boolean update(T entity) {
+    public void update(T entity) throws ElasticsearchException {
         String id = getId(entity);
-        return elasticsearchService.updateDocument(indexName, id, entity);
+        elasticsearchService.updateDocument(indexName, id, entity);
     }
 
     /**
      * 根据 ID 删除实体
      *
      * @param id ID
-     * @return 是否删除成功
+     * @throws ElasticsearchException 删除失败时抛出
      */
-    public boolean deleteById(String id) {
-        return elasticsearchService.deleteDocument(indexName, id);
+    public void deleteById(String id) throws ElasticsearchException {
+        elasticsearchService.deleteDocument(indexName, id);
     }
 
     /**
      * 删除实体
      *
      * @param entity 实体对象
-     * @return 是否删除成功
+     * @throws ElasticsearchException 删除失败时抛出
      */
-    public boolean delete(T entity) {
+    public void delete(T entity) throws ElasticsearchException {
         String id = getId(entity);
-        return deleteById(id);
+        deleteById(id);
     }
 
     /**
      * 批量保存
      *
      * @param entities 实体列表
-     * @return 是否保存成功
+     * @throws ElasticsearchException 批量保存失败时抛出
      */
-    public boolean saveAll(List<T> entities) {
+    public void saveAll(List<T> entities) throws ElasticsearchException {
         List<Object> objects = entities.stream()
                 .map(entity -> (Object) entity)
                 .collect(java.util.stream.Collectors.toList());
-        return elasticsearchService.bulkAddDocuments(indexName, objects);
+        elasticsearchService.bulkAddDocuments(indexName, objects);
     }
 
     /**
@@ -131,8 +135,9 @@ public abstract class ElasticsearchRepository<T> {
      *
      * @param query 查询条件
      * @return 结果列表
+     * @throws ElasticsearchException 搜索失败时抛出
      */
-    public List<T> search(QueryBuilder query) {
+    public List<T> search(QueryBuilder query) throws ElasticsearchException {
         List<Map<String, Object>> sources = elasticsearchService.search(indexName, query);
         return sources.stream()
                 .map(source -> objectMapper.convertValue(source, entityClass))
@@ -146,8 +151,9 @@ public abstract class ElasticsearchRepository<T> {
      * @param from  起始位置
      * @param size  返回数量
      * @return 结果列表
+     * @throws ElasticsearchException 搜索失败时抛出
      */
-    public List<T> search(QueryBuilder query, int from, int size) {
+    public List<T> search(QueryBuilder query, int from, int size) throws ElasticsearchException {
         List<Map<String, Object>> sources = elasticsearchService.search(indexName, query, from, size);
         return sources.stream()
                 .map(source -> objectMapper.convertValue(source, entityClass))
@@ -187,8 +193,10 @@ public abstract class ElasticsearchRepository<T> {
 
     /**
      * 刷新索引
+     * 
+     * @throws ElasticsearchException 刷新失败时抛出
      */
-    public void refresh() {
+    public void refresh() throws ElasticsearchException {
         elasticsearchService.refreshIndex(indexName);
     }
 }
