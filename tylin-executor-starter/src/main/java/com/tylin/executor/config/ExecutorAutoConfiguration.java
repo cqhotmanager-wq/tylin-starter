@@ -26,7 +26,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @EnableConfigurationProperties(ExecutorProperties.class)
-@ConditionalOnProperty(prefix = "app", name = "executor")
 public class ExecutorAutoConfiguration {
 
     /**

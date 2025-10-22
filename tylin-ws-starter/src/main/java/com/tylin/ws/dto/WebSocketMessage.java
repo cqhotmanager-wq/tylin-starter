@@ -66,6 +66,6 @@ public class WebSocketMessage {
      * 消息类型枚举
      */
     public enum MessageType {
-        CONNECT, DISCONNECT, MESSAGE, HEARTBEAT, SUBSCRIBE, UNSUBSCRIBE
+        CONNECT, DISCONNECT, MESSAGE, HEARTBEAT, SUBSCRIBE, UNSUBSCRIBE, GET_ONLINE_USERS
     }
 }

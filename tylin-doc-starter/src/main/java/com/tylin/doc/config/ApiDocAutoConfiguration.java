@@ -18,7 +18,6 @@ import org.springframework.context.annotation.Import;
 @Configuration
 @ConditionalOnClass({ApiDocConfiguration.class})
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
-@ConditionalOnProperty(prefix = "app.doc", name = "enabled", havingValue = "true", matchIfMissing = true)
 @EnableConfigurationProperties(ApiDocProperties.class)
 @Import({ApiDocConfiguration.class})
 public class ApiDocAutoConfiguration {

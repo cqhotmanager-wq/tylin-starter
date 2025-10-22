@@ -2,11 +2,9 @@ package com.tylin.ws.service.impl;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tylin.ws.config.WebSocketProperties;
-import com.tylin.ws.dto.PushMessage;
 import com.tylin.ws.dto.WebSocketMessage;
 import com.tylin.ws.service.WebSocketService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
@@ -16,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
+import java.util.stream.Collectors;
 
 /**
  * WebSocket服务实现类
@@ -24,14 +23,19 @@ import java.util.concurrent.CopyOnWriteArraySet;
 @Service
 public class WebSocketServiceImpl implements WebSocketService {
     
-    @Autowired
-    private WebSocketProperties properties;
+    private final WebSocketProperties properties;
+    private final ObjectMapper objectMapper;
     
-    @Autowired
-    private ObjectMapper objectMapper;
+    public WebSocketServiceImpl(WebSocketProperties properties, ObjectMapper objectMapper) {
+        this.properties = properties;
+        this.objectMapper = objectMapper;
+    }
     
     // 用户会话映射：userId -> WebSocketSession
     private final Map<String, WebSocketSession> userSessions = new ConcurrentHashMap<>();
+    
+    // 用户信息映射：userId -> UserInfo
+    private final Map<String, UserInfo> userInfos = new ConcurrentHashMap<>();
     
     // 用户组映射：groupId -> Set<userId>
     private final Map<String, Set<String>> userGroups = new ConcurrentHashMap<>();
@@ -56,7 +60,7 @@ public class WebSocketServiceImpl implements WebSocketService {
             } catch (IOException e) {
                 log.error("发送消息给用户 {} 失败", userId, e);
                 // 发送失败，移除会话
-                userSessions.remove(userId);
+                disconnectUser(userId);
             }
         } else {
             log.warn("用户 {} 不在线或会话已关闭", userId);
@@ -64,9 +68,8 @@ public class WebSocketServiceImpl implements WebSocketService {
     }
     
     @Override
-    public void sendToUserGroup(String groupId, WebSocketMessage message) {
-        Set<String> userIds = userGroups.get(groupId);
-        if (userIds != null) {
+    public void sendToUsers(List<String> userIds, WebSocketMessage message) {
+        if (userIds != null && !userIds.isEmpty()) {
             for (String userId : userIds) {
                 sendToUser(userId, message);
             }
@@ -74,12 +77,18 @@ public class WebSocketServiceImpl implements WebSocketService {
     }
     
     @Override
+    public void sendToUserGroup(String groupId, WebSocketMessage message) {
+        Set<String> userIds = userGroups.get(groupId);
+        if (userIds != null) {
+            sendToUsers(new ArrayList<>(userIds), message);
+        }
+    }
+    
+    @Override
     public void sendToRole(String role, WebSocketMessage message) {
         Set<String> userIds = userRoles.get(role);
         if (userIds != null) {
-            for (String userId : userIds) {
-                sendToUser(userId, message);
-            }
+            sendToUsers(new ArrayList<>(userIds), message);
         }
     }
     
@@ -91,42 +100,6 @@ public class WebSocketServiceImpl implements WebSocketService {
     }
     
     @Override
-    public void sendPushMessage(PushMessage pushMessage) {
-        WebSocketMessage wsMessage = WebSocketMessage.builder()
-                .messageId(pushMessage.getMessageId())
-                .type(WebSocketMessage.MessageType.MESSAGE)
-                .content(pushMessage.getContent())
-                .data(pushMessage.getData())
-                .timestamp(LocalDateTime.now())
-                .build();
-        
-        if (pushMessage.isBroadcast()) {
-            broadcast(wsMessage);
-        } else {
-            // 发送给指定用户
-            if (pushMessage.getTargetUserIds() != null) {
-                for (String userId : pushMessage.getTargetUserIds()) {
-                    sendToUser(userId, wsMessage);
-                }
-            }
-            
-            // 发送给指定用户组
-            if (pushMessage.getTargetGroupIds() != null) {
-                for (String groupId : pushMessage.getTargetGroupIds()) {
-                    sendToUserGroup(groupId, wsMessage);
-                }
-            }
-            
-            // 发送给指定角色
-            if (pushMessage.getTargetRoles() != null) {
-                for (String role : pushMessage.getTargetRoles()) {
-                    sendToRole(role, wsMessage);
-                }
-            }
-        }
-    }
-    
-    @Override
     public int getOnlineUserCount() {
         return userSessions.size();
     }
@@ -134,6 +107,13 @@ public class WebSocketServiceImpl implements WebSocketService {
     @Override
     public Set<String> getOnlineUserIds() {
         return new HashSet<>(userSessions.keySet());
+    }
+    
+    @Override
+    public List<UserInfo> getOnlineUsers() {
+        return userInfos.values().stream()
+                .filter(userInfo -> userSessions.containsKey(userInfo.getUserId()))
+                .collect(Collectors.toList());
     }
     
     @Override
@@ -154,6 +134,7 @@ public class WebSocketServiceImpl implements WebSocketService {
         }
         
         // 清理用户相关的映射
+        userInfos.remove(userId);
         userTopics.remove(userId);
         for (Set<String> userIds : userGroups.values()) {
             userIds.remove(userId);
@@ -164,12 +145,21 @@ public class WebSocketServiceImpl implements WebSocketService {
         for (Set<String> userIds : topicSubscriptions.values()) {
             userIds.remove(userId);
         }
+        
+        log.info("用户 {} 已断开连接", userId);
     }
     
     @Override
     public void subscribe(String userId, String topic) {
         topicSubscriptions.computeIfAbsent(topic, k -> new CopyOnWriteArraySet<>()).add(userId);
         userTopics.computeIfAbsent(userId, k -> new CopyOnWriteArraySet<>()).add(topic);
+        
+        // 更新用户信息
+        UserInfo userInfo = userInfos.get(userId);
+        if (userInfo != null) {
+            userInfo.setTopics(userTopics.get(userId));
+        }
+        
         log.debug("用户 {} 订阅主题 {}", userId, topic);
     }
     
@@ -184,6 +174,13 @@ public class WebSocketServiceImpl implements WebSocketService {
         if (topics != null) {
             topics.remove(topic);
         }
+        
+        // 更新用户信息
+        UserInfo userInfo = userInfos.get(userId);
+        if (userInfo != null) {
+            userInfo.setTopics(userTopics.get(userId));
+        }
+        
         log.debug("用户 {} 取消订阅主题 {}", userId, topic);
     }
     
@@ -191,31 +188,99 @@ public class WebSocketServiceImpl implements WebSocketService {
     public void sendToTopic(String topic, WebSocketMessage message) {
         Set<String> subscribers = topicSubscriptions.get(topic);
         if (subscribers != null) {
-            for (String userId : subscribers) {
-                sendToUser(userId, message);
-            }
+            sendToUsers(new ArrayList<>(subscribers), message);
         }
     }
     
-    /**
-     * 添加用户会话
-     */
-    public void addUserSession(String userId, WebSocketSession session) {
-        userSessions.put(userId, session);
-        log.info("用户 {} 建立WebSocket连接", userId);
+    @Override
+    public void addUserSession(String userId, String username, Object session) {
+        if (session instanceof WebSocketSession) {
+            WebSocketSession wsSession = (WebSocketSession) session;
+            userSessions.put(userId, wsSession);
+            
+            // 创建用户信息
+            UserInfo userInfo = new UserInfo(userId, username, wsSession.getId(), System.currentTimeMillis());
+            userInfo.setGroups(new HashSet<>());
+            userInfo.setRoles(new HashSet<>());
+            userInfo.setTopics(new HashSet<>());
+            userInfos.put(userId, userInfo);
+            
+            log.info("用户 {} ({}) 建立WebSocket连接", userId, username);
+        }
     }
     
-    /**
-     * 添加用户到组
-     */
+    @Override
     public void addUserToGroup(String userId, String groupId) {
         userGroups.computeIfAbsent(groupId, k -> new CopyOnWriteArraySet<>()).add(userId);
+        
+        // 更新用户信息
+        UserInfo userInfo = userInfos.get(userId);
+        if (userInfo != null) {
+            userInfo.setGroups(userGroups.entrySet().stream()
+                    .filter(entry -> entry.getValue().contains(userId))
+                    .map(Map.Entry::getKey)
+                    .collect(Collectors.toSet()));
+        }
+        
+        log.debug("用户 {} 加入组 {}", userId, groupId);
     }
     
-    /**
-     * 添加用户角色
-     */
+    @Override
     public void addUserRole(String userId, String role) {
         userRoles.computeIfAbsent(role, k -> new CopyOnWriteArraySet<>()).add(userId);
+        
+        // 更新用户信息
+        UserInfo userInfo = userInfos.get(userId);
+        if (userInfo != null) {
+            userInfo.setRoles(userRoles.entrySet().stream()
+                    .filter(entry -> entry.getValue().contains(userId))
+                    .map(Map.Entry::getKey)
+                    .collect(Collectors.toSet()));
+        }
+        
+        log.debug("用户 {} 添加角色 {}", userId, role);
+    }
+    
+    @Override
+    public void removeUserFromGroup(String userId, String groupId) {
+        Set<String> groupUsers = userGroups.get(groupId);
+        if (groupUsers != null) {
+            groupUsers.remove(userId);
+        }
+        
+        // 更新用户信息
+        UserInfo userInfo = userInfos.get(userId);
+        if (userInfo != null) {
+            userInfo.setGroups(userGroups.entrySet().stream()
+                    .filter(entry -> entry.getValue().contains(userId))
+                    .map(Map.Entry::getKey)
+                    .collect(Collectors.toSet()));
+        }
+        
+        log.debug("用户 {} 从组 {} 中移除", userId, groupId);
+    }
+    
+    @Override
+    public void removeUserRole(String userId, String role) {
+        Set<String> roleUsers = userRoles.get(role);
+        if (roleUsers != null) {
+            roleUsers.remove(userId);
+        }
+        
+        // 更新用户信息
+        UserInfo userInfo = userInfos.get(userId);
+        if (userInfo != null) {
+            userInfo.setRoles(userRoles.entrySet().stream()
+                    .filter(entry -> entry.getValue().contains(userId))
+                    .map(Map.Entry::getKey)
+                    .collect(Collectors.toSet()));
+        }
+        
+        log.debug("用户 {} 移除角色 {}", userId, role);
+    }
+    
+    @Override
+    public UserInfo getUserInfo(String userId) {
+        return userInfos.get(userId);
     }
 }

@@ -17,7 +17,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 @Configuration
 @ConditionalOnClass(SseService.class)
 @EnableConfigurationProperties(SseProperties.class)
-@ConditionalOnProperty(prefix = "app", name = "sse")
 public class SseAutoConfiguration {
     
     /**

@@ -33,7 +33,6 @@ import javax.sql.DataSource;
 @Configuration
 @EnableConfigurationProperties(FlowableProperties.class)
 @ComponentScan(basePackages = "com.tylin.workflow")
-@ConditionalOnProperty(prefix = "app", name = "flowable")
 public class FlowableEngineConfig {
 
     private static final Logger logger = LoggerFactory.getLogger(FlowableEngineConfig.class);

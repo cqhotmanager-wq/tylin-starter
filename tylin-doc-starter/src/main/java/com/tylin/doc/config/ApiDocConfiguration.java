@@ -18,7 +18,6 @@ import org.springframework.context.annotation.Configuration;
  */
 @Configuration
 @EnableConfigurationProperties(ApiDocProperties.class)
-@ConditionalOnProperty(prefix = "app.doc", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class ApiDocConfiguration {
 
     @Autowired

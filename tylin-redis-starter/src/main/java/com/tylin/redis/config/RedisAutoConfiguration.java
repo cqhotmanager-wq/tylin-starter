@@ -23,7 +23,6 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 @Slf4j
 @Configuration
 @ConditionalOnClass(RedisTemplate.class)
-@ConditionalOnProperty(prefix = "app", name = "redis")
 @EnableConfigurationProperties(RedisProperties.class)
 public class RedisAutoConfiguration {
 

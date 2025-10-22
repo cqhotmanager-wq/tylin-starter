@@ -1,111 +1,41 @@
 # WebSocket 配置示例
+# 只有当 app.websocket 配置节点存在时，WebSocketAutoConfiguration 才会被加载
+
 app:
-  ws:
-    # 是否启用推送服务
+  websocket:
+    # 是否启用WebSocket
     enabled: true
-    
-    # WebSocket 配置
-    websocket:
-      # 是否启用 WebSocket
-      enabled: true
-      
-      # WebSocket 端点路径
-      endpoint: /websocket
-      
-      # 允许的源（CORS配置）
-      allowed-origins: ["*"]
-      
-      # 最大文本消息缓冲区大小（字节）
-      max-text-message-buffer-size: 8192
-      
-      # 最大二进制消息缓冲区大小（字节）
-      max-binary-message-buffer-size: 8192
-      
-      # 最大消息大小（字节）
-      max-message-size: 8192
-      
-      # 连接超时时间（毫秒）
-      connection-timeout: 300000
-      
-      # 心跳间隔（毫秒）
-      heartbeat-interval: 30000
-      
-      # 是否启用 SockJS
-      enable-sock-js: true
-      
-      # 是否启用 STOMP
-      enable-stomp: false
-      
-      # STOMP 端点路径
-      stomp-endpoint: /stomp
-      
-      # 应用目标前缀
-      application-destination-prefix: /app
-      
-      # 用户目标前缀
-      user-destination-prefix: /user
-      
-      # 广播目标前缀
-      broadcast-destination-prefix: /topic
-      
-      # 是否启用简单代理
-      enable-simple-broker: false
-      
-      # 简单代理目标前缀
-      simple-broker-destination-prefixes: ["/topic", "/queue"]
-      
-      # 是否启用用户目标
-      enable-user-destination: true
-      
-      # 是否启用心跳
-      enable-heartbeat: true
-      
-      # 心跳发送间隔（毫秒）
-      heartbeat-send-interval: 10000
-      
-      # 心跳接收间隔（毫秒）
-      heartbeat-receive-interval: 10000
-    
-    # SSE 配置
-    sse:
-      # 是否启用 SSE
-      enabled: true
-      
-      # SSE 端点路径
-      endpoint: /sse
-      
-      # 连接超时时间（毫秒）
-      connection-timeout: 300000
-      
-      # 重连间隔（毫秒）
-      reconnect-interval: 1000
-      
-      # 最大重连次数
-      max-reconnect-attempts: 5
-      
-      # 心跳间隔（毫秒）
-      heartbeat-interval: 30000
-    
-    # 消息队列配置
-    message-queue:
-      # 是否启用消息队列
-      enabled: false
-      
-      # 消息队列类型：memory, redis, rabbitmq, kafka
-      type: memory
-      
-      # 消息队列名称
-      queue-name: push-message-queue
-      
-      # 消息过期时间（秒）
-      message-expire-time: 3600
-
-# 日志配置
-logging:
-  level:
-    com.tylin.ws: DEBUG
-    org.springframework.web.socket: INFO
-
-# 服务器配置
-server:
-  port: 8080
+    # WebSocket端点路径
+    endpoint: /ws
+    # 允许的来源
+    allowed-origins: "*"
+    # 心跳间隔（毫秒）
+    heartbeat-interval: 30000
+    # 最大消息大小（字节）
+    max-message-size: 8192
+    # 连接超时时间（毫秒）
+    connection-timeout: 300000
+    # 是否启用SockJS
+    enable-sock-js: true
+    # 是否启用STOMP
+    enable-stomp: false
+    # STOMP端点路径
+    stomp-endpoint: /stomp
+    # 应用目标前缀
+    application-destination-prefix: /app
+    # 用户目标前缀
+    user-destination-prefix: /user
+    # 广播目标前缀
+    broadcast-destination-prefix: /topic
+    # 是否启用简单代理
+    enable-simple-broker: false
+    # 简单代理目标前缀
+    simple-broker-destination-prefixes: ["/topic", "/queue"]
+    # 是否启用用户目标
+    enable-user-destination: true
+    # 是否启用心跳
+    enable-heartbeat: true
+    # 心跳发送间隔（毫秒）
+    heartbeat-send-interval: 10000
+    # 心跳接收间隔（毫秒）
+    heartbeat-receive-interval: 10000

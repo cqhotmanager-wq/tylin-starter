@@ -1,7 +1,6 @@
 package com.tylin.ws.config;
 
 import com.tylin.ws.handler.WebSocketHandler;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -14,14 +13,15 @@ import org.springframework.web.socket.server.standard.ServletServerContainerFact
  */
 @Configuration
 @EnableWebSocket
-@ConditionalOnProperty(prefix = "app.ws.websocket", name = "enabled", havingValue = "true")
 public class WebSocketConfig implements WebSocketConfigurer {
     
-    @Autowired
-    private WebSocketProperties properties;
+    private final WebSocketProperties properties;
+    private final WebSocketHandler webSocketHandler;
     
-    @Autowired
-    private WebSocketHandler webSocketHandler;
+    public WebSocketConfig(WebSocketProperties properties, WebSocketHandler webSocketHandler) {
+        this.properties = properties;
+        this.webSocketHandler = webSocketHandler;
+    }
     
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
@@ -61,11 +61,14 @@ public class WebSocketConfig implements WebSocketConfigurer {
      */
     @Configuration
     @EnableWebSocketMessageBroker
-    @ConditionalOnProperty(prefix = "app.ws.websocket", name = "enableStomp", havingValue = "true")
+    @ConditionalOnProperty(prefix = "app.websocket", name = "enableStomp", havingValue = "true")
     public static class StompConfig implements WebSocketMessageBrokerConfigurer {
         
-        @Autowired
-        private WebSocketProperties properties;
+        private final WebSocketProperties properties;
+        
+        public StompConfig(WebSocketProperties properties) {
+            this.properties = properties;
+        }
         
         @Override
         public void registerStompEndpoints(StompEndpointRegistry registry) {

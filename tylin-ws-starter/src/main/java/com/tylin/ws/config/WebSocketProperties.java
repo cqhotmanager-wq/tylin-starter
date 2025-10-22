@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * WebSocket配置属性
  */
 @Data
-@ConfigurationProperties(prefix = "app.ws.websocket")
+@ConfigurationProperties(prefix = "app.websocket")
 public class WebSocketProperties {
     
     /**
