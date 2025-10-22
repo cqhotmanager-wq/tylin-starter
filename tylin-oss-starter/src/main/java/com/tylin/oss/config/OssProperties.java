@@ -15,6 +15,12 @@ public class OssProperties {
      */
     private String type = "aliyun";
 
+
+    /**
+     * 存储桶名称
+     */
+    private String bucketName;
+
     /**
      * 阿里云OSS配置
      */
@@ -48,11 +54,6 @@ public class OssProperties {
         private String endpoint;
         
         /**
-         * 存储桶名称
-         */
-        private String bucketName;
-        
-        /**
          * 区域
          */
         private String region;
@@ -69,12 +70,7 @@ public class OssProperties {
          * 访问密钥Key
          */
         private String secretKey;
-        
-        /**
-         * 存储桶名称
-         */
-        private String bucketName;
-        
+
         /**
          * 区域
          */
@@ -102,11 +98,6 @@ public class OssProperties {
          * 服务端点
          */
         private String endpoint;
-        
-        /**
-         * 存储桶名称
-         */
-        private String bucketName;
         
         /**
          * 是否使用HTTPS

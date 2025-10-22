@@ -21,7 +21,7 @@ import java.util.List;
  */
 @Configuration
 @RequiredArgsConstructor
-@ConditionalOnProperty(prefix = "app.encrypt", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app", name = "encrypt")
 public class EncryptAutoConfiguration implements WebMvcConfigurer {
     
     private final EncryptService encryptService;

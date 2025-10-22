@@ -10,7 +10,6 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableConfigurationProperties(JwtProperties.class)
-@ConditionalOnProperty(prefix = "app.jwt", name = "enabled", havingValue = "true", matchIfMissing = true)
 public class JwtAutoConfiguration {
 
     @Bean

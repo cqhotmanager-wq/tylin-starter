@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Import;
 @Configuration
 @ConditionalOnClass({SimpleSchedulerService.class})
 @EnableConfigurationProperties({SchedulerProperties.class})
-@ConditionalOnProperty(prefix = "app.scheduler", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app", name = "scheduler")
 @Import({PowerJobConfig.class})
 public class SchedulerAutoConfiguration {
     

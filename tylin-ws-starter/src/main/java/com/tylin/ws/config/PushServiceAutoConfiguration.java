@@ -18,7 +18,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 @Configuration
 @ConditionalOnClass(WebSocketService.class)
 @EnableConfigurationProperties({PushServiceProperties.class, WebSocketProperties.class})
-@ConditionalOnProperty(prefix = "app.ws", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app", name = "ws")
 @Import({WebSocketConfig.class})
 public class PushServiceAutoConfiguration {
     

@@ -38,7 +38,7 @@ import javax.net.ssl.SSLContext;
  */
 @Configuration
 @EnableConfigurationProperties(HttpClientProperties.class)
-@ConditionalOnProperty(prefix = "app.http", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app", name = "http")
 public class HttpClientAutoConfiguration {
 
 	/**

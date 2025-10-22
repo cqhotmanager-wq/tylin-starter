@@ -49,7 +49,7 @@ public class MinioOssServiceImpl implements OssService {
         try {
             minioClient.putObject(
                     PutObjectArgs.builder()
-                            .bucket(ossProperties.getMinio().getBucketName())
+                            .bucket(ossProperties.getBucketName())
                             .object(objectKey)
                             .stream(inputStream, inputStream.available(), -1)
                             .contentType(contentType)
@@ -67,7 +67,7 @@ public class MinioOssServiceImpl implements OssService {
         try {
             minioClient.putObject(
                     PutObjectArgs.builder()
-                            .bucket(ossProperties.getMinio().getBucketName())
+                            .bucket(ossProperties.getBucketName())
                             .object(objectKey)
                             .stream(new java.io.ByteArrayInputStream(data), data.length, -1)
                             .contentType(contentType)
@@ -85,7 +85,7 @@ public class MinioOssServiceImpl implements OssService {
         try {
             return minioClient.getObject(
                     GetObjectArgs.builder()
-                            .bucket(ossProperties.getMinio().getBucketName())
+                            .bucket(ossProperties.getBucketName())
                             .object(objectKey)
                             .build()
             );
@@ -110,7 +110,7 @@ public class MinioOssServiceImpl implements OssService {
         try {
             minioClient.removeObject(
                     RemoveObjectArgs.builder()
-                            .bucket(ossProperties.getMinio().getBucketName())
+                            .bucket(ossProperties.getBucketName())
                             .object(objectKey)
                             .build()
             );
@@ -126,7 +126,7 @@ public class MinioOssServiceImpl implements OssService {
         try {
             // MinIO直接构造访问URL，因为MinIO通常不需要预签名
             String endpoint = ossProperties.getMinio().getEndpoint();
-            String bucketName = ossProperties.getMinio().getBucketName();
+            String bucketName = ossProperties.getBucketName();
             
             // 移除http://或https://前缀
             if (endpoint.startsWith("http://")) {
@@ -158,7 +158,7 @@ public class MinioOssServiceImpl implements OssService {
         try {
             minioClient.statObject(
                     StatObjectArgs.builder()
-                            .bucket(ossProperties.getMinio().getBucketName())
+                            .bucket(ossProperties.getBucketName())
                             .object(objectKey)
                             .build()
             );
@@ -180,7 +180,7 @@ public class MinioOssServiceImpl implements OssService {
         try {
             StatObjectResponse stat = minioClient.statObject(
                     StatObjectArgs.builder()
-                            .bucket(ossProperties.getMinio().getBucketName())
+                            .bucket(ossProperties.getBucketName())
                             .object(objectKey)
                             .build()
             );
@@ -196,7 +196,7 @@ public class MinioOssServiceImpl implements OssService {
         try {
             StatObjectResponse stat = minioClient.statObject(
                     StatObjectArgs.builder()
-                            .bucket(ossProperties.getMinio().getBucketName())
+                            .bucket(ossProperties.getBucketName())
                             .object(objectKey)
                             .build()
             );

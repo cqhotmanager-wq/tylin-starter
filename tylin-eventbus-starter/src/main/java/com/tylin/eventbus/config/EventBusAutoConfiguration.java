@@ -47,7 +47,7 @@ import java.util.stream.Collectors;
  */
 @Configuration
 @EnableConfigurationProperties(EventBusProperties.class)
-@ConditionalOnProperty(prefix = "app.eventbus", name = "enabled", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(prefix = "app", name = "eventbus")
 public class EventBusAutoConfiguration {
 
     /**

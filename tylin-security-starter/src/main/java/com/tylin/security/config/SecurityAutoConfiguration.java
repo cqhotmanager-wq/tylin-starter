@@ -12,6 +12,7 @@ import com.tylin.security.properties.SecurityProperties;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -29,6 +30,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -133,13 +137,27 @@ public class SecurityAutoConfiguration {
     }
 
 
-
     @Bean
     public DaoAuthenticationProvider authenticationProvider(UserDetailsServiceFactory factory) throws Exception {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
         provider.setUserDetailsService(factory.createUserDetailsService());
         provider.setPasswordEncoder(passwordEncoder());
         return provider;
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration configuration = new CorsConfiguration();
+        // 使用 allowedOriginPatterns 替代 allowedOrigins
+        configuration.addAllowedOrigin("http://localhost:5173");
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
+        configuration.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", configuration);
+        return source;
     }
 
     /**
@@ -151,9 +169,9 @@ public class SecurityAutoConfiguration {
      * - 路径权限控制
      * - 禁用默认认证方式
      *
-     * @param http                    HttpSecurity配置对象
-     * @param jsonAuthenticationEntryPoint    JSON异常处理器
-     * @param jwtAuthenticationFilter JWT认证过滤器
+     * @param http                         HttpSecurity配置对象
+     * @param jsonAuthenticationEntryPoint JSON异常处理器
+     * @param jwtAuthenticationFilter      JWT认证过滤器
      * @return SecurityFilterChain实例
      * @throws Exception 配置过程中可能抛出的异常
      */
@@ -171,20 +189,7 @@ public class SecurityAutoConfiguration {
                 .map(AntPathRequestMatcher::new)
                 .collect(Collectors.toList());
 
-        http.sessionManagement(session -> session
-                        .sessionFixation(sessionFixation -> sessionFixation.migrateSession())
-                )
-// Cookie 配置
-                .securityContext(securityContext -> securityContext
-                        .requireExplicitSave(false) // Spring Security 5.4+
-                )
-                .headers(headers -> headers
-                        .httpStrictTransportSecurity(hsts -> hsts
-                                .includeSubDomains(true)
-                                .preload(true)
-                                .maxAgeInSeconds(31536000)
-                        )
-                )
+        http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())

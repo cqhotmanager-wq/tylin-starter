@@ -7,6 +7,7 @@ import com.tylin.elastic.exception.ElasticsearchException;
 import com.tylin.elastic.service.ElasticsearchService;
 import lombok.extern.slf4j.Slf4j;
 import org.elasticsearch.index.query.QueryBuilder;
+import org.springframework.lang.Nullable;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -26,12 +27,16 @@ public abstract class ElasticsearchRepository<T> {
     protected final Class<T> entityClass;
     protected final String indexName;
 
-    public ElasticsearchRepository(ElasticsearchService elasticsearchService, ObjectMapper objectMapper, Class<T> entityClass) {
+    public ElasticsearchRepository(@Nullable ElasticsearchService elasticsearchService, ObjectMapper objectMapper, Class<T> entityClass) {
         this.elasticsearchService = elasticsearchService;
         this.objectMapper = objectMapper;
         this.entityClass = entityClass;
         this.indexName = getIndexName();
-        initializeIndex();
+        if (elasticsearchService == null) {
+            log.warn("Elasticsearch is enabled but ElasticsearchService is not available");
+        } else {
+            initializeIndex();
+        }
     }
 
     /**

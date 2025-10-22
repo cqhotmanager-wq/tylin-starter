@@ -46,7 +46,7 @@ public class AliyunOssServiceImpl implements OssService {
             if (config.getAccessKeySecret() == null || config.getAccessKeySecret().trim().isEmpty()) {
                 throw OssException.configurationError("阿里云OSS accessKeySecret 配置缺失");
             }
-            if (config.getBucketName() == null || config.getBucketName().trim().isEmpty()) {
+            if (ossProperties.getBucketName() == null || ossProperties.getBucketName().trim().isEmpty()) {
                 throw OssException.configurationError("阿里云OSS bucketName 配置缺失");
             }
             
@@ -57,12 +57,12 @@ public class AliyunOssServiceImpl implements OssService {
             );
             
             // 验证存储桶是否存在
-            if (!ossClient.doesBucketExist(config.getBucketName())) {
-                throw OssException.configurationError("存储桶不存在: " + config.getBucketName());
+            if (!ossClient.doesBucketExist(ossProperties.getBucketName())) {
+                throw OssException.configurationError("存储桶不存在: " + ossProperties.getBucketName());
             }
             
             log.info("阿里云OSS客户端初始化成功，endpoint: {}, bucket: {}", 
-                    config.getEndpoint(), config.getBucketName());
+                    config.getEndpoint(), ossProperties.getBucketName());
         } catch (Exception e) {
             if (e instanceof OssException) {
                 throw e;
@@ -90,7 +90,7 @@ public class AliyunOssServiceImpl implements OssService {
                 throw new OssException(OssErrorCode.FILE_UPLOAD_FAILED, "输入流不能为空");
             }
             
-            ossClient.putObject(ossProperties.getAliyun().getBucketName(), objectKey, inputStream);
+            ossClient.putObject(ossProperties.getBucketName(), objectKey, inputStream);
             log.info("阿里云OSS文件上传成功: {}", objectKey);
             return getFileUrl(objectKey);
         } catch (OssException e) {
@@ -112,7 +112,7 @@ public class AliyunOssServiceImpl implements OssService {
                 throw new OssException(OssErrorCode.FILE_UPLOAD_FAILED, "文件数据不能为空");
             }
             
-            ossClient.putObject(ossProperties.getAliyun().getBucketName(), objectKey, new java.io.ByteArrayInputStream(data));
+            ossClient.putObject(ossProperties.getBucketName(), objectKey, new java.io.ByteArrayInputStream(data));
             log.info("阿里云OSS文件上传成功: {}", objectKey);
             return getFileUrl(objectKey);
         } catch (OssException e) {
@@ -132,11 +132,11 @@ public class AliyunOssServiceImpl implements OssService {
             }
             
             // 检查文件是否存在
-            if (!ossClient.doesObjectExist(ossProperties.getAliyun().getBucketName(), objectKey)) {
+            if (!ossClient.doesObjectExist(ossProperties.getBucketName(), objectKey)) {
                 throw OssException.fileNotFound(objectKey);
             }
             
-            OSSObject ossObject = ossClient.getObject(ossProperties.getAliyun().getBucketName(), objectKey);
+            OSSObject ossObject = ossClient.getObject(ossProperties.getBucketName(), objectKey);
             log.info("阿里云OSS文件下载成功: {}", objectKey);
             return ossObject.getObjectContent();
         } catch (OssException e) {
@@ -169,11 +169,11 @@ public class AliyunOssServiceImpl implements OssService {
             }
             
             // 检查文件是否存在
-            if (!ossClient.doesObjectExist(ossProperties.getAliyun().getBucketName(), objectKey)) {
+            if (!ossClient.doesObjectExist(ossProperties.getBucketName(), objectKey)) {
                 throw OssException.fileNotFound(objectKey);
             }
             
-            ossClient.deleteObject(ossProperties.getAliyun().getBucketName(), objectKey);
+            ossClient.deleteObject(ossProperties.getBucketName(), objectKey);
             log.info("阿里云OSS文件删除成功: {}", objectKey);
         } catch (OssException e) {
             throw e;
@@ -187,7 +187,7 @@ public class AliyunOssServiceImpl implements OssService {
     public String getFileUrl(String objectKey) {
         try {
             Date expiration = new Date(System.currentTimeMillis() + 3600 * 1000); // 1小时后过期
-            URL url = ossClient.generatePresignedUrl(ossProperties.getAliyun().getBucketName(), objectKey, expiration);
+            URL url = ossClient.generatePresignedUrl(ossProperties.getBucketName(), objectKey, expiration);
             return url.toString();
         } catch (Exception e) {
             log.error("阿里云OSS生成文件URL失败，objectKey: {}", objectKey, e);
@@ -199,7 +199,7 @@ public class AliyunOssServiceImpl implements OssService {
     public String getFileUrl(String objectKey, long expireSeconds) {
         try {
             Date expiration = new Date(System.currentTimeMillis() + expireSeconds * 1000);
-            URL url = ossClient.generatePresignedUrl(ossProperties.getAliyun().getBucketName(), objectKey, expiration);
+            URL url = ossClient.generatePresignedUrl(ossProperties.getBucketName(), objectKey, expiration);
             return url.toString();
         } catch (Exception e) {
             log.error("阿里云OSS生成文件URL失败，objectKey: {}, expireSeconds: {}", objectKey, expireSeconds, e);
@@ -210,7 +210,7 @@ public class AliyunOssServiceImpl implements OssService {
     @Override
     public boolean fileExists(String objectKey) {
         try {
-            return ossClient.doesObjectExist(ossProperties.getAliyun().getBucketName(), objectKey);
+            return ossClient.doesObjectExist(ossProperties.getBucketName(), objectKey);
         } catch (Exception e) {
             log.error("阿里云OSS检查文件是否存在失败，objectKey: {}", objectKey, e);
             return false;
@@ -220,7 +220,7 @@ public class AliyunOssServiceImpl implements OssService {
     @Override
     public long getFileSize(String objectKey) {
         try {
-            OSSObject ossObject = ossClient.getObject(ossProperties.getAliyun().getBucketName(), objectKey);
+            OSSObject ossObject = ossClient.getObject(ossProperties.getBucketName(), objectKey);
             return ossObject.getObjectMetadata().getContentLength();
         } catch (Exception e) {
             log.error("阿里云OSS获取文件大小失败，objectKey: {}", objectKey, e);
@@ -231,7 +231,7 @@ public class AliyunOssServiceImpl implements OssService {
     @Override
     public String getContentType(String objectKey) {
         try {
-            OSSObject ossObject = ossClient.getObject(ossProperties.getAliyun().getBucketName(), objectKey);
+            OSSObject ossObject = ossClient.getObject(ossProperties.getBucketName(), objectKey);
             return ossObject.getObjectMetadata().getContentType();
         } catch (Exception e) {
             log.error("阿里云OSS获取文件内容类型失败，objectKey: {}", objectKey, e);

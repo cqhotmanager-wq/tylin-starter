@@ -1,30 +1,16 @@
 # Elasticsearch 配置示例
+# 只有当 app.elasticsearch 配置节点存在时，ElasticsearchAutoConfiguration 才会被加载
+
+# Elasticsearch 连接配置
 app:
   elasticsearch:
-    # 是否启用 Elasticsearch
-    enabled: true
-    # Elasticsearch 集群节点地址列表
-    hosts:
-      - localhost:9200
-      - localhost:9201
-      - localhost:9202
-    # 连接超时时间（毫秒）
-    connect-timeout: 5000
-    # Socket 超时时间（毫秒）
-    socket-timeout: 60000
-    # 连接池最大连接数
+    hosts: localhost:9200
+    username: elastic
+    password: password
+    connection-timeout: 5000
+    socket-timeout: 30000
+    max-retry-timeout: 30000
     max-conn-total: 100
-    # 每个路由的最大连接数
     max-conn-per-route: 100
-    # 用户名（可选）
-    # username: elastic
-    # 密码（可选）
-    # password: password
-    # 是否启用 SSL
-    ssl-enabled: false
-    # SSL 证书路径（可选）
-    # ssl-certificate-path: /path/to/certificate.pem
-    # 是否启用请求日志
-    request-logging-enabled: false
-    # 是否启用响应日志
-    response-logging-enabled: false
+    scheme: http
+    path-prefix: ""

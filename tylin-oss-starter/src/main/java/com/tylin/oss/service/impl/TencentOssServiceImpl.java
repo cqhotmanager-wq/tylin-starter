@@ -61,7 +61,7 @@ public class TencentOssServiceImpl implements OssService {
             metadata.setContentType(contentType);
             
             PutObjectRequest putObjectRequest = new PutObjectRequest(
-                    ossProperties.getTencent().getBucketName(), 
+                    ossProperties.getBucketName(),
                     objectKey, 
                     inputStream, 
                     metadata
@@ -82,7 +82,7 @@ public class TencentOssServiceImpl implements OssService {
             metadata.setContentLength(data.length);
             
             PutObjectRequest putObjectRequest = new PutObjectRequest(
-                    ossProperties.getTencent().getBucketName(), 
+                    ossProperties.getBucketName(),
                     objectKey, 
                     new java.io.ByteArrayInputStream(data), 
                     metadata
@@ -99,7 +99,7 @@ public class TencentOssServiceImpl implements OssService {
     public InputStream downloadFile(String objectKey) {
         try {
             GetObjectRequest getObjectRequest = new GetObjectRequest(
-                    ossProperties.getTencent().getBucketName(), 
+                    ossProperties.getBucketName(),
                     objectKey
             );
             COSObject cosObject = cosClient.getObject(getObjectRequest);
@@ -123,7 +123,7 @@ public class TencentOssServiceImpl implements OssService {
     @Override
     public void deleteFile(String objectKey) throws OssException {
         try {
-            cosClient.deleteObject(ossProperties.getTencent().getBucketName(), objectKey);
+            cosClient.deleteObject(ossProperties.getBucketName(), objectKey);
             log.info("腾讯云COS文件删除成功: {}", objectKey);
         } catch (Exception e) {
             log.error("腾讯云COS删除文件失败，objectKey: {}", objectKey, e);
@@ -136,7 +136,7 @@ public class TencentOssServiceImpl implements OssService {
         try {
             Date expiration = new Date(System.currentTimeMillis() + 3600 * 1000); // 1小时后过期
             URL url = cosClient.generatePresignedUrl(
-                    ossProperties.getTencent().getBucketName(), 
+                    ossProperties.getBucketName(),
                     objectKey, 
                     expiration
             );
@@ -152,7 +152,7 @@ public class TencentOssServiceImpl implements OssService {
         try {
             Date expiration = new Date(System.currentTimeMillis() + expireSeconds * 1000);
             URL url = cosClient.generatePresignedUrl(
-                    ossProperties.getTencent().getBucketName(), 
+                    ossProperties.getBucketName(),
                     objectKey, 
                     expiration
             );
@@ -167,7 +167,7 @@ public class TencentOssServiceImpl implements OssService {
     public boolean fileExists(String objectKey) {
         try {
             // 使用getObjectMetadata来检查文件是否存在
-            cosClient.getObjectMetadata(ossProperties.getTencent().getBucketName(), objectKey);
+            cosClient.getObjectMetadata(ossProperties.getBucketName(), objectKey);
             return true;
         } catch (Exception e) {
             // 如果文件不存在，会抛出异常
@@ -179,7 +179,7 @@ public class TencentOssServiceImpl implements OssService {
     public long getFileSize(String objectKey) {
         try {
             ObjectMetadata metadata = cosClient.getObjectMetadata(
-                    ossProperties.getTencent().getBucketName(), 
+                    ossProperties.getBucketName(),
                     objectKey
             );
             return metadata.getContentLength();
@@ -193,7 +193,7 @@ public class TencentOssServiceImpl implements OssService {
     public String getContentType(String objectKey) {
         try {
             ObjectMetadata metadata = cosClient.getObjectMetadata(
-                    ossProperties.getTencent().getBucketName(), 
+                    ossProperties.getBucketName(),
                     objectKey
             );
             return metadata.getContentType();

@@ -111,8 +111,9 @@ public class JwtTokenProvider {
 
     public boolean validateToken(String token) {
         try {
-            parseClaims(token);
-            return true;
+            Claims claims = parseClaims(token);
+            Date tokenIssuedAt = claims.getIssuedAt();
+            return System.currentTimeMillis() - tokenIssuedAt.getTime() <= expiration;
         } catch (JwtException | IllegalArgumentException ex) {
             return false;
         }

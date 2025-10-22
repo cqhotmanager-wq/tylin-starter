@@ -31,7 +31,6 @@
 ```yaml
 app:
   elasticsearch:
-    enabled: true
     hosts:
       - localhost:9200
     connect-timeout: 5000
