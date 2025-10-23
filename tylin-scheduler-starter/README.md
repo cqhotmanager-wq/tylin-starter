@@ -29,7 +29,6 @@ Tylin Scheduler Starter 是一个基于Spring Boot的调度器中间件，集成
 ```yaml
 app:
   scheduler:
-    enabled: true
     powerjob:
       enabled: true
       # 支持多个服务器地址配置
@@ -119,7 +118,85 @@ app:
 
 ## 使用示例
 
-### 1. 创建任务处理器
+### 1. 简单定时任务使用
+
+#### 创建简单任务
+
+```java
+@Component
+public class SimpleTaskExample {
+    
+    private static final Logger log = LoggerFactory.getLogger(SimpleTaskExample.class);
+    
+    // 使用 @Scheduled 注解创建定时任务
+    @Scheduled(fixedRate = 5000) // 每5秒执行一次
+    public void executeTask() {
+        log.info("简单定时任务执行: {}", LocalDateTime.now());
+        // 执行具体的业务逻辑
+        doBusinessLogic();
+    }
+    
+    // 使用 Cron 表达式
+    @Scheduled(cron = "0 0 12 * * ?") // 每天中午12点执行
+    public void dailyTask() {
+        log.info("每日任务执行: {}", LocalDateTime.now());
+        // 执行每日任务逻辑
+        doDailyTask();
+    }
+    
+    // 延迟执行
+    @Scheduled(initialDelay = 10000, fixedDelay = 30000) // 初始延迟10秒，然后每30秒执行一次
+    public void delayedTask() {
+        log.info("延迟任务执行: {}", LocalDateTime.now());
+        // 执行延迟任务逻辑
+        doDelayedTask();
+    }
+    
+    private void doBusinessLogic() {
+        // 业务逻辑实现
+        log.info("执行业务逻辑...");
+    }
+    
+    private void doDailyTask() {
+        // 每日任务逻辑实现
+        log.info("执行每日任务...");
+    }
+    
+    private void doDelayedTask() {
+        // 延迟任务逻辑实现
+        log.info("执行延迟任务...");
+    }
+}
+```
+
+#### 配置简单定时任务
+
+```yaml
+app:
+  scheduler:
+    simple-task:
+      enabled: true
+      thread-pool-size: 10
+      thread-name-prefix: "simple-scheduler-"
+      core-thread-time-out: 60
+      await-termination-seconds: 30
+```
+
+#### 启用定时任务支持
+
+```java
+@SpringBootApplication
+@EnableScheduling // 启用定时任务支持
+public class Application {
+    public static void main(String[] args) {
+        SpringApplication.run(Application.class, args);
+    }
+}
+```
+
+### 2. PowerJob任务处理器
+
+#### 创建任务处理器
 
 ```java
 @Component
@@ -143,7 +220,7 @@ public class MyTaskProcessor implements BasicProcessor {
 }
 ```
 
-### 2. 配置任务
+#### 配置任务
 
 在PowerJob控制台中配置任务：
 
@@ -152,7 +229,130 @@ public class MyTaskProcessor implements BasicProcessor {
 3. 设置调度策略：Cron表达式或固定频率
 4. 配置任务参数：传递给处理器的参数
 
-### 3. 监控任务执行
+### 3. 简单定时任务高级用法
+
+#### 动态控制任务执行
+
+```java
+@Component
+public class DynamicTaskController {
+    
+    @Autowired
+    private TaskScheduler taskScheduler;
+    
+    private ScheduledFuture<?> scheduledTask;
+    
+    // 启动动态任务
+    public void startDynamicTask() {
+        scheduledTask = taskScheduler.scheduleAtFixedRate(
+            () -> {
+                log.info("动态任务执行: {}", LocalDateTime.now());
+                // 执行任务逻辑
+            },
+            Duration.ofSeconds(10) // 每10秒执行一次
+        );
+    }
+    
+    // 停止动态任务
+    public void stopDynamicTask() {
+        if (scheduledTask != null) {
+            scheduledTask.cancel(true);
+            log.info("动态任务已停止");
+        }
+    }
+    
+    // 修改任务执行频率
+    public void changeTaskFrequency(Duration newInterval) {
+        stopDynamicTask();
+        scheduledTask = taskScheduler.scheduleAtFixedRate(
+            () -> {
+                log.info("修改频率后的任务执行: {}", LocalDateTime.now());
+                // 执行任务逻辑
+            },
+            newInterval
+        );
+    }
+}
+```
+
+#### 条件执行任务
+
+```java
+@Component
+public class ConditionalTaskExample {
+    
+    @Value("${app.scheduler.simple-task.enabled:true}")
+    private boolean taskEnabled;
+    
+    @Scheduled(fixedRate = 5000)
+    public void conditionalTask() {
+        if (!taskEnabled) {
+            log.debug("任务已禁用，跳过执行");
+            return;
+        }
+        
+        log.info("条件任务执行: {}", LocalDateTime.now());
+        // 执行任务逻辑
+    }
+}
+```
+
+#### 异步任务执行
+
+```java
+@Component
+public class AsyncTaskExample {
+    
+    @Async("taskExecutor") // 使用自定义线程池
+    @Scheduled(fixedRate = 10000)
+    public void asyncTask() {
+        log.info("异步任务开始执行: {}", LocalDateTime.now());
+        
+        try {
+            // 模拟长时间运行的任务
+            Thread.sleep(5000);
+            log.info("异步任务执行完成: {}", LocalDateTime.now());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.error("异步任务被中断", e);
+        }
+    }
+}
+```
+
+### 4. 监控任务执行
+
+#### 简单定时任务监控
+
+```java
+@Component
+public class TaskMonitor {
+    
+    private final AtomicLong taskExecutionCount = new AtomicLong(0);
+    private final AtomicLong taskFailureCount = new AtomicLong(0);
+    
+    @Scheduled(fixedRate = 30000) // 每30秒监控一次
+    public void monitorTaskHealth() {
+        long totalExecutions = taskExecutionCount.get();
+        long failures = taskFailureCount.get();
+        double successRate = totalExecutions > 0 ? 
+            (double)(totalExecutions - failures) / totalExecutions * 100 : 0;
+        
+        log.info("任务监控 - 总执行次数: {}, 失败次数: {}, 成功率: {:.2f}%", 
+                totalExecutions, failures, successRate);
+    }
+    
+    public void recordTaskExecution() {
+        taskExecutionCount.incrementAndGet();
+    }
+    
+    public void recordTaskFailure() {
+        taskFailureCount.incrementAndGet();
+    }
+}
+```
+
+#### PowerJob任务监控
 
 PowerJob提供了完整的任务监控功能：
 
@@ -190,6 +390,14 @@ PowerJob提供了完整的任务监控功能：
 - `allow-core-thread-time-out`：已硬编码为`true`，可通过修改代码调整
 - `core-thread-time-out`：通过`setKeepAliveTime(long, TimeUnit)`方法实现
 
+**简单定时任务使用注意事项**：
+
+- 使用`@Scheduled`注解的方法必须是`public`且无参数
+- 需要在启动类上添加`@EnableScheduling`注解启用定时任务
+- 任务执行时间不应超过调度间隔，避免任务重叠
+- 长时间运行的任务建议使用`@Async`异步执行
+- 可以通过配置文件动态控制任务的启用/禁用
+
 ### 5. 网络配置
 
 确保Worker能够访问PowerJob服务器：
@@ -214,6 +422,15 @@ A: 确认配置前缀和属性名称正确，检查配置类型
 
 **Q: 简单定时任务配置错误？**
 A: 注意某些配置项在ScheduledThreadPoolExecutor中不存在，已通过其他方式实现
+
+**Q: 简单定时任务不执行？**
+A: 检查是否在启动类上添加了`@EnableScheduling`注解，确认任务方法为`public`且无参数
+
+**Q: 任务执行时间过长导致重叠？**
+A: 考虑使用`@Async`异步执行，或调整任务执行频率，确保任务在下次调度前完成
+
+**Q: 如何动态控制任务执行？**
+A: 可以通过配置文件控制任务启用状态，或使用`TaskScheduler`进行动态任务管理
 
 ### 2. 调试模式
 

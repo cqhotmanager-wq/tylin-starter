@@ -16,14 +16,11 @@ import java.util.concurrent.TimeUnit;
 @Slf4j
 @RestController
 @RequestMapping("/api/scheduler")
-@ConditionalOnProperty(prefix = "app.scheduler", name = "enabled", havingValue = "true")
 public class SchedulerController {
     
     @Autowired
     private SimpleSchedulerService simpleSchedulerService;
-    
-    @Autowired
-    private ExampleTasks exampleTasks;
+
     
     /**
      * 获取调度器状态
@@ -37,21 +34,7 @@ public class SchedulerController {
         };
     }
     
-    /**
-     * 执行延迟任务
-     */
-    @PostMapping("/task/delayed")
-    public String executeDelayedTask(@RequestParam String message, 
-                                   @RequestParam(defaultValue = "5") long delaySeconds) {
-        try {
-            exampleTasks.executeDelayedTask(message, delaySeconds);
-            return "延迟任务已调度，将在 " + delaySeconds + " 秒后执行";
-        } catch (Exception e) {
-            log.error("调度延迟任务失败", e);
-            return "调度延迟任务失败: " + e.getMessage();
-        }
-    }
-    
+
     /**
      * 执行固定频率任务
      */
@@ -94,33 +77,7 @@ public class SchedulerController {
         }
     }
     
-    /**
-     * 启动示例定时任务
-     */
-    @PostMapping("/task/example/start")
-    public String startExampleTask() {
-        try {
-            exampleTasks.startCustomTask();
-            return "示例定时任务已启动";
-        } catch (Exception e) {
-            log.error("启动示例定时任务失败", e);
-            return "启动示例定时任务失败: " + e.getMessage();
-        }
-    }
-    
-    /**
-     * 停止示例定时任务
-     */
-    @PostMapping("/task/example/stop")
-    public String stopExampleTask() {
-        try {
-            exampleTasks.stopCustomTask();
-            return "示例定时任务已停止";
-        } catch (Exception e) {
-            log.error("停止示例定时任务失败", e);
-            return "停止示例定时任务失败: " + e.getMessage();
-        }
-    }
+
     
     /**
      * 关闭调度器

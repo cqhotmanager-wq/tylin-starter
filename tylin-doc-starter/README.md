@@ -1,6 +1,6 @@
-# Tylin Swagger Starter
+# Tylin Doc Starter
 
-Tylin Swagger Starter 是一个基于 Springfox 的 Swagger 自动配置模块，提供了开箱即用的 API 文档生成功能。
+Tylin Doc Starter 是一个基于 Springfox 的 Swagger 自动配置模块，提供了开箱即用的 API 文档生成功能。
 
 ## 功能特性
 
@@ -30,7 +30,7 @@ Tylin Swagger Starter 是一个基于 Springfox 的 Swagger 自动配置模块�
 在 `application.yml` 中添加配置：
 
 ```yaml
-tylin:
+app:
   swagger:
     enabled: true
     title: "My API Documentation"
@@ -50,21 +50,21 @@ tylin:
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |--------|------|--------|------|
-| `tylin.swagger.enabled` | boolean | true | 是否启用 Swagger |
-| `tylin.swagger.title` | string | "API Documentation" | API 文档标题 |
-| `tylin.swagger.description` | string | "API Documentation for Tylin Application" | API 文档描述 |
-| `tylin.swagger.version` | string | "1.0.0" | API 版本 |
-| `tylin.swagger.contact-name` | string | "Tylin Team" | 联系人姓名 |
-| `tylin.swagger.contact-email` | string | "contact@tylin.com" | 联系人邮箱 |
-| `tylin.swagger.contact-url` | string | "https://www.tylin.com" | 联系人网址 |
-| `tylin.swagger.license` | string | "Apache License 2.0" | 许可证名称 |
-| `tylin.swagger.license-url` | string | "https://www.apache.org/licenses/LICENSE-2.0" | 许可证网址 |
-| `tylin.swagger.terms-of-service-url` | string | "https://www.tylin.com/terms" | 服务条款网址 |
-| `tylin.swagger.base-package` | string | "com.tylin" | 扫描的基础包路径 |
-| `tylin.swagger.path-mapping` | string | "/" | 扫描的路径 |
-| `tylin.swagger.ui-enabled` | boolean | true | 是否启用 Swagger UI |
-| `tylin.swagger.ui-path` | string | "/swagger-ui.html" | Swagger UI 访问路径 |
-| `tylin.swagger.api-docs-path` | string | "/v2/api-docs" | API 文档 JSON 路径 |
+| `app.swagger.enabled` | boolean | true | 是否启用 Swagger |
+| `app.swagger.title` | string | "API Documentation" | API 文档标题 |
+| `app.swagger.description` | string | "API Documentation for Tylin Application" | API 文档描述 |
+| `app.swagger.version` | string | "1.0.0" | API 版本 |
+| `app.swagger.contact-name` | string | "Tylin Team" | 联系人姓名 |
+| `app.swagger.contact-email` | string | "contact@tylin.com" | 联系人邮箱 |
+| `app.swagger.contact-url` | string | "https://www.tylin.com" | 联系人网址 |
+| `app.swagger.license` | string | "Apache License 2.0" | 许可证名称 |
+| `app.swagger.license-url` | string | "https://www.apache.org/licenses/LICENSE-2.0" | 许可证网址 |
+| `app.swagger.terms-of-service-url` | string | "https://www.tylin.com/terms" | 服务条款网址 |
+| `app.swagger.base-package` | string | "com.tylin" | 扫描的基础包路径 |
+| `app.swagger.path-mapping` | string | "/" | 扫描的路径 |
+| `app.swagger.ui-enabled` | boolean | true | 是否启用 Swagger UI |
+| `app.swagger.ui-path` | string | "/swagger-ui.html" | Swagger UI 访问路径 |
+| `app.swagger.api-docs-path` | string | "/v2/api-docs" | API 文档 JSON 路径 |
 
 ## 使用示例
 
@@ -151,7 +151,7 @@ public class CustomSwaggerConfig {
 如果不想启用 Swagger，可以设置：
 
 ```yaml
-tylin:
+app:
   swagger:
     enabled: false
 ```

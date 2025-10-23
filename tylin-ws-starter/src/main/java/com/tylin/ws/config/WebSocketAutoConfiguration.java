@@ -20,7 +20,6 @@ import org.springframework.context.annotation.Configuration;
 @Slf4j
 @Configuration
 @ConditionalOnClass(WebSocketHandler.class)
-@ConditionalOnProperty(prefix = "app", name = "websocket")
 @EnableConfigurationProperties(WebSocketProperties.class)
 public class WebSocketAutoConfiguration {
 

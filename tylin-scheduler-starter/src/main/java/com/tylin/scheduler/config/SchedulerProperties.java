@@ -12,11 +12,7 @@ import java.util.Arrays;
 @Data
 @ConfigurationProperties(prefix = "app.scheduler")
 public class SchedulerProperties {
-    
-    /**
-     * 是否启用调度器
-     */
-    private boolean enabled = true;
+
     
     /**
      * PowerJob配置

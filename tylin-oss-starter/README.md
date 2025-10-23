@@ -26,7 +26,7 @@
 
 ```xml
 <dependency>
-    <groupId>com.tylin</groupId>
+    <groupId>com.tylin.oss</groupId>
     <artifactId>tylin-oss-starter</artifactId>
     <version>1.0-SNAPSHOT</version>
 </dependency>
@@ -164,9 +164,9 @@ public class OssUtil {
 
 | 配置值 | 实现类 | 注解 |
 |--------|--------|------|
-| `aliyun` | `AliyunOssServiceImpl` | `@ConditionalOnProperty(name = "tylin.oss.type", havingValue = "aliyun")` |
-| `tencent` | `TencentOssServiceImpl` | `@ConditionalOnProperty(name = "tylin.oss.type", havingValue = "tencent")` |
-| `minio` | `MinioOssServiceImpl` | `@ConditionalOnProperty(name = "tylin.oss.type", havingValue = "minio")` |
+| `aliyun` | `AliyunOssServiceImpl` | `@ConditionalOnProperty(name = "app.oss.type", havingValue = "aliyun")` |
+| `tencent` | `TencentOssServiceImpl` | `@ConditionalOnProperty(name = "app.oss.type", havingValue = "tencent")` |
+| `minio` | `MinioOssServiceImpl` | `@ConditionalOnProperty(name = "app.oss.type", havingValue = "minio")` |
 
 ## 高级用法
 
@@ -294,7 +294,7 @@ app:
 
 ### Q1: 如何切换OSS服务？
 
-A: 只需修改配置文件中的`tylin.oss.type`值即可：
+A: 只需修改配置文件中的`app.oss.type`值即可：
 ```yaml
 # 切换到腾讯云COS
 app:

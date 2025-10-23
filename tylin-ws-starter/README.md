@@ -1,4 +1,4 @@
-# Tylin WebSocket Starter
+﻿# Tylin WebSocket Starter
 
 这是一个可配置的WebSocket服务器端推送服务启动器，提供了完整的实时通信解决方案。
 
@@ -57,18 +57,17 @@ webSocketService.broadcast(message);
 
 | 属性 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `tylin.ws.enabled` | boolean | true | 是否启用推送服务 |
+| `app.ws.enabled` | boolean | true | 是否启用推送服务 |
 
 ### WebSocket配置
 
 | 属性 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| `tylin.ws.websocket.enabled` | boolean | true | 是否启用WebSocket |
-| `tylin.ws.websocket.endpoint` | string | /ws | WebSocket端点路径 |
-| `tylin.ws.websocket.allowed-origins` | string[] | ["*"] | 允许的源 |
-| `tylin.ws.websocket.heartbeat-interval` | long | 30000 | 心跳间隔（毫秒） |
-| `tylin.ws.websocket.connection-timeout` | long | 60000 | 连接超时时间（毫秒） |
-
+| `app.ws.websocket.enabled` | boolean | true | 是否启用WebSocket |
+| `app.ws.websocket.endpoint` | string | /ws | WebSocket端点路径 |
+| `app.ws.websocket.allowed-origins` | string[] | ["*"] | 允许的源 |
+| `app.ws.websocket.heartbeat-interval` | long | 30000 | 心跳间隔（毫秒） |
+| `app.ws.websocket.connection-timeout` | long | 60000 | 连接超时时间（毫秒） |
 
 ## API接口
 
@@ -76,7 +75,6 @@ webSocketService.broadcast(message);
 
 - **连接**: `ws://localhost:8080/ws?userId={userId}`
 - **消息格式**: JSON格式的WebSocketMessage对象
-
 
 ### 推送服务
 
@@ -108,7 +106,6 @@ ws.onmessage = function(event) {
     console.log('收到消息:', message);
 };
 ```
-
 
 ### 服务端推送示例
 

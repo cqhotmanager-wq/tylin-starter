@@ -1,4 +1,4 @@
-# tylin-elastic-starter
+# Tylin Elastic Starter
 
 一个基于 Spring Boot 的 Elasticsearch 7.17.21 集成 Starter，提供快速接入、封装常用操作、简化配置的功能。
 
@@ -18,7 +18,7 @@
 
 ```xml
 <dependency>
-    <groupId>com.tylin</groupId>
+    <groupId>com.tylin.elastic</groupId>
     <artifactId>tylin-elastic-starter</artifactId>
     <version>1.0-SNAPSHOT</version>
 </dependency>
@@ -96,18 +96,18 @@ public class UserService {
 
 | 配置项 | 类型 | 默认值 | 说明 |
 |--------|------|--------|------|
-| `tylin.elasticsearch.enabled` | boolean | true | 是否启用 Elasticsearch |
-| `tylin.elasticsearch.hosts` | List<String> | - | Elasticsearch 节点地址列表 |
-| `tylin.elasticsearch.connect-timeout` | int | 5000 | 连接超时时间（毫秒） |
-| `tylin.elasticsearch.socket-timeout` | int | 60000 | Socket 超时时间（毫秒） |
-| `tylin.elasticsearch.max-conn-total` | int | 100 | 连接池最大连接数 |
-| `tylin.elasticsearch.max-conn-per-route` | int | 100 | 每个路由的最大连接数 |
-| `tylin.elasticsearch.username` | String | - | 用户名（可选） |
-| `tylin.elasticsearch.password` | String | - | 密码（可选） |
-| `tylin.elasticsearch.ssl-enabled` | boolean | false | 是否启用 SSL |
-| `tylin.elasticsearch.ssl-certificate-path` | String | - | SSL 证书路径（可选） |
-| `tylin.elasticsearch.request-logging-enabled` | boolean | false | 是否启用请求日志 |
-| `tylin.elasticsearch.response-logging-enabled` | boolean | false | 是否启用响应日志 |
+| `app.elasticsearch.enabled` | boolean | true | 是否启用 Elasticsearch |
+| `app.elasticsearch.hosts` | List<String> | - | Elasticsearch 节点地址列表 |
+| `app.elasticsearch.connect-timeout` | int | 5000 | 连接超时时间（毫秒） |
+| `app.elasticsearch.socket-timeout` | int | 60000 | Socket 超时时间（毫秒） |
+| `app.elasticsearch.max-conn-total` | int | 100 | 连接池最大连接数 |
+| `app.elasticsearch.max-conn-per-route` | int | 100 | 每个路由的最大连接数 |
+| `app.elasticsearch.username` | String | - | 用户名（可选） |
+| `app.elasticsearch.password` | String | - | 密码（可选） |
+| `app.elasticsearch.ssl-enabled` | boolean | false | 是否启用 SSL |
+| `app.elasticsearch.ssl-certificate-path` | String | - | SSL 证书路径（可选） |
+| `app.elasticsearch.request-logging-enabled` | boolean | false | 是否启用请求日志 |
+| `app.elasticsearch.response-logging-enabled` | boolean | false | 是否启用响应日志 |
 
 ## 高级用法
 
