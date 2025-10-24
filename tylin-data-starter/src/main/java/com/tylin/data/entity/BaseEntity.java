@@ -27,27 +27,27 @@ public class BaseEntity implements Serializable
     private Long id;
 
 
-    @TableField("create_by")
-    private String createBy;
+    @TableField("created_by")
+    private String createdBy;
 
 
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
+    @TableField(value = "created_at", fill = FieldFill.INSERT)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-    private LocalDateTime createTime;
+    private LocalDateTime createdAt;
 
 
-    @TableField("update_by")
-    private String updateBy;
+    @TableField("updated_by")
+    private String updatedBy;
 
 
-    @TableField(value = "update_time", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-    private LocalDateTime updateTime;
+    private LocalDateTime updatedAt;
 
 
-    @TableField("is_deleted")
+    @TableField("deleted")
     @TableLogic
-    private Integer isDeleted;
+    private Integer deleted;
 
 
 }

@@ -14,15 +14,15 @@ public class BaseNotUpdateEntity implements Serializable {
     private Long id;
 
 
-    @TableField("create_by")
-    private String createBy;
+    @TableField("created_by")
+    private String createdBy;
 
 
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
+    @TableField(value = "created_at", fill = FieldFill.INSERT)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
-    private LocalDateTime createTime;
+    private LocalDateTime createdAt;
 
-    @TableField("is_deleted")
+    @TableField("deleted")
     @TableLogic
-    private Integer isDeleted;
+    private Integer deleted;
 }
