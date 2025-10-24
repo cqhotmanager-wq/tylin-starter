@@ -2,6 +2,7 @@ package com.tylin.common.autoconfigure;
 
 import com.tylin.common.config.AppConfig;
 import com.tylin.common.config.SnowflakeProperties;
+import com.tylin.common.config.ExcelProperties;
 import com.tylin.common.context.ApplicationContextHolder;
 import com.tylin.common.exception.handler.GlobalExceptionHandler;
 import com.tylin.common.util.SnowflakeIdUtils;
@@ -20,7 +21,7 @@ import org.springframework.context.annotation.Configuration;
  */
 @Slf4j
 @Configuration
-@EnableConfigurationProperties({AppConfig.class, SnowflakeProperties.class})
+@EnableConfigurationProperties({AppConfig.class, SnowflakeProperties.class, ExcelProperties.class})
 public class CommonAutoConfiguration {
 
     /**

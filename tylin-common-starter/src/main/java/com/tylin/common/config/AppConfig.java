@@ -42,7 +42,7 @@ public class AppConfig {
         return appName;
     }
 
-    public static void setAppName(String appName) {
+    public void setAppName(String appName) {
         AppConfig.appName = appName;
     }
 
@@ -50,7 +50,7 @@ public class AppConfig {
         return appVersion;
     }
 
-    public static void setAppVersion(String appVersion) {
+    public void setAppVersion(String appVersion) {
         AppConfig.appVersion = appVersion;
     }
 
@@ -58,7 +58,7 @@ public class AppConfig {
         return appCode;
     }
 
-    public static void setAppCode(String appCode) {
+    public void setAppCode(String appCode) {
         AppConfig.appCode = appCode;
     }
 
@@ -66,7 +66,7 @@ public class AppConfig {
         return uploadRoot;
     }
 
-    public static void setUploadRoot(String uploadRoot) {
+    public void setUploadRoot(String uploadRoot) {
         AppConfig.uploadRoot = uploadRoot;
     }
 
@@ -74,7 +74,7 @@ public class AppConfig {
         return imageRoot;
     }
 
-    public static void setImageRoot(String imageRoot) {
+    public void setImageRoot(String imageRoot) {
         AppConfig.imageRoot = imageRoot;
     }
 
@@ -82,7 +82,7 @@ public class AppConfig {
         return docRoot;
     }
 
-    public static void setDocRoot(String docRoot) {
+    public void setDocRoot(String docRoot) {
         AppConfig.docRoot = docRoot;
     }
 }

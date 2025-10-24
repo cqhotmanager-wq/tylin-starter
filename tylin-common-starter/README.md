@@ -13,6 +13,7 @@
 - ✅ **图片视频处理**：图片压缩、视频压缩等多媒体处理
 - ✅ **数据脱敏**：敏感数据脱敏工具
 - ✅ **加密解密**：数据加密解密工具
+- ✅ **Excel处理**：Excel导入导出、模板生成、数据验证等功能
 
 ## 快速开始
 
@@ -144,6 +145,46 @@ json.put("age", 25);
 String jsonString = json.toString();
 ```
 
+#### Excel导入导出
+
+```java
+import com.tylin.common.util.excel.ExcelUtils;
+import com.tylin.common.util.excel.ExcelService;
+import com.tylin.common.annotation.ExcelColumn;
+import com.tylin.common.annotation.ExcelExport;
+import com.tylin.common.annotation.ExcelImport;
+
+// 定义实体类
+@ExcelExport(fileName = "用户信息", sheetName = "用户数据")
+@ExcelImport(templateName = "用户信息模板", maxRows = 10000)
+public class User {
+    @ExcelColumn(name = "用户ID", index = 0, required = true)
+    private Long userId;
+    
+    @ExcelColumn(name = "用户名", index = 1, required = true, maxLength = 50)
+    private String username;
+    
+    @ExcelColumn(name = "邮箱", index = 2, maxLength = 100)
+    private String email;
+    
+    // getter/setter...
+}
+
+// 导出Excel
+List<User> users = userService.getAllUsers();
+ExcelUtils.exportToResponse(response, users, User.class, "用户列表");
+
+// 导入Excel
+MultipartFile file = // 获取上传的文件
+List<User> importedUsers = ExcelUtils.importFromFile(file, User.class);
+
+// 验证导入数据
+ExcelValidationResult result = ExcelUtils.validateData(importedUsers, User.class);
+if (!result.isValid()) {
+    System.out.println("验证失败: " + result.getErrorString());
+}
+```
+
 ## 核心组件
 
 ### 工具类 (util)
@@ -181,10 +222,31 @@ String jsonString = json.toString();
 - **UserException**: 用户异常
 - **GlobalExceptionHandler**: 全局异常处理器
 
+### Excel处理 (excel)
+
+- **ExcelUtils**: Excel工具类，提供导入导出功能
+- **ExcelService**: Excel服务类，提供高级处理功能
+- **ExcelValidationResult**: Excel验证结果类
+- **ExcelColumnInfo**: Excel列信息类
+- **ExcelFileInfo**: Excel文件信息类
+- **ExcelStyleHandler**: Excel样式处理器
+
+### Excel处理 (excel)
+
+- **ExcelUtils**: Excel工具类，提供导入导出功能
+- **ExcelService**: Excel服务类，提供高级处理功能
+- **ExcelValidationResult**: Excel验证结果类
+- **ExcelColumnInfo**: Excel列信息类
+- **ExcelFileInfo**: Excel文件信息类
+- **ExcelStyleHandler**: Excel样式处理器
+
 ### 注解 (annotation)
 
 - **@Sensitive**: 敏感数据脱敏注解
 - **@Encrypted**: 数据加密注解
+- **@ExcelColumn**: Excel列映射注解
+- **@ExcelExport**: Excel导出注解
+- **@ExcelImport**: Excel导入注解
 
 ### 常量 (constant)
 
@@ -220,6 +282,34 @@ encrypt:
     key: your-des-key-here
 ```
 
+### Excel配置
+
+```yaml
+# Excel配置
+excel:
+  # 默认配置
+  default-sheet-name: "Sheet1"
+  default-date-format: "yyyy-MM-dd HH:mm:ss"
+  
+  # 导入配置
+  import:
+    max-rows: 10000
+    batch-size: 1000
+    ignore-empty-row: true
+    
+  # 导出配置
+  export:
+    auto-size-column: true
+    include-header: true
+    
+  # 样式配置
+  style:
+    header-background-color: "DARK_BLUE"
+    header-font-color: "WHITE"
+    header-font-size: 12
+    data-font-size: 11
+```
+
 ## 注意事项
 
 1. **文件上传安全**: 注意文件类型验证和大小限制
@@ -227,6 +317,9 @@ encrypt:
 3. **异常处理**: 建议使用全局异常处理器统一处理异常
 4. **数据脱敏**: 敏感数据建议使用脱敏注解处理
 5. **性能考虑**: 大量文件操作时注意内存使用
+6. **Excel处理**: 大文件导入时建议使用批量处理，避免内存溢出
+7. **Excel验证**: 导入前务必进行数据验证，确保数据完整性
+8. **Excel模板**: 提供标准模板给用户，减少导入错误
 
 ## 扩展功能
 
@@ -256,8 +349,74 @@ public class CustomBusinessException extends ServiceException {
 }
 ```
 
+### 自定义Excel处理器
+
+```java
+// 自定义Excel导入处理器
+@Component
+public class CustomExcelImportHandler {
+    
+    public void handleImport(MultipartFile file, Class<?> clazz) {
+        // 验证文件格式
+        if (!ExcelService.validateFileFormat(file)) {
+            throw new ExcelException("文件格式不支持");
+        }
+        
+        // 获取文件信息
+        ExcelFileInfo fileInfo = ExcelService.getFileInfo(file);
+        log.info("导入文件信息: {}", fileInfo);
+        
+        // 批量导入处理
+        ExcelService.importBatch(file, clazz, dataList -> {
+            // 处理每批数据
+            processBatchData(dataList);
+        }, 500); // 每批500条
+    }
+    
+    private void processBatchData(List<?> dataList) {
+        // 批量处理逻辑
+        log.info("处理批次数据，数量: {}", dataList.size());
+    }
+}
+```
+
+### 自定义Excel样式
+
+```java
+// 自定义Excel样式处理器
+public class CustomExcelStyleHandler implements SheetWriteHandler {
+    
+    @Override
+    public void afterSheetCreate(WriteWorkbookHolder writeWorkbookHolder, 
+                               WriteSheetHolder writeSheetHolder) {
+        Sheet sheet = writeSheetHolder.getSheet();
+        Workbook workbook = writeWorkbookHolder.getWorkbook();
+        
+        // 自定义样式
+        setCustomStyle(sheet, workbook);
+    }
+    
+    private void setCustomStyle(Sheet sheet, Workbook workbook) {
+        // 自定义样式实现
+        CellStyle customStyle = workbook.createCellStyle();
+        Font customFont = workbook.createFont();
+        
+        customFont.setBold(true);
+        customFont.setColor(IndexedColors.RED.getIndex());
+        
+        customStyle.setFont(customFont);
+        customStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
+        customStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        
+        // 应用自定义样式
+        // ...
+    }
+}
+```
+
 ## 版本历史
 
 - **v1.0.0**: 初始版本，包含基础工具类和异常处理
 - **v1.0.1**: 添加文件处理和多媒体处理功能
 - **v1.0.2**: 增强加密工具和数据脱敏功能
+- **v1.0.3**: 新增Excel导入导出功能，支持模板生成和数据验证
