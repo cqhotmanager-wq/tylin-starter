@@ -17,10 +17,10 @@ public class ExcelException extends BaseException {
     }
     
     public ExcelException(String message, Throwable cause) {
-        super(message, cause);
+        super("Excel", cause.getMessage());
     }
     
     public ExcelException(Throwable cause) {
-        super(cause);
+        super(cause.getMessage());
     }
 }

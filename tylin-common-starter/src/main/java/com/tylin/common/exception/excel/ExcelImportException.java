@@ -31,11 +31,11 @@ public class ExcelImportException extends BaseException {
     }
     
     public ExcelImportException(String message, Throwable cause) {
-        super(message, cause);
+        super("Excel", cause.getMessage());
     }
     
     public ExcelImportException(String message, int rowIndex, Throwable cause) {
-        super(message, cause);
+        super(message, String.valueOf(cause));
         this.rowIndex = rowIndex;
     }
     

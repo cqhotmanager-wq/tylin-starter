@@ -65,15 +65,15 @@ public class BaseMetaObjectHandler implements MetaObjectHandler {
         }
         
         // 检查并填充创建时间
-        Object createTime = this.getFieldValByName("createTime", metaObject);
-        if (createTime == null) {
-            this.setFieldValByName("createTime", LocalDateTime.now(), metaObject);
+        Object createdAt = this.getFieldValByName("createdAt", metaObject);
+        if (createdAt == null) {
+            this.setFieldValByName("createdAt", LocalDateTime.now(), metaObject);
         }
         
         // 检查并填充更新时间
-        Object updateTime = this.getFieldValByName("updateTime", metaObject);
-        if (updateTime == null) {
-            this.setFieldValByName("updateTime", LocalDateTime.now(), metaObject);
+        Object updatedAt = this.getFieldValByName("updatedAt", metaObject);
+        if (updatedAt == null) {
+            this.setFieldValByName("updatedAt", LocalDateTime.now(), metaObject);
         }
     }
 
@@ -88,9 +88,9 @@ public class BaseMetaObjectHandler implements MetaObjectHandler {
     @Override
     public void updateFill(MetaObject metaObject) {
         // 检查并填充更新时间
-        Object updateTime = this.getFieldValByName("updateTime", metaObject);
-        if (updateTime == null) {
-            this.setFieldValByName("updateTime", LocalDateTime.now(), metaObject);
+        Object updatedAt = this.getFieldValByName("updatedAt", metaObject);
+        if (updatedAt == null) {
+            this.setFieldValByName("updatedAt", LocalDateTime.now(), metaObject);
         }
     }
 }

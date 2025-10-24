@@ -11,16 +11,16 @@ import com.tylin.common.exception.base.BaseException;
 public class ExcelExportException extends BaseException {
     
     private static final long serialVersionUID = 1L;
-    
+
     public ExcelExportException(String message) {
         super(message);
     }
     
     public ExcelExportException(String message, Throwable cause) {
-        super(message, cause);
+        super("Excel", cause.getMessage());
     }
     
     public ExcelExportException(Throwable cause) {
-        super(cause);
+        super(cause.getMessage());
     }
 }
