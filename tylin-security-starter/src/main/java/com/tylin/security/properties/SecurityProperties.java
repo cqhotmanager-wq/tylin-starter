@@ -14,6 +14,7 @@ import java.util.List;
  * - 放行路径配置
  * - 自定义用户服务类配置
  * - 默认用户信息配置
+ * - CORS配置
  * 
  * @author reagan
  * @since 1.0.0
@@ -23,6 +24,50 @@ import java.util.List;
 @ConfigurationProperties(prefix = "app.security")
 public class SecurityProperties {
 
+    /**
+     * CORS配置内部类
+     * 
+     * 包含所有CORS相关的配置项
+     */
+    @Data
+    public static class Cors {
+        /**
+         * 允许的源列表
+         * 
+         * 支持多个域名，使用通配符如 * 表示允许所有源
+         * 例如：["http://localhost:3000", "http://localhost:8080", "*"]
+         */
+        private List<String> allowedOrigins = new ArrayList<>();
+        
+        /**
+         * 允许的HTTP方法列表
+         * 
+         * 例如：GET, POST, PUT, DELETE, OPTIONS
+         */
+        private List<String> allowedMethods = List.of("GET", "POST", "PUT", "DELETE", "OPTIONS");
+        
+        /**
+         * 允许的HTTP请求头列表
+         * 
+         * 使用 * 表示允许所有请求头
+         */
+        private List<String> allowedHeaders = List.of("*");
+        
+        /**
+         * 是否允许携带凭证（如cookies、HTTP认证信息等）
+         * 
+         * 默认为true，表示允许
+         */
+        private boolean allowCredentials = true;
+        
+        /**
+         * 预检请求结果的缓存时间（秒）
+         * 
+         * 默认为3600秒（1小时）
+         */
+        private long maxAge = 3600L;
+    }
+    
     /**
      * 放行路径列表
      * 
@@ -51,6 +96,13 @@ public class SecurityProperties {
      * 主要用于开发环境或简单的应用场景
      */
     private User user = new User();
+    
+    /**
+     * CORS配置
+     * 
+     * 控制跨域资源共享的配置项
+     */
+    private Cors cors = new Cors();
 
     /**
      * 默认用户信息配置类

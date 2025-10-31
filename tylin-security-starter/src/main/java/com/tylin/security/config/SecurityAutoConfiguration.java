@@ -148,12 +148,31 @@ public class SecurityAutoConfiguration {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        // 使用 allowedOriginPatterns 替代 allowedOrigins
-        configuration.addAllowedOrigin("http://localhost:5173");
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("*"));
-        configuration.setAllowCredentials(true);
-        configuration.setMaxAge(3600L);
+        
+        // 使用配置的允许源，如果没有配置则添加默认值
+        List<String> allowedOrigins = securityProperties.getCors().getAllowedOrigins();
+        if (allowedOrigins.isEmpty()) {
+            // 默认允许所有源，开发环境下更灵活
+            configuration.addAllowedOriginPattern("*");
+        } else {
+            // 使用allowedOriginPatterns替代allowedOrigins，避免安全警告
+            for (String origin : allowedOrigins) {
+                if (origin.contains("*") || origin.contains("?")) {
+                    configuration.addAllowedOriginPattern(origin);
+                } else {
+                    configuration.addAllowedOriginPattern(origin);
+                }
+            }
+        }
+        
+        // 设置允许的HTTP方法
+        configuration.setAllowedMethods(securityProperties.getCors().getAllowedMethods());
+        // 设置允许的请求头
+        configuration.setAllowedHeaders(securityProperties.getCors().getAllowedHeaders());
+        // 设置是否允许携带凭证
+        configuration.setAllowCredentials(securityProperties.getCors().isAllowCredentials());
+        // 设置预检请求结果缓存时间
+        configuration.setMaxAge(securityProperties.getCors().getMaxAge());
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
