@@ -105,6 +105,30 @@ public class SecurityProperties {
     private Cors cors = new Cors();
 
     /**
+     * 单点登录配置
+     */
+    private SingleSignOn singleSignOn = new SingleSignOn();
+    
+    /**
+     * 单点登录配置内部类
+     */
+    @Data
+    public static class SingleSignOn {
+        /**
+         * 单点登录路径
+         * 默认路径：/sso/login
+         */
+        private String loginPath = "/sso/login";
+        
+        /**
+         * 默认用户角色
+         * 多个角色用逗号分隔，如：ADMIN,USER
+         * 默认：USER
+         */
+        private String defaultRoles = "USER";
+    }
+
+    /**
      * 默认用户信息配置类
      * 
      * 包含用户名、密码和角色信息

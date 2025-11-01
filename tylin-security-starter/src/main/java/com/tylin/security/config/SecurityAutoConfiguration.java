@@ -6,6 +6,7 @@ import com.tylin.security.factory.UserDetailsServiceFactory;
 import com.tylin.security.filters.JsonLoginAuthenticationFilter;
 import com.tylin.security.filters.RefreshTokenAuthenticationFilter;
 import com.tylin.security.filters.SecurityJwtAuthenticationFilter;
+import com.tylin.security.filters.SingleSignOnFilter;
 import com.tylin.security.handler.JsonAccessDeniedHandler;
 import com.tylin.security.handler.JsonAuthenticationEntryPoint;
 import com.tylin.security.properties.SecurityProperties;
@@ -36,6 +37,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * Spring Security 自动配置类
@@ -55,6 +57,7 @@ import java.util.stream.Collectors;
 @ConditionalOnClass({EnableWebSecurity.class, SecurityFilterChain.class})
 @EnableConfigurationProperties(SecurityProperties.class)
 @EnableGlobalMethodSecurity(prePostEnabled = true)
+@Slf4j
 public class SecurityAutoConfiguration {
 
     /**
@@ -136,6 +139,18 @@ public class SecurityAutoConfiguration {
         return new RefreshTokenAuthenticationFilter(jwtTokenProvider, factory.createUserDetailsService());
     }
 
+    /**
+     * 单点登录过滤器Bean
+     * 处理外部系统的单点登录请求，支持从URL参数中提取base64编码的username
+     */
+    @Bean
+    @ConditionalOnMissingBean(SingleSignOnFilter.class)
+    public SingleSignOnFilter singleSignOnFilter(JwtTokenProvider jwtTokenProvider,
+                                                 SecurityProperties securityProperties,
+                                                 UserDetailsServiceFactory factory) throws Exception {
+        return new SingleSignOnFilter(jwtTokenProvider,securityProperties,factory.createUserDetailsService());
+    }
+
 
     @Bean
     public DaoAuthenticationProvider authenticationProvider(UserDetailsServiceFactory factory) throws Exception {
@@ -201,12 +216,18 @@ public class SecurityAutoConfiguration {
                                                    JsonAuthenticationEntryPoint jsonAuthenticationEntryPoint,
                                                    JsonAccessDeniedHandler jsonAccessDeniedHandler,
                                                    SecurityJwtAuthenticationFilter jwtAuthenticationFilter,
-                                                   RefreshTokenAuthenticationFilter refreshTokenAuthenticationFilter) throws Exception {
+                                                   RefreshTokenAuthenticationFilter refreshTokenAuthenticationFilter,
+                                                   SingleSignOnFilter singleSignOnFilter) throws Exception {
         JsonLoginAuthenticationFilter loginFilter = new JsonLoginAuthenticationFilter(authenticationManager, jwtTokenProvider);
         // 将字符串路径转换为RequestMatcher对象
         List<AntPathRequestMatcher> permitAllMatchers = securityProperties.getPermitAllPaths().stream()
                 .map(AntPathRequestMatcher::new)
                 .collect(Collectors.toList());
+        
+        // 自动添加单点登录路径到放行路径列表
+        String ssoLoginPath = securityProperties.getSingleSignOn().getLoginPath();
+        permitAllMatchers.add(new AntPathRequestMatcher(ssoLoginPath));
+        log.info("已将单点登录路径添加到放行列表: {}", ssoLoginPath);
 
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
@@ -226,7 +247,8 @@ public class SecurityAutoConfiguration {
                 )// 添加JWT认证过滤器
                 .addFilterAfter(loginFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(refreshTokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(singleSignOnFilter, UsernamePasswordAuthenticationFilter.class);
 
 
         return http.build();
