@@ -1,7 +1,7 @@
 package com.tylin.request.resolver;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.tylin.common.annotation.Encrypted;
+import com.tylin.request.annotation.Encrypted;
 import com.tylin.request.dto.EncryptedRequest;
 import com.tylin.request.service.EncryptService;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +30,7 @@ public class EncryptedRequestArgumentResolver implements HandlerMethodArgumentRe
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
         // 检查方法或类是否有@Encrypted注解
-        return parameter.hasMethodAnnotation(Encrypted.class) || 
+        return parameter.hasMethodAnnotation(Encrypted.class) ||
                parameter.getContainingClass().isAnnotationPresent(Encrypted.class);
     }
     

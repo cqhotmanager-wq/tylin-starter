@@ -108,13 +108,11 @@ String idCard = DesensitizedUtil.idCardNum("110101199001011234");
 
 ```java
 import com.tylin.common.annotation.Sensitive;
-import com.tylin.common.annotation.Encrypted;
 
 public class User {
     @Sensitive(DesensitizedType.MOBILE_PHONE)
     private String phone;
-    
-    @Encrypted
+
     private String password;
 }
 ```

@@ -1,4 +1,4 @@
-package com.tylin.common.annotation;
+package com.tylin.request.annotation;
 
 import java.lang.annotation.*;
 

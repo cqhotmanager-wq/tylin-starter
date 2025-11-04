@@ -1,2 +1,4 @@
 org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-com.tylin.request.config.EncryptAutoConfiguration
+com.tylin.request.config.EncryptAutoConfiguration,\
+com.tylin.request.config.DuplicateSubmitAutoConfiguration
+

@@ -8,7 +8,6 @@ import com.tylin.request.exception.RequestErrorCode;
 import com.tylin.request.exception.RequestException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -22,7 +21,6 @@ import java.util.UUID;
  * @author reagan
  */
 @Slf4j
-@Service
 @RequiredArgsConstructor
 public class EncryptService {
     

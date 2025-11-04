@@ -1,8 +1,7 @@
 package com.tylin.request.handler;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.tylin.common.annotation.Encrypted;
-import com.tylin.common.response.ApiResponse;
+import com.tylin.request.annotation.Encrypted;
 import com.tylin.request.dto.EncryptedResponse;
 import com.tylin.request.service.EncryptService;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +31,7 @@ public class EncryptedResponseBodyAdvice implements ResponseBodyAdvice<Object> {
     @Override
     public boolean supports(MethodParameter returnType, Class<? extends HttpMessageConverter<?>> converterType) {
         // 检查方法或类是否有@Encrypted注解
-        return returnType.hasMethodAnnotation(Encrypted.class) || 
+        return returnType.hasMethodAnnotation(Encrypted.class) ||
                returnType.getContainingClass().isAnnotationPresent(Encrypted.class);
     }
     

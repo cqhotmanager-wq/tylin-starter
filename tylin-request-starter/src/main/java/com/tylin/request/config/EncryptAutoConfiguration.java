@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tylin.request.handler.EncryptedResponseBodyAdvice;
 import com.tylin.request.resolver.EncryptedRequestArgumentResolver;
 import com.tylin.request.service.EncryptService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
@@ -20,30 +20,53 @@ import java.util.List;
  * @author reagan
  */
 @Configuration
-@RequiredArgsConstructor
+@EnableConfigurationProperties(EncryptConfig.class)
 public class EncryptAutoConfiguration implements WebMvcConfigurer {
     
-    private final EncryptService encryptService;
     private final ObjectMapper objectMapper;
+    private EncryptedRequestArgumentResolver encryptedRequestArgumentResolver;
+    
+    public EncryptAutoConfiguration(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
+    
+    /**
+     * 注册加密服务
+     */
+    @Bean
+    public EncryptService encryptService(EncryptConfig encryptConfig) {
+        return new EncryptService(encryptConfig);
+    }
     
     /**
      * 注册加密请求参数解析器
      */
     @Bean
-    public EncryptedRequestArgumentResolver encryptedRequestArgumentResolver() {
-        return new EncryptedRequestArgumentResolver(encryptService, objectMapper);
+    public EncryptedRequestArgumentResolver encryptedRequestArgumentResolver(
+            EncryptService encryptService) {
+        EncryptedRequestArgumentResolver resolver = new EncryptedRequestArgumentResolver(encryptService, objectMapper);
+        this.encryptedRequestArgumentResolver = resolver;
+        return resolver;
     }
     
     /**
      * 注册加密响应体处理器
      */
     @Bean
-    public EncryptedResponseBodyAdvice encryptedResponseBodyAdvice() {
+    public EncryptedResponseBodyAdvice encryptedResponseBodyAdvice(
+            EncryptService encryptService) {
         return new EncryptedResponseBodyAdvice(encryptService, objectMapper);
+    }
+    
+    @Autowired
+    public void setEncryptedRequestArgumentResolver(EncryptedRequestArgumentResolver encryptedRequestArgumentResolver) {
+        this.encryptedRequestArgumentResolver = encryptedRequestArgumentResolver;
     }
     
     @Override
     public void addArgumentResolvers(List<HandlerMethodArgumentResolver> resolvers) {
-        resolvers.add(encryptedRequestArgumentResolver());
+        if (encryptedRequestArgumentResolver != null) {
+            resolvers.add(encryptedRequestArgumentResolver);
+        }
     }
 }

@@ -2,7 +2,6 @@ package com.tylin.request.config;
 
 import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.stereotype.Component;
 
 /**
  * 加密配置类
@@ -10,7 +9,6 @@ import org.springframework.stereotype.Component;
  * @author reagan
  */
 @Data
-@Component
 @ConfigurationProperties(prefix = "app.encrypt")
 public class EncryptConfig {
     
