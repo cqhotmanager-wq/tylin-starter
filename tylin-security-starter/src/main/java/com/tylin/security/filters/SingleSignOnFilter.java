@@ -4,11 +4,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tylin.common.response.ApiResponse;
 import com.tylin.jwt.util.JwtTokenProvider;
 import com.tylin.security.domain.response.LoginResponse;
-import com.tylin.security.factory.UserDetailsServiceFactory;
 import com.tylin.security.properties.SecurityProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -127,7 +125,7 @@ public class SingleSignOnFilter extends OncePerRequestFilter {
             // 解码base64 username
             String username = decodeBase64(base64Username);
             
-            if (username == null || username.isEmpty()) {
+            if (username.isEmpty()) {
                 sendErrorResponse(response, "无效的base64编码username");
                 return;
             }

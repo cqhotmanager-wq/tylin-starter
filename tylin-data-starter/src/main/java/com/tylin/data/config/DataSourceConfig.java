@@ -71,7 +71,6 @@ public class DataSourceConfig {
 
         // 如果成功获取或创建了DataPermissionHandler实例，则添加数据权限插件
         if (dataPermissionHandler != null) {
-            System.out.println("开始配置数据权限插件");
             DataPermissionInterceptor innerInterceptor = new DataPermissionInterceptor();
             innerInterceptor.setDataPermissionHandler(dataPermissionHandler);
             interceptor.addInnerInterceptor(innerInterceptor);
