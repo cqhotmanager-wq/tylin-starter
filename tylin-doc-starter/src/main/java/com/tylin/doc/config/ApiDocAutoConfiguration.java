@@ -1,9 +1,9 @@
 package com.tylin.doc.config;
 
 import com.tylin.doc.properties.ApiDocProperties;
+import io.swagger.v3.oas.models.OpenAPI;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -16,15 +16,23 @@ import org.springframework.context.annotation.Import;
  * @author reagan
  */
 @Configuration
-@ConditionalOnClass({ApiDocConfiguration.class})
+@ConditionalOnClass({OpenAPI.class})
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @EnableConfigurationProperties(ApiDocProperties.class)
-@Import({ApiDocConfiguration.class})
 public class ApiDocAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
     public ApiDocProperties ApiDocProperties() {
         return new ApiDocProperties();
+    }
+
+    /**
+     * 只有在 OpenAPI 类存在时才导入 ApiDocConfiguration
+     */
+    @Configuration
+    @ConditionalOnClass({OpenAPI.class})
+    @Import({ApiDocConfiguration.class})
+    static class ApiDocConfigurationImport {
     }
 }

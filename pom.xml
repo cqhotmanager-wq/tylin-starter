@@ -14,6 +14,7 @@
         <module>tylin-oss-starter</module>
         <module>tylin-redis-starter</module>
         <module>tylin-request-starter</module>
+        <module>tylin-encrypt-starter</module>
         <module>tylin-scheduler-starter</module>
         <module>tylin-ws-starter</module>
         <module>tylin-sse-starter</module>

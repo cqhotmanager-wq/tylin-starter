@@ -66,7 +66,6 @@ public class DynamicDataSourceConfig {
         Map<Object, Object> dataSourceMap = new HashMap<>();
         dataSourceMap.put("ds1", ds1DataSource);
         dataSourceMap.put("ds2", ds2DataSource);
-        System.out.println("=============DynamicDataSourceConfig=============");
         routingDataSource.setDefaultTargetDataSource(ds1DataSource);
         routingDataSource.setTargetDataSources(dataSourceMap);
         routingDataSource.setActiveDataSourceKey(active);

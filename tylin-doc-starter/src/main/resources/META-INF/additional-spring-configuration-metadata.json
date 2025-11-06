@@ -8,12 +8,6 @@
   ],
   "properties": [
     {
-      "name": "tylin.swagger.enabled",
-      "type": "java.lang.Boolean",
-      "description": "是否启用 Swagger",
-      "defaultValue": true
-    },
-    {
       "name": "tylin.swagger.title",
       "type": "java.lang.String",
       "description": "API 文档标题",

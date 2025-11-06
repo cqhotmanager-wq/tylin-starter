@@ -12,11 +12,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @Data
 @ConfigurationProperties(prefix = "app.duplicate-submit")
 public class DuplicateSubmitConfig {
-    
-    /**
-     * 是否启用防重复提交
-     */
-    private boolean enabled = true;
+
     
     /**
      * 默认的重复提交检查时间窗口（秒）
