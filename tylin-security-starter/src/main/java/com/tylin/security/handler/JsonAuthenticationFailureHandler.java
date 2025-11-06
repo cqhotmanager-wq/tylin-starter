@@ -58,7 +58,7 @@ public class JsonAuthenticationFailureHandler implements AuthenticationFailureHa
 
         Map<String, Object> result = new HashMap<>();
         result.put("code", 401);
-        result.put("msg", "用户名或密码错误");
+        result.put("message", "用户名或密码错误");
         new ObjectMapper().writeValue(response.getWriter(), result);
     }
 }

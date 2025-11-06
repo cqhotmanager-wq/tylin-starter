@@ -22,6 +22,23 @@ app:
       # 角色格式：ADMIN,USER（会自动添加ROLE_前缀）
       # 权限格式：role:add,user:delete,menu:view
       roles: ADMIN,USER,role:add,user:delete,menu:view
+      
+    # CORS配置（可选）
+    # 如果不配置，默认允许所有源（开发环境友好）
+    # cors:
+    #   # 允许的源列表，支持通配符
+    #   allowed-origins:
+    #     - http://localhost:3000
+    #     - http://localhost:8080
+    #     - http://*.example.com
+    #   # 允许的HTTP方法
+    #   allowed-methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"]
+    #   # 允许的请求头
+    #   allowed-headers: ["*"]
+    #   # 是否允许携带凭证
+    #   allow-credentials: true
+    #   # 预检请求缓存时间（秒）
+    #   max-age: 3600
   
   # JWT 配置
   jwt:
