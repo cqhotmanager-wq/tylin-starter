@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
 import com.baomidou.mybatisplus.extension.plugins.inner.DataPermissionInterceptor;
 import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
 import com.tylin.data.handler.BaseMetaObjectHandler;
+import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -23,6 +24,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 @ConditionalOnProperty(prefix = "spring.datasource", name = "url")
 @MapperScan(basePackages = "${mybatis-plus.mapper-packages}")
+@Slf4j
 public class DataSourceConfig {
 
     /**
@@ -63,8 +65,7 @@ public class DataSourceConfig {
                     dataPermissionHandler = (DataPermissionHandler) handlerClass.getDeclaredConstructor().newInstance();
                 } catch (Exception ex) {
                     // 记录警告信息，但不阻止应用启动
-                    System.err.println("警告: 无法创建DataPermissionHandler实例: " + dataPermissionHandlerClassName);
-                    ex.printStackTrace();
+                    log.error("警告: 无法创建DataPermissionHandler实例:{} ", ex.getMessage());
                 }
             }
         }
