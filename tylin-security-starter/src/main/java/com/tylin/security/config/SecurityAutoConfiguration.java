@@ -6,14 +6,12 @@ import com.tylin.security.factory.UserDetailsServiceFactory;
 import com.tylin.security.filters.JsonLoginAuthenticationFilter;
 import com.tylin.security.filters.RefreshTokenAuthenticationFilter;
 import com.tylin.security.filters.SecurityJwtAuthenticationFilter;
-import com.tylin.security.filters.SingleSignOnFilter;
 import com.tylin.security.handler.JsonAccessDeniedHandler;
 import com.tylin.security.handler.JsonAuthenticationEntryPoint;
 import com.tylin.security.properties.SecurityProperties;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -139,17 +137,7 @@ public class SecurityAutoConfiguration {
         return new RefreshTokenAuthenticationFilter(jwtTokenProvider, factory.createUserDetailsService());
     }
 
-    /**
-     * 单点登录过滤器Bean
-     * 处理外部系统的单点登录请求，支持从URL参数中提取base64编码的username
-     */
-    @Bean
-    @ConditionalOnMissingBean(SingleSignOnFilter.class)
-    public SingleSignOnFilter singleSignOnFilter(JwtTokenProvider jwtTokenProvider,
-                                                 SecurityProperties securityProperties,
-                                                 UserDetailsServiceFactory factory) throws Exception {
-        return new SingleSignOnFilter(jwtTokenProvider,securityProperties,factory.createUserDetailsService());
-    }
+
 
 
     @Bean
@@ -216,8 +204,7 @@ public class SecurityAutoConfiguration {
                                                    JsonAuthenticationEntryPoint jsonAuthenticationEntryPoint,
                                                    JsonAccessDeniedHandler jsonAccessDeniedHandler,
                                                    SecurityJwtAuthenticationFilter jwtAuthenticationFilter,
-                                                   RefreshTokenAuthenticationFilter refreshTokenAuthenticationFilter,
-                                                   SingleSignOnFilter singleSignOnFilter) throws Exception {
+                                                   RefreshTokenAuthenticationFilter refreshTokenAuthenticationFilter) throws Exception {
         JsonLoginAuthenticationFilter loginFilter = new JsonLoginAuthenticationFilter(authenticationManager, jwtTokenProvider);
         // 将字符串路径转换为RequestMatcher对象
         List<AntPathRequestMatcher> permitAllMatchers = securityProperties.getPermitAllPaths().stream()
@@ -247,9 +234,7 @@ public class SecurityAutoConfiguration {
                 )// 添加JWT认证过滤器
                 .addFilterAfter(loginFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(refreshTokenAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(singleSignOnFilter, UsernamePasswordAuthenticationFilter.class);
-
+                .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }
