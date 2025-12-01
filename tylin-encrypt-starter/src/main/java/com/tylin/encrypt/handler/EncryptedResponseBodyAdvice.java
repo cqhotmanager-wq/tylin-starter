@@ -53,14 +53,16 @@ public class EncryptedResponseBodyAdvice implements ResponseBodyAdvice<Object> {
             }
 
             // 如果body已经是EncryptedResponse，直接返回
+            // 使用 JDK 16+ Pattern Matching for instanceof
             if (body instanceof EncryptedResponse) {
                 return body;
             }
 
             // 将响应对象转换为JSON字符串
+            // 使用 JDK 16+ Pattern Matching for instanceof
             String jsonString;
-            if (body instanceof String) {
-                jsonString = (String) body;
+            if (body instanceof String str) {
+                jsonString = str;
             } else {
                 jsonString = objectMapper.writeValueAsString(body);
             }

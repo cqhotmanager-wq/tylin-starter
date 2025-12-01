@@ -4,7 +4,7 @@ import com.tylin.request.wrapper.CachedBodyHttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.util.DigestUtils;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Enumeration;
@@ -28,6 +28,8 @@ public class RequestFingerprintService {
      */
     public String generateFingerprint(HttpServletRequest request) {
         try {
+            // 使用 JDK 21 String templates (预览特性) 或 StringBuilder
+            // 注意：String templates 是预览特性，这里使用优化的 StringBuilder
             StringBuilder fingerprintData = new StringBuilder();
             
             // 1. 请求方法
@@ -46,9 +48,8 @@ public class RequestFingerprintService {
             // 4. 请求头（关键请求头）
             fingerprintData.append(getHeaders(request)).append("|");
             
-            // 5. 请求体（如果存在）
-            if (request instanceof CachedBodyHttpServletRequest) {
-                CachedBodyHttpServletRequest cachedRequest = (CachedBodyHttpServletRequest) request;
+            // 5. 请求体（如果存在）- 使用 Pattern Matching for instanceof (JDK 16+)
+            if (request instanceof CachedBodyHttpServletRequest cachedRequest) {
                 byte[] body = cachedRequest.getCachedBody();
                 if (body != null && body.length > 0) {
                     // 对于大请求体，只使用前1KB来计算指纹
@@ -56,7 +57,7 @@ public class RequestFingerprintService {
                     if (body.length <= maxBodySize) {
                         fingerprintData.append(new String(body, StandardCharsets.UTF_8));
                     } else {
-                        // 使用前1KB + 后1KB + 总长度
+                        // 使用前1KB + 总长度
                         byte[] prefix = new byte[maxBodySize];
                         System.arraycopy(body, 0, prefix, 0, maxBodySize);
                         fingerprintData.append(new String(prefix, StandardCharsets.UTF_8))
@@ -115,15 +116,15 @@ public class RequestFingerprintService {
      * @return 最小指纹
      */
     private String generateMinimalFingerprint(HttpServletRequest request) {
-        StringBuilder minimalData = new StringBuilder();
-        minimalData.append(request.getMethod())
-                   .append("|")
-                   .append(request.getRequestURI())
-                   .append("|")
-                   .append(request.getQueryString() != null ? request.getQueryString() : "");
+        // 使用 JDK 21 优化的字符串拼接
+        String minimalData = String.join("|",
+            request.getMethod(),
+            request.getRequestURI(),
+            request.getQueryString() != null ? request.getQueryString() : ""
+        );
         
         return DigestUtils.md5DigestAsHex(
-            minimalData.toString().getBytes(StandardCharsets.UTF_8)
+            minimalData.getBytes(StandardCharsets.UTF_8)
         );
     }
     

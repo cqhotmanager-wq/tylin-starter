@@ -14,8 +14,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.*;
@@ -151,21 +151,19 @@ public class DisruptorTaskExecutor implements TaskExecutor {
 
     /**
      * 创建拒绝策略
+     * 使用 JDK 21 Pattern Matching for switch 优化
      */
     private RejectedExecutionHandler createRejectedExecutionHandler(String policy) {
-        switch (policy.toLowerCase()) {
-            case "abort":
-                return new ThreadPoolExecutor.AbortPolicy();
-            case "caller_runs":
-                return new ThreadPoolExecutor.CallerRunsPolicy();
-            case "discard":
-                return new ThreadPoolExecutor.DiscardPolicy();
-            case "discard_oldest":
-                return new ThreadPoolExecutor.DiscardOldestPolicy();
-            default:
+        return switch (policy.toLowerCase()) {
+            case "abort" -> new ThreadPoolExecutor.AbortPolicy();
+            case "caller_runs" -> new ThreadPoolExecutor.CallerRunsPolicy();
+            case "discard" -> new ThreadPoolExecutor.DiscardPolicy();
+            case "discard_oldest" -> new ThreadPoolExecutor.DiscardOldestPolicy();
+            default -> {
                 log.warn("未知的拒绝策略: {}，使用默认的CallerRunsPolicy", policy);
-                return new ThreadPoolExecutor.CallerRunsPolicy();
-        }
+                yield new ThreadPoolExecutor.CallerRunsPolicy();
+            }
+        };
     }
 
     /**
@@ -200,21 +198,19 @@ public class DisruptorTaskExecutor implements TaskExecutor {
 
     /**
      * 创建等待策略
+     * 使用 JDK 21 Pattern Matching for switch 优化
      */
     private com.lmax.disruptor.WaitStrategy createWaitStrategy(String strategy) {
-        switch (strategy.toLowerCase()) {
-            case "blocking":
-                return new com.lmax.disruptor.BlockingWaitStrategy();
-            case "yielding":
-                return new com.lmax.disruptor.YieldingWaitStrategy();
-            case "sleeping":
-                return new com.lmax.disruptor.SleepingWaitStrategy();
-            case "busy_spin":
-                return new com.lmax.disruptor.BusySpinWaitStrategy();
-            default:
+        return switch (strategy.toLowerCase()) {
+            case "blocking" -> new com.lmax.disruptor.BlockingWaitStrategy();
+            case "yielding" -> new com.lmax.disruptor.YieldingWaitStrategy();
+            case "sleeping" -> new com.lmax.disruptor.SleepingWaitStrategy();
+            case "busy_spin" -> new com.lmax.disruptor.BusySpinWaitStrategy();
+            default -> {
                 log.warn("未知的等待策略: {}，使用默认的BlockingWaitStrategy", strategy);
-                return new com.lmax.disruptor.BlockingWaitStrategy();
-        }
+                yield new com.lmax.disruptor.BlockingWaitStrategy();
+            }
+        };
     }
 
     /**

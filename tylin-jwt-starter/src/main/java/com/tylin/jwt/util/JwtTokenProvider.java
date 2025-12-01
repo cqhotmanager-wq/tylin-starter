@@ -1,10 +1,13 @@
 package com.tylin.jwt.util;
 
-import io.jsonwebtoken.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
 import javax.crypto.SecretKey;
-import java.util.*;
+import java.util.Date;
+import java.util.List;
 
 public class JwtTokenProvider {
     private final SecretKey key;
@@ -28,12 +31,12 @@ public class JwtTokenProvider {
         Date expiryDate = new Date(now.getTime() + expiration);
 
         return Jwts.builder()
-                .setSubject(username)
+                .subject(username)
                 .claim("authorities", authorities)
                 .claim("type", "access")
-                .setIssuedAt(now)
-                .setExpiration(expiryDate)
-                .signWith(key, SignatureAlgorithm.HS256)
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(key)
                 .compact();
     }
 
@@ -48,11 +51,11 @@ public class JwtTokenProvider {
         Date expiryDate = new Date(now.getTime() + refreshExpiration);
 
         return Jwts.builder()
-                .setSubject(username)
+                .subject(username)
                 .claim("type", "refresh")
-                .setIssuedAt(now)
-                .setExpiration(expiryDate)
-                .signWith(key, SignatureAlgorithm.HS256)
+                .issuedAt(now)
+                .expiration(expiryDate)
+                .signWith(key)
                 .compact();
     }
 
@@ -103,27 +106,39 @@ public class JwtTokenProvider {
      * 获取token过期时间
      * 
      * @param token JWT token
-     * @return 过期时间（毫秒）
+     * @return 过期时间（毫秒），如果token没有过期时间则返回0
      */
     public long getExpirationTime(String token) {
-        return parseClaims(token).getExpiration().getTime();
+        Claims claims = parseClaims(token);
+        Date expiration = claims.getExpiration();
+        return expiration != null ? expiration.getTime() : 0L;
     }
 
+    /**
+     * 验证token是否有效
+     * <p>
+     * 验证token的签名、过期时间等
+     * JJWT 0.12.x 会自动验证过期时间，如果过期会抛出异常
+     * 
+     * @param token JWT token
+     * @return 是否有效
+     */
     public boolean validateToken(String token) {
         try {
-            Claims claims = parseClaims(token);
-            Date tokenIssuedAt = claims.getIssuedAt();
-            return System.currentTimeMillis() - tokenIssuedAt.getTime() <= expiration;
+            // parseClaims 会自动验证签名和过期时间
+            // 如果token无效或过期，会抛出异常
+            parseClaims(token);
+            return true;
         } catch (JwtException | IllegalArgumentException ex) {
             return false;
         }
     }
 
     private Claims parseClaims(String token) {
-        return Jwts.parserBuilder()
-                .setSigningKey(key)
+        return Jwts.parser()
+                .verifyWith(key)
                 .build()
-                .parseClaimsJws(token)
-                .getBody();
+                .parseSignedClaims(token)
+                .getPayload();
     }
 }

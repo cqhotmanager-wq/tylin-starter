@@ -21,9 +21,7 @@ public class EnhancedThreadFactory implements ThreadFactory {
     }
     
     public EnhancedThreadFactory(String poolName, boolean daemon, int priority) {
-        SecurityManager securityManager = System.getSecurityManager();
-        this.group = (securityManager != null) ? securityManager.getThreadGroup() : 
-                      Thread.currentThread().getThreadGroup();
+        this.group = Thread.currentThread().getThreadGroup();
         this.namePrefix = poolName + "-thread-";
         this.daemon = daemon;
         this.priority = priority;
@@ -64,27 +62,20 @@ public class EnhancedThreadFactory implements ThreadFactory {
     public long getAliveThreads() {
         return aliveThreads.get();
     }
-    
+
     /**
-     * 包装Runnable来统计线程存活状态
-     */
-    private static class RunnableWrapper implements Runnable {
-        private final Runnable task;
-        private final AtomicLong aliveCounter;
-        
-        public RunnableWrapper(Runnable task, AtomicLong aliveCounter) {
-            this.task = task;
-            this.aliveCounter = aliveCounter;
-        }
-        
+         * 包装Runnable来统计线程存活状态
+         */
+        private record RunnableWrapper(Runnable task, AtomicLong aliveCounter) implements Runnable {
+
         @Override
-        public void run() {
-            aliveCounter.incrementAndGet();
-            try {
-                task.run();
-            } finally {
-                aliveCounter.decrementAndGet();
+            public void run() {
+                aliveCounter.incrementAndGet();
+                try {
+                    task.run();
+                } finally {
+                    aliveCounter.decrementAndGet();
+                }
             }
         }
-    }
 }

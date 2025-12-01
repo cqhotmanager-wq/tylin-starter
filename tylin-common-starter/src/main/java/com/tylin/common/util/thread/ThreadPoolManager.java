@@ -16,19 +16,18 @@ public class ThreadPoolManager {
     /**
      * 获取或创建线程池
      */
+    /**
+     * 获取或创建线程池
+     * 使用 JDK 21 Pattern Matching for switch 优化
+     */
     public static ThreadPoolExecutor getThreadPool(String poolName, PoolType type) {
-        return threadPools.computeIfAbsent(poolName, name -> {
+        return threadPools.computeIfAbsent(poolName, name -> 
             switch (type) {
-                case IO_INTENSIVE:
-                    return ThreadPoolUtils.createIOTaskThreadPool(name);
-                case CPU_INTENSIVE:
-                    return ThreadPoolUtils.createCPUTaskThreadPool(name);
-                case MIXED:
-                    return ThreadPoolUtils.createMixedTaskThreadPool(name);
-                default:
-                    return ThreadPoolUtils.createIOTaskThreadPool(name);
+                case IO_INTENSIVE -> ThreadPoolUtils.createIOTaskThreadPool(name);
+                case CPU_INTENSIVE -> ThreadPoolUtils.createCPUTaskThreadPool(name);
+                case MIXED -> ThreadPoolUtils.createMixedTaskThreadPool(name);
             }
-        });
+        );
     }
     
     /**

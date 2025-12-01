@@ -82,25 +82,14 @@ public class WebSocketHandler extends TextWebSocketHandler {
             
             log.debug("收到用户 {} 的WebSocket消息: {}", userId, payload);
             
-            // 处理不同类型的消息
+            // 处理不同类型的消息（使用 JDK 21 Pattern Matching for switch）
             switch (wsMessage.getType()) {
-                case HEARTBEAT:
-                    handleHeartbeat(userId, wsMessage);
-                    break;
-                case SUBSCRIBE:
-                    handleSubscribe(userId, wsMessage);
-                    break;
-                case UNSUBSCRIBE:
-                    handleUnsubscribe(userId, wsMessage);
-                    break;
-                case MESSAGE:
-                    handleChatMessage(userId, wsMessage);
-                    break;
-                case GET_ONLINE_USERS:
-                    handleGetOnlineUsers(userId, wsMessage);
-                    break;
-                default:
-                    log.warn("未知的消息类型: {}", wsMessage.getType());
+                case HEARTBEAT -> handleHeartbeat(userId, wsMessage);
+                case SUBSCRIBE -> handleSubscribe(userId, wsMessage);
+                case UNSUBSCRIBE -> handleUnsubscribe(userId, wsMessage);
+                case MESSAGE -> handleChatMessage(userId, wsMessage);
+                case GET_ONLINE_USERS -> handleGetOnlineUsers(userId, wsMessage);
+                default -> log.warn("未知的消息类型: {}", wsMessage.getType());
             }
             
         } catch (Exception e) {
@@ -270,10 +259,11 @@ public class WebSocketHandler extends TextWebSocketHandler {
             
             webSocketService.sendToUser(userId, confirmMessage);
             
-        } else if (message.getData() != null && message.getData() instanceof List) {
+        } else if (message.getData() instanceof List<?> receiverIdsList) {
             // 1对多 消息 - 通过 data 字段传递接收者列表
+            // 使用 JDK 16+ Pattern Matching for instanceof
             @SuppressWarnings("unchecked")
-            List<String> receiverIds = (List<String>) message.getData();
+            List<String> receiverIds = (List<String>) receiverIdsList;
             
             WebSocketMessage chatMessage = WebSocketMessage.builder()
                     .messageId(UUID.randomUUID().toString())

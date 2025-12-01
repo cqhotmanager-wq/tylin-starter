@@ -8,8 +8,8 @@ import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
@@ -43,8 +43,8 @@ public class SimpleSchedulerServiceImpl implements SimpleSchedulerService, Initi
             );
             
             // 配置线程池参数
-            if (scheduledExecutorService instanceof ScheduledThreadPoolExecutor) {
-                ScheduledThreadPoolExecutor executor = (ScheduledThreadPoolExecutor) scheduledExecutorService;
+            // 使用 JDK 16+ Pattern Matching for instanceof
+            if (scheduledExecutorService instanceof ScheduledThreadPoolExecutor executor) {
                 // 设置核心线程超时时间
                 executor.setKeepAliveTime(config.getCoreThreadTimeOut(), TimeUnit.SECONDS);
                 // 注意：allowCoreThreadTimeOut方法需要boolean参数，但配置中已移除此项

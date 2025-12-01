@@ -1,118 +1,55 @@
 package com.tylin.data.config;
 
-import com.baomidou.mybatisplus.annotation.DbType;
-import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
-import com.baomidou.mybatisplus.extension.plugins.inner.DataPermissionInterceptor;
-import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
-import com.tylin.data.handler.BaseMetaObjectHandler;
+import com.mybatisflex.core.audit.AuditManager;
+import com.mybatisflex.core.audit.ConsoleMessageCollector;
+import com.mybatisflex.core.audit.MessageCollector;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.mybatis.spring.annotation.MapperScan;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 数据源配置类
- * 配置MyBatis-Plus相关功能，包括分页插件、数据库类型识别等
- * 支持多种数据库类型，可根据配置自动适配
+ * MyBatis-Flex 数据源配置类
+ * <p>
+ * 配置 MyBatis-Flex 相关功能，包括：
+ * - Mapper 扫描
+ * - 审计功能（可选）
+ * <p>
+ * MyBatis-Flex 内置分页支持，无需手动配置分页插件
+ * 分页功能通过 FlexPage 和 FlexPageRequest 使用
  * 
  * @author reagan
  */
 @Configuration
 @ConditionalOnProperty(prefix = "spring.datasource", name = "url")
-@MapperScan(basePackages = "${mybatis-plus.mapper-packages}")
+@MapperScan(basePackages = "${mybatis-flex.mapper-packages:com.tylin.mapper}")
 @Slf4j
 public class DataSourceConfig {
 
     /**
-     * MyBatis-Plus分页插件配置
-     * 根据配置的数据库类型自动设置对应的分页插件
-     * 支持MySQL、Oracle、达梦、PostgreSQL、SQL Server等主流数据库
+     * 审计消息收集器配置（可选）
+     * <p>
+     * 用于记录 SQL 执行日志，默认使用控制台输出
      * 
-     * @param dbType 数据库类型，从配置文件中读取
-     * @return MyBatis-Plus拦截器
-     */
-    /**
-     * MyBatis-Plus拦截器配置
-     * 配置分页插件和数据权限插件
-     * 
-     * @param dbType 数据库类型，从配置文件中读取
-     * @param dataPermissionHandlerClassName 数据权限处理器，通过@Value注入全限定类名对应的Bean
-     *                             在application.yml中配置：mybatis-plus.configuration.data-permission-handler: 实现类的全限定名
-     * @return MyBatis-Plus拦截器
+     * @return 消息收集器实例
      */
     @Bean
-    public MybatisPlusInterceptor mybatisPlusInterceptor(@Value("${mybatis-plus.configuration.db-type:mysql}") String dbType,
-                                                         @Value("${mybatis-plus.configuration.data-permission-handler:}") String dataPermissionHandlerClassName,
-                                                         ApplicationContext applicationContext) {
-        MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
-
-        // 先加载 数据权限拦截，再拼接 分页，不然where条件会和某些分页方言冲突
-
-        // 配置数据权限插件
-        DataPermissionHandler dataPermissionHandler = null;
-        if (dataPermissionHandlerClassName != null && !dataPermissionHandlerClassName.trim().isEmpty()) {
-            try {
-                // 尝试从Spring容器中获取已注册的DataPermissionHandler Bean
-                dataPermissionHandler = applicationContext.getBean(DataPermissionHandler.class);
-            } catch (Exception e) {
-                // 如果容器中没有，则尝试通过反射创建实例
-                try {
-                    Class<?> handlerClass = Class.forName(dataPermissionHandlerClassName);
-                    dataPermissionHandler = (DataPermissionHandler) handlerClass.getDeclaredConstructor().newInstance();
-                } catch (Exception ex) {
-                    // 记录警告信息，但不阻止应用启动
-                    log.error("警告: 无法创建DataPermissionHandler实例:{} ", ex.getMessage());
-                }
-            }
-        }
-
-        // 如果成功获取或创建了DataPermissionHandler实例，则添加数据权限插件
-        if (dataPermissionHandler != null) {
-            DataPermissionInterceptor innerInterceptor = new DataPermissionInterceptor();
-            innerInterceptor.setDataPermissionHandler(dataPermissionHandler);
-            interceptor.addInnerInterceptor(innerInterceptor);
-        }
-
-
-        // 根据配置自动识别数据库类型，设置分页插件
-        PaginationInnerInterceptor pagination = new PaginationInnerInterceptor();
-        // 设置数据库类型，可根据需求切换
-        switch (dbType.toLowerCase()) {
-            case "mysql":
-                pagination.setDbType(DbType.MYSQL);
-                break;
-            case "oracle":
-                pagination.setDbType(DbType.ORACLE);
-                break;
-            case "dm":    // 达梦数据库
-            case "dameng":
-                pagination.setDbType(DbType.DM);
-                break;
-            case "postgresql":
-            case "pg":
-                pagination.setDbType(DbType.POSTGRE_SQL);
-                break;
-            case "sqlserver":
-            case "sql_server":
-            case "mssql":
-                pagination.setDbType(DbType.SQL_SERVER);
-                break;
-            // 还可以继续扩展其他数据库
-            default:
-                pagination.setDbType(DbType.MYSQL); // 默认mysql
-        }
-        interceptor.addInnerInterceptor(pagination);
-        return interceptor;
+    public MessageCollector messageCollector() {
+        return new ConsoleMessageCollector();
     }
 
-
-
-    @Bean
-    public BaseMetaObjectHandler baseMetaObjectHandler() {
-        return new BaseMetaObjectHandler();
+    /**
+     * 启用审计功能（可选）
+     * <p>
+     * 在应用启动时自动配置审计功能，用于记录 SQL 执行日志
+     * 可通过配置关闭：mybatis-flex.audit-enable=false
+     */
+    @PostConstruct
+    public void enableAudit() {
+        AuditManager.setAuditEnable(true);
+        AuditManager.setMessageCollector(messageCollector());
+        log.debug("MyBatis-Flex 审计功能已启用");
     }
 }

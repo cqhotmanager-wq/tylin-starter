@@ -1,53 +1,55 @@
 package com.tylin.data.entity;
 
-import com.baomidou.mybatisplus.annotation.*;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Id;
+import com.mybatisflex.annotation.KeyType;
+import com.mybatisflex.core.keygen.KeyGenerators;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
-import java.util.Map;
 
 /**
  * 实体类基类
- * 提供所有实体类的通用字段，包括创建时间、更新时间、创建者、更新者等审计字段
- * 实现Serializable接口，支持序列化
- * 使用@Data注解自动生成getter、setter、toString等方法
+ * <p>
+ * 提供所有实体类的通用字段，包括：
+ * - ID：主键（雪花算法生成）
+ * - 创建时间、更新时间：自动填充
+ * - 创建者、更新者：审计字段
+ * - 逻辑删除标记：支持逻辑删除
+ * <p>
+ * 使用 MyBatis-Flex 注解实现自动填充和逻辑删除功能
  * 
  * @author reagan
  */
 @Data
-public class BaseEntity implements Serializable
-{
+public class BaseEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    @TableId(type = IdType.INPUT)
+    /** 主键ID（雪花算法生成） */
+    @Id(keyType = KeyType.Generator, value = KeyGenerators.snowFlakeId)
     private Long id;
 
-
-    @TableField("created_by")
+    /** 创建者 */
+    @Column("created_by")
     private String createdBy;
 
-
-    @TableField(value = "created_at", fill = FieldFill.INSERT)
+    /** 创建时间（插入时自动填充） */
+    @Column(value = "created_at", onInsertValue = "now()")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime createdAt;
 
-
-    @TableField("updated_by")
+    /** 更新者 */
+    @Column("updated_by")
     private String updatedBy;
 
-
-    @TableField(value = "updated_at", fill = FieldFill.INSERT_UPDATE)
+    /** 更新时间（更新时自动填充） */
+    @Column(value = "updated_at", onUpdateValue = "now()")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime updatedAt;
 
-
-    @TableField("deleted")
-    @TableLogic
+    /** 逻辑删除标记（0=未删除，1=已删除） */
+    @Column(value = "deleted", isLogicDelete = true)
     private Integer deleted;
-
-
 }

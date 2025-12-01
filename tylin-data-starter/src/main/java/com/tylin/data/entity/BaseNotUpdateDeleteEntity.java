@@ -1,28 +1,31 @@
 package com.tylin.data.entity;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Id;
+import com.mybatisflex.annotation.KeyType;
+import com.mybatisflex.core.keygen.KeyGenerators;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
+/**
+ * 基础实体类（不支持更新和逻辑删除）
+ * 提供ID、创建者、创建时间字段
+ * 
+ * @author reagan
+ */
 @Data
 public class BaseNotUpdateDeleteEntity implements Serializable {
 
-    @TableId(type = IdType.INPUT)
+    @Id(keyType = KeyType.Generator, value = KeyGenerators.snowFlakeId)
     private Long id;
 
-
-    @TableField("created_by")
+    @Column("created_by")
     private String createdBy;
 
-
-    @TableField(value = "created_at", fill = FieldFill.INSERT)
+    @Column(value = "created_at", onInsertValue = "now()")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime createdAt;
-
 }
