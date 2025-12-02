@@ -17,10 +17,7 @@ import java.time.LocalDateTime;
  * @author reagan
  */
 @Data
-public class BaseNotUpdateDeleteEntity implements Serializable {
-
-    @Id(keyType = KeyType.Generator, value = KeyGenerators.snowFlakeId)
-    private Long id;
+public class BaseNotUpdateDeleteEntity extends BaseEntity implements Serializable {
 
     @Column("created_by")
     private String createdBy;

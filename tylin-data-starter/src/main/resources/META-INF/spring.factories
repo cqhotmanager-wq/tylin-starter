@@ -1,3 +1,0 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-com.tylin.data.config.DataSourceConfig,\
-com.tylin.data.config.DynamicDataSourceConfig

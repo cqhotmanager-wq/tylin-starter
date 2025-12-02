@@ -7,7 +7,6 @@ import com.tylin.ws.service.impl.WebSocketServiceImpl;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -48,14 +47,5 @@ public class WebSocketAutoConfiguration {
     @ConditionalOnMissingBean
     public WebSocketHandler webSocketHandler(WebSocketService webSocketService, ObjectMapper objectMapper) {
         return new WebSocketHandler(webSocketService, objectMapper);
-    }
-
-    /**
-     * 配置 WebSocketConfig
-     */
-    @Bean
-    @ConditionalOnMissingBean
-    public WebSocketConfig webSocketConfig(WebSocketProperties properties, WebSocketHandler webSocketHandler) {
-        return new WebSocketConfig(properties, webSocketHandler);
     }
 }
