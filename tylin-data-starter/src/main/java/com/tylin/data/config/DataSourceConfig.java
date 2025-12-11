@@ -3,12 +3,17 @@ package com.tylin.data.config;
 import com.mybatisflex.core.audit.AuditManager;
 import com.mybatisflex.core.audit.ConsoleMessageCollector;
 import com.mybatisflex.core.audit.MessageCollector;
+import com.tylin.data.sharding.interceptor.FluxShardingInterceptor;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.List;
 
 /**
  * MyBatis-Flex 数据源配置类
@@ -40,6 +45,12 @@ public class DataSourceConfig {
         return new ConsoleMessageCollector();
     }
 
+    @Autowired(required = false)
+    private List<SqlSessionFactory> sqlSessionFactories;
+
+    @Autowired(required = false)
+    private FluxShardingInterceptor fluxShardingInterceptor;
+
     /**
      * 启用审计功能（可选）
      * <p>
@@ -51,5 +62,24 @@ public class DataSourceConfig {
         AuditManager.setAuditEnable(true);
         AuditManager.setMessageCollector(messageCollector());
         log.debug("MyBatis-Flex 审计功能已启用");
+    }
+
+    /**
+     * 注册分片拦截器到所有 SqlSessionFactory
+     */
+    @PostConstruct
+    @ConditionalOnProperty(prefix = "app.sharding", name = "enabled", havingValue = "true", matchIfMissing = false)
+    public void registerShardingInterceptor() {
+        if (sqlSessionFactories == null || fluxShardingInterceptor == null) {
+            return;
+        }
+
+        for (SqlSessionFactory sqlSessionFactory : sqlSessionFactories) {
+            org.apache.ibatis.session.Configuration configuration = sqlSessionFactory.getConfiguration();
+            if (!configuration.getInterceptors().contains(fluxShardingInterceptor)) {
+                configuration.addInterceptor(fluxShardingInterceptor);
+                log.info("分片拦截器已注册到 SqlSessionFactory");
+            }
+        }
     }
 }
