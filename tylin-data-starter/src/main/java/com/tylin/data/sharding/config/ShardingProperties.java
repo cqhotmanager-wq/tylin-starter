@@ -32,5 +32,19 @@ public class ShardingProperties {
      * 是否启用读写分离
      */
     private boolean readWriteSplitEnabled = false;
+
+    /**
+     * 是否自动创建分表（应用启动时自动创建）
+     * 如果为 true，会在应用启动时扫描 @ShardingTable 注解，自动创建所有分表
+     */
+    private boolean autoCreateTables = false;
+
+    /**
+     * 实体类扫描包路径（多个包用逗号分隔）
+     * 用于扫描带有 @ShardingTable 注解的实体类
+     * 例如：com.tylin.springai.entity,com.tylin.data.entity
+     * 如果不配置，默认扫描 Spring 容器中的 Bean
+     */
+    private String scanPackages = "";
 }
 

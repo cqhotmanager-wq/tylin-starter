@@ -24,16 +24,21 @@ public class FluxSqlRewriteHelper {
      */
     public static String rewriteTableName(String sql, String logicTable, String physicalTable) {
         if (sql == null || logicTable == null || physicalTable == null) {
+            log.warn("SQL重写参数为空: sql={}, logicTable={}, physicalTable={}", sql, logicTable, physicalTable);
             return sql;
         }
 
         // 使用正则表达式替换表名
         // 匹配表名（考虑引号、反引号、方括号等）
-        String pattern = "(?i)\\b" + Pattern.quote(logicTable) + "\\b";
-        String rewritten = sql.replaceAll(pattern, physicalTable);
+        // 支持多种格式：`table_name`, [table_name], "table_name", table_name
+        String pattern = "(?i)([`\"\\[]?)" + Pattern.quote(logicTable) + "([`\"\\]]?)";
+        String rewritten = sql.replaceAll(pattern, "$1" + physicalTable + "$2");
 
         if (!sql.equals(rewritten)) {
-            log.debug("SQL 重写: {} -> {}", sql, rewritten);
+            log.debug("SQL 重写成功: 逻辑表 {} -> 物理表 {}, 原始: {}, 重写后: {}", 
+                    logicTable, physicalTable, sql, rewritten);
+        } else {
+            log.warn("SQL 重写失败: 逻辑表 {} 未在SQL中找到, SQL: {}", logicTable, sql);
         }
 
         return rewritten;

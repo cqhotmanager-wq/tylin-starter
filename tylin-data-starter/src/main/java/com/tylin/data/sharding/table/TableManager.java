@@ -37,7 +37,7 @@ public class TableManager {
         }
 
         try {
-            // 检查表是否已存在
+            // 检查表是否已存在（通过元数据表查询，兼容所有数据库）
             if (tableExists(newTable)) {
                 log.debug("表已存在: {}", newTable);
                 return true;
@@ -56,21 +56,52 @@ public class TableManager {
 
     /**
      * 检查表是否存在
+     * 通过查询 sharding_metadata 表来判断，保持对各种数据库的兼容性
+     * 不依赖数据库特定的系统表（如 MySQL 的 information_schema）
      *
-     * @param tableName 表名
+     * @param tableName 表名（物理表名）
      * @return 是否存在
      */
     public boolean tableExists(String tableName) {
         if (jdbcTemplate == null) {
+            log.warn("JdbcTemplate 未配置，无法检查表是否存在");
             return false;
         }
 
         try {
-            String sql = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?";
+            // 直接查询 sharding_metadata 表，通过 physical_table 字段判断
+            // 这种方式兼容所有数据库，因为查询的是我们自己的元数据表
+            String sql = "SELECT COUNT(*) FROM sharding_metadata WHERE physical_table = ?";
             Integer count = jdbcTemplate.queryForObject(sql, Integer.class, tableName);
-            return count != null && count > 0;
+            return count > 0;
         } catch (Exception e) {
             log.warn("检查表是否存在失败: {}", tableName, e);
+            return false;
+        }
+    }
+
+    /**
+     * 检查表是否存在（通过逻辑表名和物理表名）
+     * 通过查询 sharding_metadata 表来判断，保持对各种数据库的兼容性
+     *
+     * @param logicTable 逻辑表名
+     * @param physicalTable 物理表名
+     * @return 是否存在
+     */
+    public boolean tableExists(String logicTable, String physicalTable) {
+        if (jdbcTemplate == null) {
+            log.warn("JdbcTemplate 未配置，无法检查表是否存在");
+            return false;
+        }
+
+        try {
+            // 直接查询 sharding_metadata 表，通过 logic_table 和 physical_table 字段判断
+            // 这种方式兼容所有数据库，因为查询的是我们自己的元数据表
+            String sql = "SELECT COUNT(*) FROM sharding_metadata WHERE logic_table = ? AND physical_table = ?";
+            Integer count = jdbcTemplate.queryForObject(sql, Integer.class, logicTable, physicalTable);
+            return count != null && count > 0;
+        } catch (Exception e) {
+            log.warn("检查表是否存在失败: logicTable={}, physicalTable={}", logicTable, physicalTable, e);
             return false;
         }
     }

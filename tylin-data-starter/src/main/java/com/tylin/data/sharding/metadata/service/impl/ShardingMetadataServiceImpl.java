@@ -6,6 +6,7 @@ import com.tylin.data.sharding.metadata.mapper.ShardingMetadataMapper;
 import com.tylin.data.sharding.metadata.service.ShardingMetadataService;
 import com.tylin.data.sharding.strategy.ShardingStrategy;
 import com.tylin.data.sharding.strategy.ShardingStrategyFactory;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -29,8 +30,9 @@ import java.util.stream.Collectors;
 @ConditionalOnProperty(prefix = "app.sharding", name = "enabled", havingValue = "true", matchIfMissing = false)
 public class ShardingMetadataServiceImpl implements ShardingMetadataService {
 
-    @Autowired
+    @Autowired(required = false)
     private ShardingMetadataMapper mapper;
+
 
     @Override
     public ShardingMetadata findByLogicTableAndShardingKey(String logicTable, String shardingKey) {
@@ -94,5 +96,6 @@ public class ShardingMetadataServiceImpl implements ShardingMetadataService {
                 .distinct()
                 .collect(Collectors.toList());
     }
+
 }
 
