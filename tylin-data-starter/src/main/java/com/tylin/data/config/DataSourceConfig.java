@@ -40,6 +40,7 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
         return new DataShardingInterceptor(dataTableRouter);
     }
 
+
     /**
      * 注册分片拦截器（如果启用）
      * 使用 ApplicationListener 延迟初始化，避免循环依赖
