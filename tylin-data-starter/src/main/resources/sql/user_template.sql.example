@@ -1,0 +1,17 @@
+-- 用户表模板 SQL 文件
+-- 文件位置：src/main/resources/sql/user_template.sql
+-- 在 @ShardingTable 注解中配置：templateTable = "user_template.sql"
+
+CREATE TABLE IF NOT EXISTS user_template (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '主键ID',
+    username VARCHAR(50) NOT NULL COMMENT '用户名',
+    email VARCHAR(100) COMMENT '邮箱',
+    user_id BIGINT NOT NULL COMMENT '用户ID（分片键）',
+    status INT DEFAULT 1 COMMENT '状态：1-正常，0-禁用',
+    create_time DATETIME NOT NULL COMMENT '创建时间',
+    update_time DATETIME NOT NULL COMMENT '更新时间',
+    INDEX idx_user_id (user_id),
+    INDEX idx_create_time (create_time),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户表模板';
+
