@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="com.tylin.data.sharding.metadata.mapper.ShardingMetadataMapper">
+<mapper namespace="com.dick.data.sharding.metadata.mapper.ShardingMetadataMapper">
 
-    <select id="findByLogicTableAndShardingKey" resultType="com.tylin.data.sharding.metadata.entity.ShardingMetadata">
+    <select id="findByLogicTableAndShardingKey" resultType="com.dick.data.sharding.metadata.entity.ShardingMetadata">
         SELECT * FROM sharding_metadata
         WHERE logic_table = #{logicTable}
-        AND sharding_key = #{shardingKey}
-        LIMIT 1
+          AND sharding_key = #{shardingKey}
+            LIMIT 1
     </select>
 
-    <select id="findByLogicTable" resultType="com.tylin.data.sharding.metadata.entity.ShardingMetadata">
+    <select id="findByLogicTable" resultType="com.dick.data.sharding.metadata.entity.ShardingMetadata">
         SELECT * FROM sharding_metadata
         WHERE logic_table = #{logicTable}
         ORDER BY table_index
     </select>
 
-    <select id="findByLogicTableAndDbName" resultType="com.tylin.data.sharding.metadata.entity.ShardingMetadata">
+    <select id="findByLogicTableAndDbName" resultType="com.dick.data.sharding.metadata.entity.ShardingMetadata">
         SELECT * FROM sharding_metadata
         WHERE logic_table = #{logicTable}
-        AND db_name = #{dbName}
+          AND db_name = #{dbName}
         ORDER BY table_index
     </select>
 

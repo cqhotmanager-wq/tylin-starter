@@ -31,7 +31,7 @@ public class DynamicDataSourceAspect {
      * 
      * @param joinPoint 连接点
      */
-    @Before("@within(com.tylin.data.annotation.DS) || @annotation(com.tylin.data.annotation.DS)")
+    @Before("@within(com.tylin.data.annotation.DS) || @annotation(com.dick.data.annotation.DS)")
     public void switchDataSource(JoinPoint joinPoint) {
         DS ds = resolveDS(joinPoint);
         if (ds != null) {

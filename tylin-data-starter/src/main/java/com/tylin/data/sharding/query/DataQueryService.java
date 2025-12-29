@@ -1,7 +1,7 @@
 package com.tylin.data.sharding.query;
 
 import com.tylin.data.sharding.context.ShardingContext;
-import com.tylin.data.sharding.router.FluxTableRouter;
+import com.tylin.data.sharding.router.DataTableRouter;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.function.Function;
 
 /**
- * Flux 查询服务
+ * Data 查询服务
  * 支持跨分表查询和分页
  *
  * @author tylin
@@ -23,10 +23,10 @@ import java.util.function.Function;
 @Slf4j
 @Service
 @ConditionalOnProperty(prefix = "app.sharding", name = "enabled", havingValue = "true", matchIfMissing = false)
-public class FluxQueryService {
+public class DataQueryService {
 
     @Autowired(required = false)
-    private FluxTableRouter tableRouter;
+    private DataTableRouter tableRouter;
 
     /**
      * 跨分表查询（支持分页）
@@ -47,7 +47,7 @@ public class FluxQueryService {
             Comparator<T> comparator) {
 
         if (tableRouter == null) {
-            log.warn("FluxTableRouter 未配置，无法执行跨分表查询");
+            log.warn("DataTableRouter 未配置，无法执行跨分表查询");
             return Flux.empty();
         }
 
@@ -96,7 +96,7 @@ public class FluxQueryService {
             Comparator<T> comparator) {
 
         if (tableRouter == null) {
-            log.warn("FluxTableRouter 未配置，无法执行跨分表查询");
+            log.warn("DataTableRouter 未配置，无法执行跨分表查询");
             return Flux.empty();
         }
 
@@ -139,7 +139,7 @@ public class FluxQueryService {
             Function<String, List<T>> queryFunction) {
 
         if (tableRouter == null) {
-            log.warn("FluxTableRouter 未配置，无法执行查询");
+            log.warn("DataTableRouter 未配置，无法执行查询");
             return Flux.empty();
         }
 

@@ -2,7 +2,6 @@ package com.tylin.data.sharding.router;
 
 import com.tylin.data.sharding.metadata.entity.ShardingMetadata;
 import com.tylin.data.sharding.metadata.service.ShardingMetadataService;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -12,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Flux 表路由器
+ * Data 表路由器
  * 根据分片键路由到对应的物理表
  *
  * @author tylin
@@ -21,7 +20,7 @@ import java.util.Optional;
 @Slf4j
 @Component
 @ConditionalOnProperty(prefix = "app.sharding", name = "enabled", havingValue = "true", matchIfMissing = false)
-public class FluxTableRouter {
+public class DataTableRouter {
 
     @Autowired
     private ShardingMetadataService shardingMetadataService;

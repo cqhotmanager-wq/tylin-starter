@@ -1,12 +1,11 @@
 package com.tylin.data.sharding.metadata.service.impl;
 
-import com.mybatisflex.core.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.tylin.data.sharding.metadata.entity.ShardingMetadata;
 import com.tylin.data.sharding.metadata.mapper.ShardingMetadataMapper;
 import com.tylin.data.sharding.metadata.service.ShardingMetadataService;
 import com.tylin.data.sharding.strategy.ShardingStrategy;
 import com.tylin.data.sharding.strategy.ShardingStrategyFactory;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -17,7 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-// MyBatis-Flex 会自动生成 TableDef，这里使用字符串字段名
+// MyBatis-Plus 使用 QueryWrapper 构建查询条件
 
 /**
  * 分片元数据服务实现
@@ -36,11 +35,11 @@ public class ShardingMetadataServiceImpl implements ShardingMetadataService {
 
     @Override
     public ShardingMetadata findByLogicTableAndShardingKey(String logicTable, String shardingKey) {
-        QueryWrapper queryWrapper = QueryWrapper.create()
-                .where("logic_table = ?", logicTable)
-                .and("sharding_key = ?", shardingKey)
-                .limit(1);
-        return mapper.selectOneByQuery(queryWrapper);
+        QueryWrapper<ShardingMetadata> queryWrapper = new QueryWrapper<ShardingMetadata>()
+                .eq("logic_table", logicTable)
+                .eq("sharding_key", shardingKey)
+                .last("LIMIT 1");
+        return mapper.selectOne(queryWrapper);
     }
 
     @Override
@@ -74,10 +73,10 @@ public class ShardingMetadataServiceImpl implements ShardingMetadataService {
 
     @Override
     public List<String> findAllPhysicalTables(String logicTable) {
-        QueryWrapper queryWrapper = QueryWrapper.create()
-                .where("logic_table = ?", logicTable)
-                .orderBy("table_index", true);
-        List<ShardingMetadata> metadataList = mapper.selectListByQuery(queryWrapper);
+        QueryWrapper<ShardingMetadata> queryWrapper = new QueryWrapper<ShardingMetadata>()
+                .eq("logic_table", logicTable)
+                .orderByAsc("table_index");
+        List<ShardingMetadata> metadataList = mapper.selectList(queryWrapper);
         return metadataList.stream()
                 .map(ShardingMetadata::getPhysicalTable)
                 .distinct()
@@ -86,11 +85,11 @@ public class ShardingMetadataServiceImpl implements ShardingMetadataService {
 
     @Override
     public List<String> findPhysicalTablesByDb(String logicTable, String dbName) {
-        QueryWrapper queryWrapper = QueryWrapper.create()
-                .where("logic_table = ?", logicTable)
-                .and("db_name = ?", dbName)
-                .orderBy("table_index", true);
-        List<ShardingMetadata> metadataList = mapper.selectListByQuery(queryWrapper);
+        QueryWrapper<ShardingMetadata> queryWrapper = new QueryWrapper<ShardingMetadata>()
+                .eq("logic_table", logicTable)
+                .eq("db_name", dbName)
+                .orderByAsc("table_index");
+        List<ShardingMetadata> metadataList = mapper.selectList(queryWrapper);
         return metadataList.stream()
                 .map(ShardingMetadata::getPhysicalTable)
                 .distinct()

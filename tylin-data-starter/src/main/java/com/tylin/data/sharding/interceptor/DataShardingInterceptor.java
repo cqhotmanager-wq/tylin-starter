@@ -1,10 +1,11 @@
 package com.tylin.data.sharding.interceptor;
 
-import com.mybatisflex.core.BaseMapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.tylin.data.sharding.annotation.Sharding;
 import com.tylin.data.sharding.annotation.ShardingKey;
 import com.tylin.data.sharding.annotation.ShardingTable;
 import com.tylin.data.sharding.context.ShardingContext;
-import com.tylin.data.sharding.router.FluxTableRouter;
+import com.tylin.data.sharding.router.DataTableRouter;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.executor.Executor;
@@ -14,18 +15,18 @@ import org.apache.ibatis.plugin.Interceptor;
 import org.apache.ibatis.plugin.Intercepts;
 import org.apache.ibatis.plugin.Invocation;
 import org.apache.ibatis.plugin.Signature;
+import org.apache.ibatis.reflection.MetaObject;
+import org.apache.ibatis.reflection.SystemMetaObject;
 import org.apache.ibatis.session.ResultHandler;
 import org.apache.ibatis.session.RowBounds;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.Optional;
 
 /**
- * Flux 分片拦截器
+ * Data 分片拦截器
  * 拦截 SQL 执行，自动重写表名
  *
  * @author tylin
@@ -38,15 +39,21 @@ import java.util.Optional;
         @Signature(type = Executor.class, method = "query", args = {MappedStatement.class, Object.class, RowBounds.class, ResultHandler.class})
 })
 @ConditionalOnProperty(prefix = "app.sharding", name = "enabled", havingValue = "true", matchIfMissing = false)
-public class FluxShardingInterceptor implements Interceptor {
+public class DataShardingInterceptor implements Interceptor {
 
 
-    private final FluxTableRouter tableRouter;
+    private final DataTableRouter tableRouter;
 
     @Override
     public Object intercept(Invocation invocation) throws Throwable {
         MappedStatement ms = (MappedStatement) invocation.getArgs()[0];
         Object parameter = invocation.getArgs()[1];
+
+        // 检查 Mapper 接口或方法是否有 @Sharding 注解，如果没有则跳过分表拦截
+        if (!isSharding(ms)) {
+            log.info("未检测到 @Sharding 注解，跳过分表拦截: {}", ms.getId());
+            return invocation.proceed();
+        }
 
         // 获取分片上下文
         ShardingContext.ShardingInfo context = ShardingContext.get();
@@ -96,18 +103,52 @@ public class FluxShardingInterceptor implements Interceptor {
         BoundSql boundSql = ms.getBoundSql(parameter);
         String originalSql = boundSql.getSql();
         
-        // 尝试从 MyBatis-Flex 的 TableInfo 获取实际表名
-        // 因为 MyBatis-Flex 可能使用 @Table 注解中的表名，而不是逻辑表名
+        // 尝试从 MyBatis-Plus 的 TableInfo 获取实际表名
+        // 因为 MyBatis-Plus 可能使用 @TableName 注解中的表名，而不是逻辑表名
         String actualTableName = getActualTableName(ms, originalSql, context.getLogicTable());
         
-        String rewrittenSql = FluxSqlRewriteHelper.rewriteTableName(
+        String rewrittenSql = DataSqlRewriteHelper.rewriteTableName(
                 originalSql, actualTableName, physicalTable);
 
         if (!originalSql.equals(rewrittenSql)) {
             log.info("SQL 重写成功: 逻辑表 {} -> 物理表 {}, 原始SQL: {}, 重写后SQL: {}", 
                     context.getLogicTable(), physicalTable, originalSql, rewrittenSql);
-            // 使用反射更新 BoundSql 的 sql 字段
-            updateBoundSql(boundSql, rewrittenSql);
+            
+            // 创建新的 BoundSql 对象
+            BoundSql newBoundSql = new BoundSql(
+                    ms.getConfiguration(),
+                    rewrittenSql,
+                    boundSql.getParameterMappings(),
+                    parameter
+            );
+            
+            // 复制原始 BoundSql 的附加参数（如果有）
+            // 使用 MetaObject 来获取所有附加参数
+            MetaObject boundSqlMetaObject = SystemMetaObject.forObject(boundSql);
+            MetaObject newBoundSqlMetaObject = SystemMetaObject.forObject(newBoundSql);
+            
+            // 复制 additionalParameters（如果有）
+            try {
+                Object additionalParams = boundSqlMetaObject.getValue("additionalParameters");
+                if (additionalParams != null && additionalParams instanceof java.util.Map) {
+                    @SuppressWarnings("unchecked")
+                    java.util.Map<String, Object> paramsMap = (java.util.Map<String, Object>) additionalParams;
+                    for (java.util.Map.Entry<String, Object> entry : paramsMap.entrySet()) {
+                        newBoundSql.setAdditionalParameter(entry.getKey(), entry.getValue());
+                    }
+                }
+            } catch (Exception e) {
+                log.debug("复制 BoundSql 附加参数失败: {}", e.getMessage());
+            }
+            
+            // 创建新的 MappedStatement，使用新的 BoundSql
+            MappedStatement newMs = copyFromMappedStatement(ms, newBoundSql);
+            
+            // 替换 invocation 参数中的 MappedStatement
+            Object[] args = invocation.getArgs();
+            args[0] = newMs;
+            
+            log.debug("已替换 MappedStatement，新的 SQL: {}", rewrittenSql);
         } else {
             log.warn("SQL 重写失败: 逻辑表 {} 未在SQL中找到, 实际表名: {}, 原始SQL: {}", 
                     context.getLogicTable(), actualTableName, originalSql);
@@ -118,7 +159,7 @@ public class FluxShardingInterceptor implements Interceptor {
 
     /**
      * 获取实际的表名
-     * 优先使用逻辑表名，如果SQL中找不到，尝试从MyBatis-Flex的TableInfo获取
+     * 优先使用逻辑表名，如果SQL中找不到，尝试从MyBatis-Plus的TableInfo获取
      */
     private String getActualTableName(MappedStatement ms, String sql, String logicTable) {
         // 先检查SQL中是否包含逻辑表名
@@ -126,8 +167,8 @@ public class FluxShardingInterceptor implements Interceptor {
             return logicTable;
         }
 
-        // 尝试从 MyBatis-Flex 的 TableInfo 获取表名
-        // 注意：MyBatis-Flex 可能使用 @Table 注解中的表名，而不是逻辑表名
+        // 尝试从 MyBatis-Plus 的 TableInfo 获取表名
+        // 注意：MyBatis-Plus 可能使用 @TableName 注解中的表名，而不是逻辑表名
         // 如果 SQL 中找不到逻辑表名，可能需要从 TableInfo 获取实际表名
         // 但由于需要实体类，这里暂时返回逻辑表名
         // 实际使用时，如果逻辑表名和 @Table 注解中的表名不一致，需要确保它们一致
@@ -299,15 +340,106 @@ public class FluxShardingInterceptor implements Interceptor {
     }
 
     /**
-     * 更新 BoundSql 的 sql 字段
+     * 从现有的 MappedStatement 创建一个新的 MappedStatement，使用新的 BoundSql
+     * 这是确保 MyBatis 执行新 SQL 的关键步骤
      */
-    private void updateBoundSql(BoundSql boundSql, String newSql) {
+    private MappedStatement copyFromMappedStatement(MappedStatement ms, BoundSql newBoundSql) {
+        // 创建一个新的 SqlSource，它直接返回新的 SQL
+        org.apache.ibatis.mapping.SqlSource newSqlSource = new org.apache.ibatis.mapping.SqlSource() {
+            @Override
+            public BoundSql getBoundSql(Object parameterObject) {
+                return newBoundSql;
+            }
+        };
+        
+        // 使用 MappedStatement.Builder 创建新的 MappedStatement
+        MappedStatement.Builder builder = new MappedStatement.Builder(
+                ms.getConfiguration(),
+                ms.getId(),
+                newSqlSource,
+                ms.getSqlCommandType()
+        );
+        
+        // 复制所有属性
+        builder.resource(ms.getResource());
+        builder.fetchSize(ms.getFetchSize());
+        builder.timeout(ms.getTimeout());
+        builder.statementType(ms.getStatementType());
+        builder.keyGenerator(ms.getKeyGenerator());
+        if (ms.getKeyProperties() != null && ms.getKeyProperties().length > 0) {
+            builder.keyProperty(String.join(",", ms.getKeyProperties()));
+        }
+        if (ms.getKeyColumns() != null && ms.getKeyColumns().length > 0) {
+            builder.keyColumn(String.join(",", ms.getKeyColumns()));
+        }
+        builder.databaseId(ms.getDatabaseId());
+        builder.lang(ms.getLang());
+        builder.resultOrdered(ms.isResultOrdered());
+        if (ms.getResultSets() != null && ms.getResultSets().length > 0) {
+            builder.resultSets(String.join(",", ms.getResultSets()));
+        }
+        builder.resultMaps(ms.getResultMaps());
+        builder.resultSetType(ms.getResultSetType());
+        builder.flushCacheRequired(ms.isFlushCacheRequired());
+        builder.useCache(ms.isUseCache());
+        builder.cache(ms.getCache());
+        
+        return builder.build();
+    }
+    
+
+
+    /**
+     * 检查 Mapper 接口或方法是否有 @Sharding 注解
+     * 
+     * @param ms MappedStatement
+     * @return 如果有 @Sharding 注解返回 true，否则返回 false
+     */
+    private boolean isSharding(MappedStatement ms) {
         try {
-            java.lang.reflect.Field sqlField = BoundSql.class.getDeclaredField("sql");
-            sqlField.setAccessible(true);
-            sqlField.set(boundSql, newSql);
+            String mapperId = ms.getId();
+            if (mapperId == null || !mapperId.contains(".")) {
+                return false;
+            }
+
+            // 从 mapperId 中提取 Mapper 接口类名和方法名
+            // 例如：com.example.mapper.UserMapper.insert
+            int lastDotIndex = mapperId.lastIndexOf('.');
+            String mapperFullClassName = mapperId.substring(0, lastDotIndex);
+            String methodName = mapperId.substring(lastDotIndex + 1);
+
+            // 加载 Mapper 接口类
+            Class<?> mapperClass = Class.forName(mapperFullClassName);
+            
+            // 优先检查 Mapper 接口上是否有 @Sharding 注解
+            if (mapperClass.isAnnotationPresent(Sharding.class)) {
+                log.debug("检测到 Mapper 接口 @Sharding 注解: {}", mapperFullClassName);
+                return true;
+            }
+
+            // 检查方法上是否有 @Sharding 注解
+            try {
+                // 获取方法参数类型，以便准确匹配方法（处理重载情况）
+                // 注意：这里简化处理，只检查方法名匹配的第一个方法
+                // 如果需要更精确的匹配，需要从 MappedStatement 获取方法签名信息
+                Method[] methods = mapperClass.getMethods();
+                for (Method method : methods) {
+                    if (method.getName().equals(methodName) && method.isAnnotationPresent(Sharding.class)) {
+                        log.debug("检测到 Mapper 方法 @Sharding 注解: {}.{}", mapperFullClassName, methodName);
+                        return true;
+                    }
+                }
+            } catch (Exception e) {
+                log.debug("检查方法注解失败: {}", e.getMessage());
+            }
+
+            return false;
+        } catch (ClassNotFoundException e) {
+            log.debug("无法加载 Mapper 接口类: {}", e.getMessage());
+            return false;
         } catch (Exception e) {
-            log.warn("更新 BoundSql 失败", e);
+            log.debug("检查 @Sharding 注解失败: {}", e.getMessage());
+            return false;
         }
     }
 }

@@ -5,14 +5,14 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.regex.Pattern;
 
 /**
- * Flux SQL 重写辅助类
+ * Data SQL 重写辅助类
  * 用于重写 SQL 中的表名
  *
  * @author tylin
  * @since 1.0.0
  */
 @Slf4j
-public class FluxSqlRewriteHelper {
+public class DataSqlRewriteHelper {
 
     /**
      * 重写 SQL 中的表名

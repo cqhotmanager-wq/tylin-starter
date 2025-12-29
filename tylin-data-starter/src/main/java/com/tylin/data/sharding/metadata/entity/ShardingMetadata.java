@@ -1,8 +1,8 @@
 package com.tylin.data.sharding.metadata.entity;
 
-import com.mybatisflex.annotation.Id;
-import com.mybatisflex.annotation.KeyType;
-import com.mybatisflex.annotation.Table;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 import java.time.LocalDateTime;
@@ -15,10 +15,10 @@ import java.time.LocalDateTime;
  * @since 1.0.0
  */
 @Data
-@Table("sharding_metadata")
+@TableName("sharding_metadata")
 public class ShardingMetadata {
 
-    @Id(keyType = KeyType.Auto)
+    @TableId(type = IdType.AUTO)
     private Long id;
 
     /**

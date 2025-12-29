@@ -1,6 +1,7 @@
 package com.tylin.data.sharding.aop;
 
-import com.mybatisflex.core.BaseMapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.tylin.data.sharding.annotation.Sharding;
 import com.tylin.data.sharding.annotation.ShardingKey;
 import com.tylin.data.sharding.annotation.ShardingTable;
 import com.tylin.data.sharding.context.ShardingContext;
@@ -14,11 +15,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
-import java.lang.reflect.Parameter;
-import java.lang.reflect.ParameterizedType;
-import java.lang.reflect.Type;
+import java.lang.reflect.*;
 
 /**
  * 分片键 AOP 切面
@@ -51,7 +48,7 @@ public class ShardingKeyAspect {
      * 拦截 Mapper 接口方法
      * 支持 BaseMapper 的子接口
      */
-    @Around("execution(* com.mybatisflex.core.BaseMapper+.*(..)) || " +
+    @Around("execution(* com.baomidou.mybatisplus.core.mapper.BaseMapper+.*(..)) || " +
             "execution(* *..*Mapper.*(..))")
     public Object aroundMapper(ProceedingJoinPoint joinPoint) throws Throwable {
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
@@ -63,6 +60,12 @@ public class ShardingKeyAspect {
         // 检查是否是 Mapper 接口
         if (!isMapperInterface(targetClass)) {
             log.info("不是Mapper接口，跳过分片处理: {}", targetClass.getName());
+            return joinPoint.proceed();
+        }
+
+        // 检查 Mapper 接口或方法是否有 @Sharding 注解，如果没有则跳过分片处理
+        if (!isSharding(targetClass, method)) {
+            log.debug("未检测到 @Sharding 注解，跳过分片处理: {}.{}", targetClass.getName(), method.getName());
             return joinPoint.proceed();
         }
 
@@ -361,6 +364,53 @@ public class ShardingKeyAspect {
         if (clazz.isInterface() && clazz.getSimpleName().endsWith("Mapper")) {
             return true;
         }
+        return false;
+    }
+
+    /**
+     * 检查 Mapper 接口或方法是否有 @Sharding 注解
+     * 
+     * @param mapperClass Mapper 接口类（可能是代理类）
+     * @param method 方法
+     * @return 如果有 @Sharding 注解返回 true，否则返回 false
+     */
+    private boolean isSharding(Class<?> mapperClass, Method method) {
+        // 如果 targetClass 是代理类，需要获取实际的接口类
+        Class<?> actualMapperClass = mapperClass;
+        if (mapperClass.isInterface()) {
+            actualMapperClass = mapperClass;
+        } else {
+            // 获取所有接口，找到 Mapper 接口
+            Class<?>[] interfaces = mapperClass.getInterfaces();
+            for (Class<?> iface : interfaces) {
+                if (BaseMapper.class.isAssignableFrom(iface) || 
+                    iface.isAnnotationPresent(Mapper.class) ||
+                    iface.getSimpleName().endsWith("Mapper")) {
+                    actualMapperClass = iface;
+                    break;
+                }
+            }
+        }
+
+        // 检查 Mapper 接口上是否有 @Sharding 注解
+        if (actualMapperClass.isAnnotationPresent(Sharding.class)) {
+            return true;
+        }
+
+        // 检查方法上是否有 @Sharding 注解
+        // 需要从接口中获取方法，因为代理类的方法可能没有注解
+        try {
+            Method interfaceMethod = actualMapperClass.getMethod(method.getName(), method.getParameterTypes());
+            if (interfaceMethod.isAnnotationPresent(Sharding.class)) {
+                return true;
+            }
+        } catch (NoSuchMethodException e) {
+            // 如果接口中没有找到方法，使用原方法
+            if (method.isAnnotationPresent(Sharding.class)) {
+                return true;
+            }
+        }
+
         return false;
     }
 

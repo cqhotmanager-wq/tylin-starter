@@ -6,14 +6,14 @@ import org.springframework.jdbc.datasource.lookup.AbstractRoutingDataSource;
 import java.util.Map;
 
 /**
- * Flux 路由数据源
+ * Data 路由数据源
  * 支持读写分离
  *
  * @author tylin
  * @since 1.0.0
  */
 @Slf4j
-public class FluxRoutingDataSource extends AbstractRoutingDataSource {
+public class DataRoutingDataSource extends AbstractRoutingDataSource {
 
     /**
      * 数据源类型：read（读）、write（写）
@@ -41,11 +41,11 @@ public class FluxRoutingDataSource extends AbstractRoutingDataSource {
         return DATA_SOURCE_TYPE.get();
     }
 
-    public FluxRoutingDataSource() {
+    public DataRoutingDataSource() {
         setLenientFallback(false);
     }
 
-    public FluxRoutingDataSource(Map<Object, Object> targetDataSources, Object defaultTargetDataSource) {
+    public DataRoutingDataSource(Map<Object, Object> targetDataSources, Object defaultTargetDataSource) {
         super();
         setTargetDataSources(targetDataSources);
         setDefaultTargetDataSource(defaultTargetDataSource);

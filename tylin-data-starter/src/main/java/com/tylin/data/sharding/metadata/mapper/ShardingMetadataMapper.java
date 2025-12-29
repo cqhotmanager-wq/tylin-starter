@@ -1,6 +1,6 @@
 package com.tylin.data.sharding.metadata.mapper;
 
-import com.mybatisflex.core.BaseMapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.tylin.data.sharding.metadata.entity.ShardingMetadata;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

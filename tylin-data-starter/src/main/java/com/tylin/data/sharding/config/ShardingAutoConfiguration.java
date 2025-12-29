@@ -2,36 +2,29 @@ package com.tylin.data.sharding.config;
 
 import com.tylin.data.sharding.annotation.ShardingTable;
 import com.tylin.data.sharding.metadata.entity.ShardingMetadata;
-import com.tylin.data.sharding.metadata.mapper.ShardingMetadataMapper;
 import com.tylin.data.sharding.metadata.service.ShardingMetadataService;
-import com.tylin.data.sharding.metadata.service.impl.ShardingMetadataServiceImpl;
 import com.tylin.data.sharding.table.TableManager;
-import com.tylin.data.sharding.interceptor.FluxShardingInterceptor;
-import com.tylin.data.sharding.router.FluxTableRouter;
+import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Bean;
 import org.springframework.context.ApplicationListener;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
-import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
+import org.springframework.core.io.support.ResourcePatternResolver;
 import org.springframework.core.type.classreading.CachingMetadataReaderFactory;
 import org.springframework.core.type.classreading.MetadataReader;
 import org.springframework.core.type.classreading.MetadataReaderFactory;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
-import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.util.StreamUtils;
 import org.springframework.util.StringUtils;
 
-import jakarta.annotation.PostConstruct;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -44,7 +37,7 @@ import java.util.regex.Pattern;
 /**
  * 分表自动配置类
  * <p>
- * 注意：各个组件（FluxShardingInterceptor、FluxTableRouter、FluxQueryService、TableManager）
+ * 注意：各个组件（DataShardingInterceptor、DataTableRouter、DataQueryService、TableManager）
  * 已经通过 @Component、@Service 注解自动注册，不需要在这里通过 @Bean 方法重复创建
  * 这样可以避免循环依赖问题
  *

@@ -1,7 +1,7 @@
 package com.tylin.data.sharding.aop;
 
 import com.tylin.data.annotation.DS;
-import com.tylin.data.sharding.datasource.FluxRoutingDataSource;
+import com.tylin.data.sharding.datasource.DataRoutingDataSource;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -43,11 +43,11 @@ public class ReadWriteAspect {
         String dataSourceType = dsAnnotation != null ? dsAnnotation.value() : "write";
 
         try {
-            FluxRoutingDataSource.setDataSourceType(dataSourceType);
+            DataRoutingDataSource.setDataSourceType(dataSourceType);
             log.debug("切换数据源: {}", dataSourceType);
             return joinPoint.proceed();
         } finally {
-            FluxRoutingDataSource.clearDataSourceType();
+            DataRoutingDataSource.clearDataSourceType();
         }
     }
 }
