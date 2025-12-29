@@ -46,5 +46,13 @@ public class ShardingProperties {
      * 如果不配置，默认扫描 Spring 容器中的 Bean
      */
     private String scanPackages = "";
+
+    /**
+     * 是否自动执行跨分表查询
+     * 当查询没有分片键时：
+     * - true: 自动查询所有分表并合并结果（性能开销较大，建议谨慎使用）
+     * - false: 跳过SQL重写，直接执行原始SQL（默认，需要手动使用 DataQueryService 进行跨分表查询）
+     */
+    private boolean autoCrossTableQuery = false;
 }
 

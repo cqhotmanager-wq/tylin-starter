@@ -520,7 +520,6 @@ package com.example.entity;
 import com.mybatisflex.annotation.Id;
 import com.mybatisflex.annotation.KeyType;
 import com.mybatisflex.annotation.Table;
-import com.tylin.data.sharding.annotation.ShardingTable;
 import lombok.Data;
 
 /**
@@ -528,29 +527,22 @@ import lombok.Data;
  * 使用 @ShardingTable 注解标识需要进行分表
  */
 @Data
-@ShardingTable(
-    value = "user",              // 逻辑表名
-    strategy = "hash",           // 分片策略：hash（哈希）、range（范围）
-    tableCount = 4,              // 分表数量，会创建 user_0, user_1, user_2, user_3
-    shardingKey = "userId",      // 分片键字段名（实体类中的字段名）
-    templateTable = "user_template.sql"  // 模板表 SQL 文件名（从 resources 读取）或模板表名
-)
 @Table("user")  // MyBatis-Flex 表名注解
 public class User {
-    
+
     @Id(keyType = KeyType.Auto)
     private Long id;
-    
+
     private String username;
-    
+
     private String email;
-    
+
     /**
      * 分片键字段
      * 根据此字段的值进行分表路由
      */
     private Long userId;
-    
+
     // getter/setter...
 }
 ```
@@ -593,37 +585,36 @@ package com.example.mapper;
 
 import com.example.entity.User;
 import com.mybatisflex.core.BaseMapper;
-import com.tylin.data.sharding.annotation.ShardingKey;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface UserMapper extends BaseMapper<User> {
-    
+
     /**
      * 根据ID查询（单表查询，自动路由）
      * 使用 @ShardingKey 注解标识分片键参数
      */
-    User selectById(@ShardingKey @Param("id") Long id);
-    
+    User selectById(@Param("id") Long id);
+
     /**
      * 根据用户ID查询（单表查询，自动路由）
      */
-    User selectByUserId(@ShardingKey("userId") @Param("userId") Long userId);
-    
+    User selectByUserId(@Param("userId") Long userId);
+
     /**
      * 根据用户ID和状态查询
      * 分片键可以放在任意参数位置
      */
     List<User> selectByUserIdAndStatus(
-        @ShardingKey("userId") @Param("userId") Long userId,
-        @Param("status") Integer status
+            @Param("userId") Long userId,
+            @Param("status") Integer status
     );
-    
+
     /**
      * 删除用户（自动路由到对应分表）
      */
-    int deleteUser(@ShardingKey("userId") @Param("userId") Long userId);
+    int deleteUser(@Param("userId") Long userId);
 }
 ```
 
@@ -719,7 +710,6 @@ package com.example.service;
 
 import com.example.entity.User;
 import com.example.mapper.UserMapper;
-import com.tylin.data.sharding.annotation.ShardingKey;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -727,10 +717,10 @@ import org.springframework.stereotype.Service;
 @Slf4j
 @Service
 public class UserService {
-    
+
     @Autowired
     private UserMapper userMapper;
-    
+
     /**
      * 根据ID查询用户
      * 框架会自动根据 id 计算分表路由（如：user_0, user_1, user_2, user_3）
@@ -739,7 +729,7 @@ public class UserService {
         // 自动路由：id % 4 计算得到表后缀
         return userMapper.selectById(id);
     }
-    
+
     /**
      * 根据用户ID查询
      * 如果 userId = 12345，会路由到 user_1（12345 % 4 = 1）
@@ -747,7 +737,7 @@ public class UserService {
     public User getUserByUserId(Long userId) {
         return userMapper.selectByUserId(userId);
     }
-    
+
     /**
      * 插入用户
      * 框架会自动从 user.getUserId() 提取分片键并路由到对应分表
@@ -758,7 +748,7 @@ public class UserService {
         // 框架会自动提取分片键，无需添加 @ShardingKey 注解
         userMapper.insert(user);
     }
-    
+
     /**
      * 更新用户
      * 框架会自动从 user.getUserId() 提取分片键并路由到对应分表
@@ -767,7 +757,7 @@ public class UserService {
         // 自动路由，无需手动处理
         userMapper.updateById(user);
     }
-    
+
     /**
      * 删除用户
      * 注意：deleteById 方法需要配合 @ShardingKey 注解使用
@@ -776,7 +766,7 @@ public class UserService {
     public void deleteUser(Long userId) {
         // 方式1：使用自定义方法（需要在 Mapper 中定义）
         // userMapper.deleteUser(userId);  // Mapper 方法参数上有 @ShardingKey
-        
+
         // 方式2：先查询再删除（自动路由）
         User user = userMapper.selectById(userId);
         if (user != null) {

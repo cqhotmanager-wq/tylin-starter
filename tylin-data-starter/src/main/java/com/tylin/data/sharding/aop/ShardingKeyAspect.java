@@ -2,8 +2,6 @@ package com.tylin.data.sharding.aop;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.tylin.data.sharding.annotation.Sharding;
-import com.tylin.data.sharding.annotation.ShardingKey;
-import com.tylin.data.sharding.annotation.ShardingTable;
 import com.tylin.data.sharding.context.ShardingContext;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Mapper;
@@ -15,15 +13,14 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
-import java.lang.reflect.*;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 
 /**
  * 分片键 AOP 切面
  * 自动提取方法参数中的分片键并设置到上下文
- * 支持：
- * 1. 带有 @ShardingTable 注解的类或方法
- * 2. Mapper 接口方法（自动从返回类型或参数类型获取实体类）
- * 3. 支持 Reactor Context 和 ThreadLocal 两种方式
+ * 
+ * <p>通过 Mapper 接口上的 @Sharding 注解进行分表拦截和配置
  *
  * @author tylin
  * @since 1.0.0
@@ -36,17 +33,9 @@ import java.lang.reflect.*;
 public class ShardingKeyAspect {
 
     /**
-     * 拦截带有 @ShardingTable 注解的类或方法
-     */
-    @Around("@annotation(com.tylin.data.sharding.annotation.ShardingTable) || " +
-            "@within(com.tylin.data.sharding.annotation.ShardingTable)")
-    public Object aroundShardingTable(ProceedingJoinPoint joinPoint) throws Throwable {
-        return processShardingKey(joinPoint);
-    }
-
-    /**
      * 拦截 Mapper 接口方法
      * 支持 BaseMapper 的子接口
+     * 通过 Mapper 接口上的 @Sharding 注解进行分表拦截
      */
     @Around("execution(* com.baomidou.mybatisplus.core.mapper.BaseMapper+.*(..)) || " +
             "execution(* *..*Mapper.*(..))")
@@ -83,27 +72,54 @@ public class ShardingKeyAspect {
         Class<?> targetClass = joinPoint.getTarget().getClass();
 
         log.info("method={}", method.getName());
-        // 提取分片键值
-        ShardingKeyInfo shardingKeyInfo = extractShardingKey(method, args);
+        
+        // 优先从 Mapper 接口的 @Sharding 注解获取分表信息
+        ShardingInfo shardingInfo = getShardingInfoFromMapper(targetClass, method);
+        
+        // 如果方法上有 @Sharding 注解，优先使用方法上的配置
+        Sharding methodSharding = method.getAnnotation(Sharding.class);
+        if (methodSharding != null) {
+            shardingInfo = mergeShardingInfo(shardingInfo, methodSharding, targetClass, method);
+        }
+        
+        log.info("获取分表信息: logicTable={}, shardingKey={}, strategy={}, tableCount={}", 
+                shardingInfo != null ? shardingInfo.logicTable : "null",
+                shardingInfo != null ? shardingInfo.shardingKey : "null",
+                shardingInfo != null ? shardingInfo.strategy : "null",
+                shardingInfo != null ? shardingInfo.tableCount : 0);
+
+        // 提取分片键值（可能为空，比如查询所有数据时）
+        ShardingKeyInfo shardingKeyInfo = extractShardingKey(method, args, shardingInfo);
         log.info("提取分片键结果: {}", shardingKeyInfo != null ? shardingKeyInfo.value : "null");
 
-        // 获取逻辑表名
-        String logicTable = getLogicTableName(method, targetClass, args);
-        log.info("获取逻辑表名结果: {}", logicTable);
-
-        if (shardingKeyInfo != null && shardingKeyInfo.value != null && logicTable != null) {
+        // 如果分表信息存在，设置上下文
+        if (shardingInfo != null && shardingInfo.logicTable != null && !shardingInfo.logicTable.isEmpty()) {
             ShardingContext.ShardingInfo context = ShardingContext.create();
-            context.setShardingKey(shardingKeyInfo.value);
+            String logicTable = shardingInfo.logicTable;
             context.setLogicTable(logicTable);
-
-            log.info("========== 设置分片上下文成功: shardingKey={}, logicTable={} ==========", 
-                    shardingKeyInfo.value, logicTable);
+            
+            // 设置分表配置信息（用于拦截器使用）
+            if (shardingInfo.shardingKey != null && !shardingInfo.shardingKey.isEmpty()) {
+                // 如果上下文中有分片键字段名，保存到上下文中（可以通过反射或其他方式存储）
+                // 这里我们暂时通过逻辑表名和分片键值来路由
+            }
+            
+            // 如果有分片键值，设置分片键
+            if (shardingKeyInfo != null && shardingKeyInfo.value != null) {
+                context.setShardingKey(shardingKeyInfo.value);
+                log.info("========== 设置分片上下文成功: shardingKey={}, logicTable={} ==========", 
+                        shardingKeyInfo.value, logicTable);
+            } else {
+                // 没有分片键，只设置逻辑表名（用于跨分表查询场景）
+                log.info("========== 设置分片上下文（无分片键）: logicTable={} ==========", logicTable);
+                log.info("提示: 当前操作没有分片键，将使用 UNION ALL 方式查询所有分表");
+            }
         } else {
             log.info("========== 分片键或逻辑表名为空 ==========");
             log.info("方法: {}.{}", targetClass.getSimpleName(), method.getName());
             log.info("参数数量: {}", args != null ? args.length : 0);
             log.info("shardingKeyInfo: {}", shardingKeyInfo != null ? shardingKeyInfo.value : "null");
-            log.info("logicTable: {}", logicTable);
+            log.info("shardingInfo: {}", shardingInfo != null ? shardingInfo.logicTable : "null");
             
             // 打印参数信息用于调试
             if (args != null && args.length > 0) {
@@ -123,38 +139,128 @@ public class ShardingKeyAspect {
     }
 
     /**
-     * 提取方法参数中的分片键
+     * 从 Mapper 接口的 @Sharding 注解获取分表信息
      */
-    private ShardingKeyInfo extractShardingKey(Method method, Object[] args) {
-        Parameter[] parameters = method.getParameters();
-        
-        // 1. 优先查找带有 @ShardingKey 注解的参数
-        for (int i = 0; i < parameters.length; i++) {
-            Parameter parameter = parameters[i];
-            ShardingKey shardingKeyAnnotation = parameter.getAnnotation(ShardingKey.class);
-            if (shardingKeyAnnotation != null && i < args.length) {
-                Object value = args[i];
-                if (value != null) {
-                    String shardingKeyValue = String.valueOf(value);
-                    String shardingKeyName = shardingKeyAnnotation.value();
-                    if (shardingKeyName.isEmpty()) {
-                        // 如果没有指定名称，尝试使用参数名
-                        shardingKeyName = parameter.getName();
-                    }
-                    return new ShardingKeyInfo(shardingKeyValue, shardingKeyName);
-                } else if (shardingKeyAnnotation.required()) {
-                    throw new IllegalArgumentException("分片键参数不能为空: " + parameter.getName());
+    private ShardingInfo getShardingInfoFromMapper(Class<?> mapperClass, Method method) {
+        // 获取实际的 Mapper 接口类（可能是代理类）
+        Class<?> actualMapperClass = mapperClass;
+        if (!mapperClass.isInterface()) {
+            Class<?>[] interfaces = mapperClass.getInterfaces();
+            for (Class<?> iface : interfaces) {
+                if (BaseMapper.class.isAssignableFrom(iface) || 
+                    iface.isAnnotationPresent(Mapper.class) ||
+                    iface.getSimpleName().endsWith("Mapper")) {
+                    actualMapperClass = iface;
+                    break;
                 }
             }
         }
 
-        // 2. 查找实体对象参数中的分片键字段
-        for (int i = 0; i < parameters.length; i++) {
-            Object arg = args[i];
+        // 检查 Mapper 接口上是否有 @Sharding 注解
+        Sharding shardingAnnotation = actualMapperClass.getAnnotation(Sharding.class);
+        if (shardingAnnotation != null) {
+            ShardingInfo info = new ShardingInfo();
+            info.logicTable = shardingAnnotation.value();
+            info.strategy = shardingAnnotation.strategy();
+            info.tableCount = shardingAnnotation.tableCount();
+            info.shardingKey = shardingAnnotation.shardingKey();
+            info.templateTable = shardingAnnotation.templateTable();
+            log.debug("从 Mapper 接口 @Sharding 注解获取分表信息: {}", actualMapperClass.getSimpleName());
+            return info;
+        }
+
+        return null;
+    }
+
+    /**
+     * 合并分表信息（方法注解优先于接口注解）
+     */
+    private ShardingInfo mergeShardingInfo(ShardingInfo baseInfo, Sharding methodSharding, Class<?> mapperClass, Method method) {
+        ShardingInfo info = new ShardingInfo();
+        if (baseInfo != null) {
+            info.logicTable = baseInfo.logicTable;
+            info.strategy = baseInfo.strategy;
+            info.tableCount = baseInfo.tableCount;
+            info.shardingKey = baseInfo.shardingKey;
+            info.templateTable = baseInfo.templateTable;
+        }
+        
+        // 方法注解的值优先
+        if (methodSharding != null) {
+            if (!methodSharding.value().isEmpty()) {
+                info.logicTable = methodSharding.value();
+            }
+            if (!methodSharding.strategy().isEmpty() && !methodSharding.strategy().equals("hash")) {
+                info.strategy = methodSharding.strategy();
+            }
+            if (methodSharding.tableCount() > 0) {
+                info.tableCount = methodSharding.tableCount();
+            }
+            if (!methodSharding.shardingKey().isEmpty() && !methodSharding.shardingKey().equals("id")) {
+                info.shardingKey = methodSharding.shardingKey();
+            }
+            if (!methodSharding.templateTable().isEmpty()) {
+                info.templateTable = methodSharding.templateTable();
+            }
+        }
+        
+        return info;
+    }
+
+
+    /**
+     * 分表信息
+     */
+    private static class ShardingInfo {
+        String logicTable;
+        String strategy;
+        int tableCount;
+        String shardingKey;
+        String templateTable;
+    }
+
+    /**
+     * 提取方法参数中的分片键
+     * 
+     * @param method 方法
+     * @param args 方法参数
+     * @param shardingInfo 分表信息（包含分片键字段名）
+     * @return 分片键信息，如果找不到返回 null
+     */
+    private ShardingKeyInfo extractShardingKey(Method method, Object[] args, ShardingInfo shardingInfo) {
+        if (args == null || args.length == 0) {
+            return null;
+        }
+
+        // 获取分片键字段名（从 @Sharding 注解配置中获取）
+        String shardingKeyFieldName = "id"; // 默认使用 id
+        if (shardingInfo != null && shardingInfo.shardingKey != null && !shardingInfo.shardingKey.isEmpty()) {
+            shardingKeyFieldName = shardingInfo.shardingKey;
+        }
+
+        // 1. 查找实体对象参数中的分片键字段
+        for (Object arg : args) {
             if (arg != null) {
-                ShardingKeyInfo info = extractShardingKeyFromEntity(arg);
+                ShardingKeyInfo info = extractShardingKeyFromEntity(arg, shardingKeyFieldName);
                 if (info != null) {
                     return info;
+                }
+            }
+        }
+
+        // 2. 如果方法名包含 "ById" 或 "By" + 字段名，且只有一个参数，尝试将该参数作为分片键
+        // 例如：deleteById(Long id), selectById(Long id)
+        String methodName = method.getName().toLowerCase();
+        if (methodName.contains("byid") || methodName.contains("by")) {
+            // 如果只有一个参数，且参数类型是基本类型或包装类型，可能是ID
+            if (args.length == 1 && args[0] != null) {
+                Object idValue = args[0];
+                Class<?> idType = idValue.getClass();
+                // 检查是否是基本类型或包装类型（Long, Integer, String 等）
+                if (isPrimitiveOrWrapper(idType) || idType == String.class) {
+                    log.debug("从方法名和参数推断分片键: method={}, shardingKeyField={}, value={}", 
+                            methodName, shardingKeyFieldName, idValue);
+                    return new ShardingKeyInfo(String.valueOf(idValue), shardingKeyFieldName);
                 }
             }
         }
@@ -163,41 +269,33 @@ public class ShardingKeyAspect {
     }
 
     /**
-     * 从实体对象中提取分片键
+     * 判断是否是基本类型或包装类型
      */
-    private ShardingKeyInfo extractShardingKeyFromEntity(Object entity) {
-        if (entity == null) {
+    private boolean isPrimitiveOrWrapper(Class<?> clazz) {
+        return clazz.isPrimitive() ||
+               clazz == Boolean.class ||
+               clazz == Byte.class ||
+               clazz == Character.class ||
+               clazz == Short.class ||
+               clazz == Integer.class ||
+               clazz == Long.class ||
+               clazz == Float.class ||
+               clazz == Double.class;
+    }
+
+    /**
+     * 从实体对象中提取分片键
+     * 
+     * @param entity 实体对象
+     * @param shardingKeyFieldName 分片键字段名（从 @Sharding 注解配置中获取）
+     * @return 分片键信息，如果找不到返回 null
+     */
+    private ShardingKeyInfo extractShardingKeyFromEntity(Object entity, String shardingKeyFieldName) {
+        if (entity == null || shardingKeyFieldName == null || shardingKeyFieldName.isEmpty()) {
             return null;
         }
 
-        Class<?> entityClass = entity.getClass();
-        
-        // 检查实体类上的 @ShardingTable 注解，获取分片键字段名
-        ShardingTable shardingTable = entityClass.getAnnotation(ShardingTable.class);
-        if (shardingTable == null) {
-            return null;
-        }
-
-        String shardingKeyFieldName = shardingTable.shardingKey();
-        if (shardingKeyFieldName.isEmpty()) {
-            shardingKeyFieldName = "id"; // 默认使用 id
-        }
-
-        // 查找字段上的 @ShardingKey 注解
-        Field[] fields = entityClass.getDeclaredFields();
-        for (Field field : fields) {
-            log.info("entity field:{}", field.getName());
-            ShardingKey shardingKeyAnnotation = field.getAnnotation(ShardingKey.class);
-            if (shardingKeyAnnotation != null) {
-                String fieldName = shardingKeyAnnotation.value().isEmpty() ? field.getName() : shardingKeyAnnotation.value();
-                Object value = getFieldValue(entity, field);
-                if (value != null) {
-                    return new ShardingKeyInfo(String.valueOf(value), fieldName);
-                }
-            }
-        }
-
-        // 如果没有找到 @ShardingKey 注解，使用配置的分片键字段名
+        // 使用配置的分片键字段名从实体对象中提取值
         Object value = getFieldValue(entity, shardingKeyFieldName);
         if (value != null) {
             return new ShardingKeyInfo(String.valueOf(value), shardingKeyFieldName);
@@ -227,126 +325,6 @@ public class ShardingKeyAspect {
         }
     }
 
-    /**
-     * 获取字段值（通过 Field 对象）
-     */
-    private Object getFieldValue(Object obj, Field field) {
-        try {
-            field.setAccessible(true);
-            return field.get(obj);
-        } catch (Exception e) {
-            log.debug("无法获取字段值: {}", field.getName());
-            return null;
-        }
-    }
-
-    /**
-     * 获取逻辑表名
-     */
-    private String getLogicTableName(Method method, Class<?> targetClass, Object[] args) {
-        // 1. 检查方法上的 @ShardingTable 注解
-        ShardingTable methodAnnotation = method.getAnnotation(ShardingTable.class);
-        if (methodAnnotation != null) {
-            return methodAnnotation.value();
-        }
-
-        // 2. 检查类上的 @ShardingTable 注解
-        ShardingTable classAnnotation = getShardingTableAnnotation(targetClass);
-        if (classAnnotation != null) {
-            return classAnnotation.value();
-        }
-
-        // 3. 从 Mapper 接口的泛型参数获取实体类
-        Class<?> entityClass = getEntityClassFromMapper(targetClass, method);
-        if (entityClass != null) {
-            ShardingTable entityAnnotation = entityClass.getAnnotation(ShardingTable.class);
-            if (entityAnnotation != null) {
-                return entityAnnotation.value();
-            }
-        }
-
-        // 4. 从方法参数中查找实体对象
-        for (Object arg : args) {
-            if (arg != null) {
-                Class<?> argClass = arg.getClass();
-                ShardingTable argAnnotation = argClass.getAnnotation(ShardingTable.class);
-                if (argAnnotation != null) {
-                    return argAnnotation.value();
-                }
-            }
-        }
-
-        // 5. 从返回类型获取实体类
-        Class<?> returnType = method.getReturnType();
-        if (returnType != null && returnType != Void.class && returnType != void.class) {
-            ShardingTable returnAnnotation = returnType.getAnnotation(ShardingTable.class);
-            if (returnAnnotation != null) {
-                return returnAnnotation.value();
-            }
-
-            // 处理泛型返回类型（如 List<User>）
-            Type genericReturnType = method.getGenericReturnType();
-            if (genericReturnType instanceof ParameterizedType) {
-                ParameterizedType pt = (ParameterizedType) genericReturnType;
-                Type[] actualTypes = pt.getActualTypeArguments();
-                for (Type actualType : actualTypes) {
-                    if (actualType instanceof Class) {
-                        Class<?> actualClass = (Class<?>) actualType;
-                        ShardingTable actualAnnotation = actualClass.getAnnotation(ShardingTable.class);
-                        if (actualAnnotation != null) {
-                            return actualAnnotation.value();
-                        }
-                    }
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * 从 Mapper 接口获取实体类
-     */
-    private Class<?> getEntityClassFromMapper(Class<?> mapperClass, Method method) {
-        // 检查是否是 BaseMapper 的子接口
-        Type[] interfaces = mapperClass.getGenericInterfaces();
-        for (Type interfaceType : interfaces) {
-            if (interfaceType instanceof ParameterizedType) {
-                ParameterizedType pt = (ParameterizedType) interfaceType;
-                Type rawType = pt.getRawType();
-                if (rawType instanceof Class && BaseMapper.class.isAssignableFrom((Class<?>) rawType)) {
-                    Type[] actualTypes = pt.getActualTypeArguments();
-                    if (actualTypes.length > 0 && actualTypes[0] instanceof Class) {
-                        return (Class<?>) actualTypes[0];
-                    }
-                }
-            } else if (interfaceType instanceof Class) {
-                Class<?> interfaceClass = (Class<?>) interfaceType;
-                if (BaseMapper.class.isAssignableFrom(interfaceClass)) {
-                    // 继续查找父接口
-                    return getEntityClassFromMapper(interfaceClass, method);
-                }
-            }
-        }
-
-        return null;
-    }
-
-    /**
-     * 获取实体类上的分表注解
-     */
-    private ShardingTable getShardingTableAnnotation(Class<?> clazz) {
-        ShardingTable annotation = clazz.getAnnotation(ShardingTable.class);
-        if (annotation != null) {
-            return annotation;
-        }
-        // 检查父类
-        Class<?> superClass = clazz.getSuperclass();
-        if (superClass != null && superClass != Object.class) {
-            return getShardingTableAnnotation(superClass);
-        }
-        return null;
-    }
 
     /**
      * 判断是否是 Mapper 接口
