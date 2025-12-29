@@ -1,9 +1,7 @@
 package com.tylin.data.entity;
 
-import com.mybatisflex.annotation.Column;
-import com.mybatisflex.annotation.Id;
-import com.mybatisflex.annotation.KeyType;
-import com.mybatisflex.core.keygen.KeyGenerators;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
@@ -19,10 +17,10 @@ import java.time.LocalDateTime;
 @Data
 public class BaseNotUpdateDeleteEntity extends BaseEntity implements Serializable {
 
-    @Column("created_by")
+    @TableField("created_by")
     private String createdBy;
 
-    @Column(value = "created_at", onInsertValue = "now()")
+    @TableField(value = "created_at", fill = FieldFill.INSERT)
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss", timezone = "GMT+8")
     private LocalDateTime createdAt;
 }

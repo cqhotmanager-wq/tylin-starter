@@ -1,14 +1,10 @@
 package com.tylin.data.entity;
 
-import com.mybatisflex.annotation.Column;
-import com.mybatisflex.annotation.Id;
-import com.mybatisflex.annotation.KeyType;
-import com.mybatisflex.core.keygen.KeyGenerators;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
 import lombok.Data;
 
 import java.io.Serializable;
-import java.time.LocalDateTime;
 
 /**
  * 实体类基类
@@ -19,7 +15,7 @@ import java.time.LocalDateTime;
  * - 创建者、更新者：审计字段
  * - 逻辑删除标记：支持逻辑删除
  * <p>
- * 使用 MyBatis-Flex 注解实现自动填充和逻辑删除功能
+ * 使用 MyBatis-Plus 注解实现自动填充和逻辑删除功能
  * 
  * @author reagan
  */
@@ -28,7 +24,7 @@ public class BaseEntity implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /** 主键ID（雪花算法生成） */
-    @Id(keyType = KeyType.Generator, value = KeyGenerators.snowFlakeId)
+    @TableId(type = IdType.ASSIGN_ID)
     private Long id;
 
 }
