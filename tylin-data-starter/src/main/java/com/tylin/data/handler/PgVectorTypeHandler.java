@@ -3,6 +3,7 @@ package com.tylin.data.handler;
 import org.apache.ibatis.type.BaseTypeHandler;
 import org.apache.ibatis.type.JdbcType;
 import org.postgresql.util.PGobject;
+import org.springframework.stereotype.Component;
 
 import java.sql.CallableStatement;
 import java.sql.PreparedStatement;
@@ -13,6 +14,7 @@ import java.sql.SQLException;
  * PostgreSQL 向量类型处理器 (基于 float 数组)
  * 用于处理 pgvector 扩展的 vector 数据类型
  */
+@Component
 public class PgVectorTypeHandler extends BaseTypeHandler<float[]> {
 
     @Override

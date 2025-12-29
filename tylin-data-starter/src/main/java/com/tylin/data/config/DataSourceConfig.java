@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
  * - Mapper 扫描
  * <p>
  * MyBatis-Plus 内置分页支持，需要配置分页插件
- * 
+ *
  * @author reagan
  */
 @Configuration
@@ -50,7 +50,7 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
         // 注册分片拦截器（如果启用）
         registerShardingInterceptor(context);
     }
-    
+
     /**
      * 注册分片拦截器到所有 SqlSessionFactory
      * 使用 ApplicationListener 延迟注册，避免循环依赖
@@ -62,26 +62,26 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
             log.debug("分片功能未启用 (app.sharding.enabled={})，跳过分片拦截器注册", enabled);
             return;
         }
-        
+
         log.info("开始注册分片拦截器，app.sharding.enabled={}", enabled);
-        
+
         // 延迟获取 Bean，避免循环依赖
         try {
             List<SqlSessionFactory> sqlSessionFactories = context.getBeansOfType(SqlSessionFactory.class)
                     .values()
                     .stream()
                     .collect(Collectors.toList());
-            
+
             if (sqlSessionFactories.isEmpty()) {
                 log.warn("未找到 SqlSessionFactory，无法注册分片拦截器");
                 return;
             }
-            
+
             log.info("找到 {} 个 SqlSessionFactory", sqlSessionFactories.size());
-            
+
             // 尝试获取 DataShardingInterceptor Bean
             DataShardingInterceptor dataShardingInterceptor = getShardingInterceptor();
-            
+
             if (dataShardingInterceptor == null) {
                 return;
             }
@@ -98,7 +98,7 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
                     log.debug("分片拦截器已存在于 SqlSessionFactory，跳过重复注册");
                 }
             }
-            
+
             if (registeredCount > 0) {
                 log.info("成功注册分片拦截器到 {} 个 SqlSessionFactory", registeredCount);
             } else {
