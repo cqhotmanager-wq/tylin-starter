@@ -120,25 +120,36 @@ public class DataSqlRewriteHelper {
      */
     public static String rewriteDelete(String sql, String logicTable, String physicalTable) {
         if (sql == null || logicTable == null || physicalTable == null) {
+            log.warn("DELETE SQL 重写参数为空: sql={}, logicTable={}, physicalTable={}", sql, logicTable, physicalTable);
             return sql;
         }
 
+        String originalSql = sql;
+        
         // DELETE FROM 语句中的表名在 FROM 关键字之后
         // 匹配: DELETE FROM table_name WHERE 或 DELETE FROM `table_name` WHERE
-        String pattern1 = "(?i)(DELETE\\s+FROM\\s+)([`\"\\[]?)" + Pattern.quote(logicTable) + "([`\"\\]]?)";
-        String rewritten = sql.replaceAll(pattern1, "$1$2" + physicalTable + "$3");
+        // 注意：只匹配 FROM 关键字之后的表名，避免替换 WHERE 条件中的表名
+        String pattern1 = "(?i)(DELETE\\s+FROM\\s+)([`\"\\[]?)" + Pattern.quote(logicTable) + "([`\"\\]]?)(\\s+(?:AS\\s+)?[a-zA-Z_][a-zA-Z0-9_]*)?(\\s+(?:WHERE|$))";
+        String rewritten = sql.replaceAll(pattern1, "$1$2" + physicalTable + "$3$4$5");
 
-        // DELETE table_name FROM table_name WHERE ... 格式
-        if (sql.equals(rewritten)) {
-            String pattern2 = "(?i)(DELETE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\s+FROM\\s+)([`\"\\[]?)" + Pattern.quote(logicTable) + "([`\"\\]]?)";
-            rewritten = sql.replaceAll(pattern2, "$1$2" + physicalTable + "$3");
+        // DELETE table_name FROM table_name WHERE ... 格式（MySQL 支持）
+        if (originalSql.equals(rewritten)) {
+            String pattern2 = "(?i)(DELETE\\s+[a-zA-Z_][a-zA-Z0-9_]*\\s+FROM\\s+)([`\"\\[]?)" + Pattern.quote(logicTable) + "([`\"\\]]?)(\\s+(?:AS\\s+)?[a-zA-Z_][a-zA-Z0-9_]*)?(\\s+(?:WHERE|$))";
+            rewritten = sql.replaceAll(pattern2, "$1$2" + physicalTable + "$3$4$5");
         }
 
-        if (!sql.equals(rewritten)) {
-            log.debug("DELETE SQL 重写成功: 逻辑表 {} -> 物理表 {}", logicTable, physicalTable);
+        if (!originalSql.equals(rewritten)) {
+            log.info("DELETE SQL 重写成功: 逻辑表 {} -> 物理表 {}, 原始SQL: {}, 重写后SQL: {}", 
+                    logicTable, physicalTable, originalSql, rewritten);
         } else {
-            // 如果上面的模式没匹配到，使用通用方法
+            // 如果上面的模式没匹配到，尝试使用通用方法（但要注意可能替换 WHERE 条件中的表名）
+            log.warn("DELETE SQL 模式匹配失败，尝试使用通用方法重写: 原始SQL={}, logicTable={}", originalSql, logicTable);
             rewritten = rewriteTableName(sql, logicTable, physicalTable);
+            if (!originalSql.equals(rewritten)) {
+                log.info("DELETE SQL 使用通用方法重写成功: 逻辑表 {} -> 物理表 {}", logicTable, physicalTable);
+            } else {
+                log.error("DELETE SQL 重写失败: 逻辑表 {} 未在SQL中找到, SQL: {}", logicTable, originalSql);
+            }
         }
 
         return rewritten;

@@ -23,14 +23,14 @@ public interface ShardingMetadataService {
 
     /**
      * 获取或创建分片元数据
+     * 固定使用 HASH 策略进行分表
      *
      * @param logicTable 逻辑表名
-     * @param shardingKey 分片键
+     * @param shardingKey 分片键（固定使用 id 字段的值）
      * @param tableCount 分表数量
-     * @param strategy 分片策略
      * @return 物理表名
      */
-    String getOrCreatePhysicalTableName(String logicTable, String shardingKey, int tableCount, String strategy);
+    String getOrCreatePhysicalTableName(String logicTable, String shardingKey, int tableCount);
 
     /**
      * 获取逻辑表的所有物理表名

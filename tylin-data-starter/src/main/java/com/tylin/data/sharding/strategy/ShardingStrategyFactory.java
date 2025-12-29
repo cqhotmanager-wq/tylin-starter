@@ -1,7 +1,6 @@
 package com.tylin.data.sharding.strategy;
 
 import com.tylin.data.sharding.strategy.impl.HashShardingStrategy;
-import com.tylin.data.sharding.strategy.impl.RangeShardingStrategy;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.concurrent.ConcurrentHashMap;
@@ -9,6 +8,7 @@ import java.util.concurrent.ConcurrentMap;
 
 /**
  * 分片策略工厂
+ * 只支持 HASH 策略
  *
  * @author tylin
  * @since 1.0.0
@@ -20,24 +20,18 @@ public class ShardingStrategyFactory {
 
     static {
         STRATEGY_CACHE.put("hash", new HashShardingStrategy());
-        STRATEGY_CACHE.put("range", new RangeShardingStrategy());
     }
 
     /**
      * 获取分片策略
+     * 只支持 HASH 策略，忽略传入的策略名称
      *
-     * @param strategyName 策略名称
-     * @return 分片策略实例
+     * @param strategyName 策略名称（已废弃，固定使用 hash）
+     * @return 分片策略实例（固定返回 HashShardingStrategy）
      */
     public static ShardingStrategy getStrategy(String strategyName) {
-        if (strategyName == null || strategyName.isEmpty()) {
-            strategyName = "hash";
-        }
-
-        return STRATEGY_CACHE.computeIfAbsent(strategyName.toLowerCase(), name -> {
-            log.warn("未知的分片策略: {}, 使用默认的 hash 策略", name);
-            return new HashShardingStrategy();
-        });
+        // 固定使用 HASH 策略
+        return STRATEGY_CACHE.get("hash");
     }
 
     /**

@@ -83,12 +83,6 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
             DataShardingInterceptor dataShardingInterceptor = getShardingInterceptor();
             
             if (dataShardingInterceptor == null) {
-                log.warn("========== DataShardingInterceptor Bean 不存在 ==========");
-                log.warn("可能的原因：");
-                log.warn("1. app.sharding.enabled 配置值不正确（当前值: {}）", enabled);
-                log.warn("2. DataShardingInterceptor 类未被 Spring 扫描到");
-                log.warn("3. DataShardingInterceptor 的 @ConditionalOnProperty 条件不满足");
-                log.warn("4. 包扫描路径不包含 com.tylin.data.sharding.interceptor 包");
                 return;
             }
 

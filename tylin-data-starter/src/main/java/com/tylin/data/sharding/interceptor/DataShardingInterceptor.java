@@ -169,10 +169,43 @@ public class DataShardingInterceptor implements Interceptor {
             Object[] args = invocation.getArgs();
             args[0] = newMs;
             
-            log.debug("已替换 MappedStatement，新的 SQL: {}", rewrittenSql);
+            log.info("已替换 MappedStatement，准备执行 SQL: {}", rewrittenSql);
+            
+            // 执行 SQL 并记录结果
+            try {
+                Object result = invocation.proceed();
+                
+                // 记录执行结果
+                if (ms.getSqlCommandType() == org.apache.ibatis.mapping.SqlCommandType.DELETE) {
+                    if (result instanceof Integer) {
+                        int affectedRows = (Integer) result;
+                        log.info("DELETE 操作执行完成: 影响行数={}, 物理表={}, SQL={}", 
+                                affectedRows, physicalTableInfo, rewrittenSql);
+                        if (affectedRows == 0) {
+                            log.warn("DELETE 操作影响行数为 0，可能原因: 1) 记录不存在 2) WHERE 条件不匹配 3) 路由到错误的表");
+                        }
+                    } else {
+                        log.info("DELETE 操作执行完成: 返回结果={}, 物理表={}", result, physicalTableInfo);
+                    }
+                } else if (ms.getSqlCommandType() == org.apache.ibatis.mapping.SqlCommandType.UPDATE) {
+                    if (result instanceof Integer) {
+                        int affectedRows = (Integer) result;
+                        log.info("UPDATE 操作执行完成: 影响行数={}, 物理表={}", affectedRows, physicalTableInfo);
+                        if (affectedRows == 0) {
+                            log.warn("UPDATE 操作影响行数为 0，可能原因: 1) 记录不存在 2) WHERE 条件不匹配 3) 路由到错误的表");
+                        }
+                    }
+                }
+                
+                return result;
+            } catch (Exception e) {
+                log.error("执行重写后的 SQL 时发生异常: SQL={}, 异常={}", rewrittenSql, e.getMessage(), e);
+                throw e;
+            }
         } else {
             log.warn("SQL 重写失败: 逻辑表 {} 未在SQL中找到, 实际表名: {}, 原始SQL: {}", 
                     context.getLogicTable(), actualTableName, originalSql);
+            log.warn("提示: 请检查逻辑表名是否与 SQL 中的表名一致");
         }
 
         return invocation.proceed();

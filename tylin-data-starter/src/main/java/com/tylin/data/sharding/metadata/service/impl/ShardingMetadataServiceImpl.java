@@ -44,15 +44,15 @@ public class ShardingMetadataServiceImpl implements ShardingMetadataService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public String getOrCreatePhysicalTableName(String logicTable, String shardingKey, int tableCount, String strategy) {
+    public String getOrCreatePhysicalTableName(String logicTable, String shardingKey, int tableCount) {
         // 查询是否已存在
         ShardingMetadata metadata = findByLogicTableAndShardingKey(logicTable, shardingKey);
         if (metadata != null) {
             return metadata.getPhysicalTable();
         }
 
-        // 计算分表索引
-        ShardingStrategy shardingStrategy = ShardingStrategyFactory.getStrategy(strategy);
+        // 计算分表索引（固定使用 HASH 策略）
+        ShardingStrategy shardingStrategy = ShardingStrategyFactory.getStrategy("hash");
         String suffix = shardingStrategy.calculateTableSuffix(shardingKey, tableCount);
         String physicalTable = logicTable + suffix;
         int tableIndex = Integer.parseInt(suffix.substring(1));

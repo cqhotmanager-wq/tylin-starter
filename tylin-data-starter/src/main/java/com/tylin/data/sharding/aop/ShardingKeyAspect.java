@@ -15,12 +15,18 @@ import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 
 /**
  * 分片键 AOP 切面
- * 自动提取方法参数中的分片键并设置到上下文
+ * 自动提取方法参数中的 id 字段值作为分片键并设置到上下文
  * 
- * <p>通过 Mapper 接口上的 @Sharding 注解进行分表拦截和配置
+ * <p>特性：
+ * <ul>
+ *   <li>固定使用 HASH 策略进行分表路由</li>
+ *   <li>固定使用 id 字段作为分片键</li>
+ *   <li>通过 Mapper 接口上的 @Sharding 注解进行分表拦截和配置</li>
+ * </ul>
  *
  * @author tylin
  * @since 1.0.0
@@ -82,14 +88,12 @@ public class ShardingKeyAspect {
             shardingInfo = mergeShardingInfo(shardingInfo, methodSharding, targetClass, method);
         }
         
-        log.info("获取分表信息: logicTable={}, shardingKey={}, strategy={}, tableCount={}", 
+        log.info("获取分表信息: logicTable={}, tableCount={}", 
                 shardingInfo != null ? shardingInfo.logicTable : "null",
-                shardingInfo != null ? shardingInfo.shardingKey : "null",
-                shardingInfo != null ? shardingInfo.strategy : "null",
                 shardingInfo != null ? shardingInfo.tableCount : 0);
 
-        // 提取分片键值（可能为空，比如查询所有数据时）
-        ShardingKeyInfo shardingKeyInfo = extractShardingKey(method, args, shardingInfo);
+        // 提取分片键值（固定使用 id 字段，可能为空，比如查询所有数据时）
+        ShardingKeyInfo shardingKeyInfo = extractShardingKey(method, args);
         log.info("提取分片键结果: {}", shardingKeyInfo != null ? shardingKeyInfo.value : "null");
 
         // 如果分表信息存在，设置上下文
@@ -97,12 +101,6 @@ public class ShardingKeyAspect {
             ShardingContext.ShardingInfo context = ShardingContext.create();
             String logicTable = shardingInfo.logicTable;
             context.setLogicTable(logicTable);
-            
-            // 设置分表配置信息（用于拦截器使用）
-            if (shardingInfo.shardingKey != null && !shardingInfo.shardingKey.isEmpty()) {
-                // 如果上下文中有分片键字段名，保存到上下文中（可以通过反射或其他方式存储）
-                // 这里我们暂时通过逻辑表名和分片键值来路由
-            }
             
             // 如果有分片键值，设置分片键
             if (shardingKeyInfo != null && shardingKeyInfo.value != null) {
@@ -161,9 +159,7 @@ public class ShardingKeyAspect {
         if (shardingAnnotation != null) {
             ShardingInfo info = new ShardingInfo();
             info.logicTable = shardingAnnotation.value();
-            info.strategy = shardingAnnotation.strategy();
             info.tableCount = shardingAnnotation.tableCount();
-            info.shardingKey = shardingAnnotation.shardingKey();
             info.templateTable = shardingAnnotation.templateTable();
             log.debug("从 Mapper 接口 @Sharding 注解获取分表信息: {}", actualMapperClass.getSimpleName());
             return info;
@@ -179,9 +175,7 @@ public class ShardingKeyAspect {
         ShardingInfo info = new ShardingInfo();
         if (baseInfo != null) {
             info.logicTable = baseInfo.logicTable;
-            info.strategy = baseInfo.strategy;
             info.tableCount = baseInfo.tableCount;
-            info.shardingKey = baseInfo.shardingKey;
             info.templateTable = baseInfo.templateTable;
         }
         
@@ -190,14 +184,8 @@ public class ShardingKeyAspect {
             if (!methodSharding.value().isEmpty()) {
                 info.logicTable = methodSharding.value();
             }
-            if (!methodSharding.strategy().isEmpty() && !methodSharding.strategy().equals("hash")) {
-                info.strategy = methodSharding.strategy();
-            }
             if (methodSharding.tableCount() > 0) {
                 info.tableCount = methodSharding.tableCount();
-            }
-            if (!methodSharding.shardingKey().isEmpty() && !methodSharding.shardingKey().equals("id")) {
-                info.shardingKey = methodSharding.shardingKey();
             }
             if (!methodSharding.templateTable().isEmpty()) {
                 info.templateTable = methodSharding.templateTable();
@@ -213,58 +201,74 @@ public class ShardingKeyAspect {
      */
     private static class ShardingInfo {
         String logicTable;
-        String strategy;
         int tableCount;
-        String shardingKey;
         String templateTable;
     }
 
     /**
      * 提取方法参数中的分片键
+     * 固定使用 "id" 字段作为分片键，使用 HASH 策略
      * 
      * @param method 方法
      * @param args 方法参数
-     * @param shardingInfo 分表信息（包含分片键字段名）
-     * @return 分片键信息，如果找不到返回 null
+     * @return 分片键值，如果找不到返回 null
      */
-    private ShardingKeyInfo extractShardingKey(Method method, Object[] args, ShardingInfo shardingInfo) {
+    private ShardingKeyInfo extractShardingKey(Method method, Object[] args) {
         if (args == null || args.length == 0) {
+            log.debug("方法 {} 没有参数，无法提取分片键", method.getName());
             return null;
         }
 
-        // 获取分片键字段名（从 @Sharding 注解配置中获取）
-        String shardingKeyFieldName = "id"; // 默认使用 id
-        if (shardingInfo != null && shardingInfo.shardingKey != null && !shardingInfo.shardingKey.isEmpty()) {
-            shardingKeyFieldName = shardingInfo.shardingKey;
+        String methodName = method.getName();
+        log.debug("开始提取分片键: method={}, args.length={}", methodName, args.length);
+
+        // 1. 如果只有一个参数，且是基本类型或包装类型，直接作为分片键
+        if (args.length == 1 && args[0] != null) {
+            Object arg = args[0];
+            Class<?> argType = arg.getClass();
+            
+            // 检查是否是基本类型或包装类型（Long, Integer, String 等）
+            if (isPrimitiveOrWrapper(argType) || argType == String.class) {
+                log.info("从单个基本类型参数提取分片键: method={}, type={}, value={}", 
+                        methodName, argType.getSimpleName(), arg);
+                return new ShardingKeyInfo(String.valueOf(arg));
+            }
+            
+            // 如果是 Map 类型（MyBatis 参数映射），尝试从 Map 中获取 id
+            if (arg instanceof java.util.Map) {
+                @SuppressWarnings("unchecked")
+                java.util.Map<String, Object> paramMap = (java.util.Map<String, Object>) arg;
+                Object idValue = paramMap.get("id");
+                if (idValue == null) {
+                    idValue = paramMap.get("Id");
+                    if (idValue == null) {
+                        idValue = paramMap.get("ID");
+                    }
+                }
+                if (idValue != null) {
+                    log.info("从 Map 参数中提取分片键: method={}, value={}", methodName, idValue);
+                    return new ShardingKeyInfo(String.valueOf(idValue));
+                }
+            }
         }
 
-        // 1. 查找实体对象参数中的分片键字段
-        for (Object arg : args) {
+        // 2. 查找实体对象参数中的 id 字段
+        for (int i = 0; i < args.length; i++) {
+            Object arg = args[i];
             if (arg != null) {
-                ShardingKeyInfo info = extractShardingKeyFromEntity(arg, shardingKeyFieldName);
+                log.debug("检查参数[{}]: type={}", i, arg.getClass().getName());
+                ShardingKeyInfo info = extractIdFromEntity(arg);
                 if (info != null) {
+                    log.info("从实体对象参数[{}]提取分片键: method={}, value={}", i, methodName, info.value);
                     return info;
                 }
             }
         }
-
-        // 2. 如果方法名包含 "ById" 或 "By" + 字段名，且只有一个参数，尝试将该参数作为分片键
-        // 例如：deleteById(Long id), selectById(Long id)
-        String methodName = method.getName().toLowerCase();
-        if (methodName.contains("byid") || methodName.contains("by")) {
-            // 如果只有一个参数，且参数类型是基本类型或包装类型，可能是ID
-            if (args.length == 1 && args[0] != null) {
-                Object idValue = args[0];
-                Class<?> idType = idValue.getClass();
-                // 检查是否是基本类型或包装类型（Long, Integer, String 等）
-                if (isPrimitiveOrWrapper(idType) || idType == String.class) {
-                    log.debug("从方法名和参数推断分片键: method={}, shardingKeyField={}, value={}", 
-                            methodName, shardingKeyFieldName, idValue);
-                    return new ShardingKeyInfo(String.valueOf(idValue), shardingKeyFieldName);
-                }
-            }
-        }
-
+        log.info("无法提取分片键: method={}, args.length={}, args.types={}",
+                methodName, args.length, 
+                java.util.Arrays.stream(args)
+                    .map(arg -> arg != null ? arg.getClass().getSimpleName() : "null")
+                    .collect(java.util.stream.Collectors.joining(", ")));
         return null;
     }
 
@@ -284,45 +288,98 @@ public class ShardingKeyAspect {
     }
 
     /**
-     * 从实体对象中提取分片键
+     * 从实体对象中提取 id 字段值
+     * 固定使用 "id" 字段作为分片键
      * 
      * @param entity 实体对象
-     * @param shardingKeyFieldName 分片键字段名（从 @Sharding 注解配置中获取）
      * @return 分片键信息，如果找不到返回 null
      */
-    private ShardingKeyInfo extractShardingKeyFromEntity(Object entity, String shardingKeyFieldName) {
-        if (entity == null || shardingKeyFieldName == null || shardingKeyFieldName.isEmpty()) {
+    private ShardingKeyInfo extractIdFromEntity(Object entity) {
+        if (entity == null) {
             return null;
         }
 
-        // 使用配置的分片键字段名从实体对象中提取值
-        Object value = getFieldValue(entity, shardingKeyFieldName);
+        // 固定使用 id 字段从实体对象中提取值
+        Object value = getFieldValue(entity, "id");
         if (value != null) {
-            return new ShardingKeyInfo(String.valueOf(value), shardingKeyFieldName);
+            log.debug("从实体对象提取 id 成功: entityClass={}, value={}", 
+                    entity.getClass().getSimpleName(), value);
+            return new ShardingKeyInfo(String.valueOf(value));
         }
 
+        log.debug("从实体对象提取 id 失败: entityClass={}", entity.getClass().getSimpleName());
         return null;
     }
 
     /**
      * 获取字段值
+     * 支持通过字段名和 getter 方法获取
      */
     private Object getFieldValue(Object obj, String fieldName) {
-        try {
-            Field field = obj.getClass().getDeclaredField(fieldName);
-            field.setAccessible(true);
-            return field.get(obj);
-        } catch (Exception e) {
-            // 尝试通过 getter 方法
-            try {
-                String getterName = "get" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
-                Method getter = obj.getClass().getMethod(getterName);
-                return getter.invoke(obj);
-            } catch (Exception ex) {
-                log.debug("无法获取字段值: {}", fieldName);
-                return null;
-            }
+        if (obj == null || fieldName == null || fieldName.isEmpty()) {
+            return null;
         }
+
+        Class<?> clazz = obj.getClass();
+        
+        // 1. 尝试直接获取字段
+        try {
+            Field field = clazz.getDeclaredField(fieldName);
+            field.setAccessible(true);
+            Object value = field.get(obj);
+            if (value != null) {
+                return value;
+            }
+        } catch (NoSuchFieldException e) {
+            // 字段不存在，继续尝试 getter 方法
+        } catch (Exception e) {
+            log.debug("获取字段 {} 失败: {}", fieldName, e.getMessage());
+        }
+
+        // 2. 尝试通过 getter 方法获取
+        try {
+            // 尝试 getXxx() 方法
+            String getterName = "get" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
+            Method getter = clazz.getMethod(getterName);
+            Object value = getter.invoke(obj);
+            if (value != null) {
+                return value;
+            }
+        } catch (NoSuchMethodException e) {
+            // getter 方法不存在，尝试 isXxx() 方法（用于 boolean 类型）
+            try {
+                String getterName = "is" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
+                Method getter = clazz.getMethod(getterName);
+                Object value = getter.invoke(obj);
+                if (value != null) {
+                    return value;
+                }
+            } catch (Exception ex) {
+                // 忽略
+            }
+        } catch (Exception e) {
+            log.debug("调用 getter 方法获取 {} 失败: {}", fieldName, e.getMessage());
+        }
+
+        // 3. 遍历所有字段，查找匹配的字段（忽略大小写）
+        try {
+            Field[] fields = clazz.getDeclaredFields();
+            for (Field field : fields) {
+                if (field.getName().equalsIgnoreCase(fieldName)) {
+                    field.setAccessible(true);
+                    Object value = field.get(obj);
+                    if (value != null) {
+                        log.debug("通过忽略大小写匹配找到字段: {} -> {}", fieldName, field.getName());
+                        return value;
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.debug("遍历字段查找 {} 失败: {}", fieldName, e.getMessage());
+        }
+
+        log.debug("无法获取字段值: class={}, field={}", clazz.getSimpleName(), fieldName);
+        return null;
     }
 
 
@@ -394,11 +451,12 @@ public class ShardingKeyAspect {
 
     /**
      * 分片键信息
+     * 固定使用 id 字段，使用 HASH 策略
      */
     private static class ShardingKeyInfo {
         String value;
 
-        ShardingKeyInfo(String value, String name) {
+        ShardingKeyInfo(String value) {
             this.value = value;
         }
     }

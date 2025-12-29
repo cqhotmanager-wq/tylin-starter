@@ -24,11 +24,6 @@ public class ShardingProperties {
     private int defaultTableCount = 4;
 
     /**
-     * 默认分片策略
-     */
-    private String defaultStrategy = "hash";
-
-    /**
      * 是否启用读写分离
      */
     private boolean readWriteSplitEnabled = false;

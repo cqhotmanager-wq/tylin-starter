@@ -58,9 +58,9 @@ public class DataTableRouter {
                 // 根据物理表数量计算分片索引
                 int tableCount = physicalTables.size();
                 
-                // 创建元数据记录（会自动计算并创建）
+                // 创建元数据记录（会自动计算并创建，固定使用 HASH 策略）
                 String createdTable = shardingMetadataService.getOrCreatePhysicalTableName(
-                        logicTable, shardingKey, tableCount, "hash");
+                        logicTable, shardingKey, tableCount);
                 log.info("动态创建元数据: logicTable={}, shardingKey={}, physicalTable={}", 
                         logicTable, shardingKey, createdTable);
                 return Optional.of(createdTable);
