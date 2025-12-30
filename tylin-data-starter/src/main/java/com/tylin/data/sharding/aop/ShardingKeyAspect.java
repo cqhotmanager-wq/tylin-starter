@@ -1,8 +1,10 @@
 package com.tylin.data.sharding.aop;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.tylin.common.util.SnowflakeIdUtils;
 import com.tylin.data.sharding.annotation.Sharding;
 import com.tylin.data.sharding.context.ShardingContext;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Mapper;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -15,7 +17,7 @@ import org.springframework.stereotype.Component;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
-import java.util.Arrays;
+
 
 /**
  * 分片键 AOP 切面
@@ -37,6 +39,7 @@ import java.util.Arrays;
 @Order(1)
 @ConditionalOnProperty(prefix = "app.sharding", name = "enabled", havingValue = "true", matchIfMissing = false)
 public class ShardingKeyAspect {
+
 
     /**
      * 拦截 Mapper 接口方法
@@ -290,6 +293,7 @@ public class ShardingKeyAspect {
     /**
      * 从实体对象中提取 id 字段值
      * 固定使用 "id" 字段作为分片键
+     * 如果 id 为空，则使用 SnowflakeIdUtils 生成新的 ID 并赋值到实体对象
      * 
      * @param entity 实体对象
      * @return 分片键信息，如果找不到返回 null
@@ -302,7 +306,7 @@ public class ShardingKeyAspect {
         // 固定使用 id 字段从实体对象中提取值
         Object value = getFieldValue(entity, "id");
         if (value != null) {
-            log.debug("从实体对象提取 id 成功: entityClass={}, value={}", 
+            log.debug("从实体对象提取 id 成功: entityClass={}, value={}",
                     entity.getClass().getSimpleName(), value);
             return new ShardingKeyInfo(String.valueOf(value));
         }
@@ -382,6 +386,90 @@ public class ShardingKeyAspect {
         return null;
     }
 
+    /**
+     * 设置字段值
+     * 支持通过字段名和 setter 方法设置
+     * 
+     * @param obj 对象
+     * @param fieldName 字段名
+     * @param value 字段值
+     */
+    private void setFieldValue(Object obj, String fieldName, Object value) {
+        if (obj == null || fieldName == null || fieldName.isEmpty()) {
+            return;
+        }
+
+        Class<?> clazz = obj.getClass();
+        
+        // 1. 尝试直接设置字段
+        try {
+            Field field = clazz.getDeclaredField(fieldName);
+            field.setAccessible(true);
+            field.set(obj, value);
+            log.debug("通过字段设置值成功: class={}, field={}, value={}", 
+                    clazz.getSimpleName(), fieldName, value);
+            return;
+        } catch (NoSuchFieldException e) {
+            // 字段不存在，继续尝试 setter 方法
+        } catch (Exception e) {
+            log.debug("设置字段 {} 失败: {}", fieldName, e.getMessage());
+        }
+
+        // 2. 尝试通过 setter 方法设置
+        try {
+            String setterName = "set" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
+            // 获取字段类型
+            Class<?> fieldType = value != null ? value.getClass() : Object.class;
+            // 尝试找到匹配的 setter 方法
+            Method setter = clazz.getMethod(setterName, fieldType);
+            setter.invoke(obj, value);
+            log.debug("通过 setter 方法设置值成功: class={}, method={}, value={}", 
+                    clazz.getSimpleName(), setterName, value);
+            return;
+        } catch (NoSuchMethodException e) {
+            // setter 方法不存在，尝试查找兼容类型的 setter
+            try {
+                // 查找所有 setter 方法
+                Method[] methods = clazz.getMethods();
+                String setterName = "set" + fieldName.substring(0, 1).toUpperCase() + fieldName.substring(1);
+                for (Method method : methods) {
+                    if (method.getName().equals(setterName) && method.getParameterCount() == 1) {
+                        Class<?> paramType = method.getParameterTypes()[0];
+                        // 尝试类型转换
+                        if (value != null && paramType.isAssignableFrom(value.getClass())) {
+                            method.invoke(obj, value);
+                            log.debug("通过兼容类型 setter 方法设置值成功: class={}, method={}, value={}", 
+                                    clazz.getSimpleName(), setterName, value);
+                            return;
+                        }
+                    }
+                }
+            } catch (Exception ex) {
+                log.debug("查找兼容类型 setter 方法失败: {}", ex.getMessage());
+            }
+        } catch (Exception e) {
+            log.debug("调用 setter 方法设置 {} 失败: {}", fieldName, e.getMessage());
+        }
+
+        // 3. 遍历所有字段，查找匹配的字段（忽略大小写）
+        try {
+            Field[] fields = clazz.getDeclaredFields();
+            for (Field field : fields) {
+                if (field.getName().equalsIgnoreCase(fieldName)) {
+                    field.setAccessible(true);
+                    field.set(obj, value);
+                    log.debug("通过忽略大小写匹配字段设置值成功: {} -> {}, value={}", 
+                            fieldName, field.getName(), value);
+                    return;
+                }
+            }
+        } catch (Exception e) {
+            log.debug("遍历字段设置 {} 失败: {}", fieldName, e.getMessage());
+        }
+
+        log.warn("无法设置字段值: class={}, field={}, value={}", 
+                clazz.getSimpleName(), fieldName, value);
+    }
 
     /**
      * 判断是否是 Mapper 接口

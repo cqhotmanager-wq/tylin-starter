@@ -1,5 +1,10 @@
 package com.tylin.data.config;
 
+import com.baomidou.mybatisplus.annotation.DbType;
+import com.baomidou.mybatisplus.extension.plugins.MybatisPlusInterceptor;
+import com.baomidou.mybatisplus.extension.plugins.inner.PaginationInnerInterceptor;
+import com.tylin.common.util.SnowflakeIdUtils;
+import com.tylin.data.handler.BaseMetaObjectHandler;
 import com.tylin.data.sharding.interceptor.DataShardingInterceptor;
 import com.tylin.data.sharding.router.DataTableRouter;
 import lombok.extern.slf4j.Slf4j;
@@ -9,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationListener;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.ContextRefreshedEvent;
@@ -36,10 +42,12 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
     @Autowired
     private DataTableRouter dataTableRouter;
 
+    @Autowired
+    private SnowflakeIdUtils snowflakeIdUtils;
+
     public DataShardingInterceptor getShardingInterceptor() {
         return new DataShardingInterceptor(dataTableRouter);
     }
-
 
     /**
      * 注册分片拦截器（如果启用）
@@ -86,12 +94,21 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
             if (dataShardingInterceptor == null) {
                 return;
             }
+            /**
+             * 添加分页插件
+             */
+
+            MybatisPlusInterceptor mybatisPlusInterceptor = new MybatisPlusInterceptor();
+            mybatisPlusInterceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL)); // 如果配置多个插件, 切记分页最后添加
+
+
 
             // 注册拦截器到所有 SqlSessionFactory
             int registeredCount = 0;
             for (SqlSessionFactory sqlSessionFactory : sqlSessionFactories) {
                 org.apache.ibatis.session.Configuration configuration = sqlSessionFactory.getConfiguration();
                 if (!configuration.getInterceptors().contains(dataShardingInterceptor)) {
+                    configuration.addInterceptor(mybatisPlusInterceptor);
                     configuration.addInterceptor(dataShardingInterceptor);
                     registeredCount++;
                     log.info("分片拦截器已注册到 SqlSessionFactory: {}", sqlSessionFactory.getClass().getName());

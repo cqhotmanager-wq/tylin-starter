@@ -267,7 +267,6 @@ public class DataSqlRewriteHelper {
         if (sql == null || logicTable == null || physicalTables == null || physicalTables.isEmpty()) {
             return sql;
         }
-
         if (physicalTables.size() == 1) {
             // 如果只有一个物理表，直接重写表名
             return rewriteSelect(sql, logicTable, physicalTables.get(0));

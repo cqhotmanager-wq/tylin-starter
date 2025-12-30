@@ -2,6 +2,7 @@ package com.tylin.data.handler;
 
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import com.tylin.common.util.SnowflakeIdUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -40,13 +41,9 @@ import java.time.LocalDateTime;
  * @see MetaObjectHandler
  */
 @Component
+@Slf4j
 public class BaseMetaObjectHandler implements MetaObjectHandler {
 
-    /**
-     * 雪花算法ID生成工具
-     */
-    @Autowired
-    private SnowflakeIdUtils snowflakeIdUtils;
 
     /**
      * 插入时自动填充字段
@@ -58,12 +55,7 @@ public class BaseMetaObjectHandler implements MetaObjectHandler {
      */
     @Override
     public void insertFill(MetaObject metaObject) {
-        // 检查并填充ID
-        Object id = this.getFieldValByName("id", metaObject);
-        if (id == null) {
-            this.setFieldValByName("id", snowflakeIdUtils.nextId(), metaObject);
-        }
-        
+
         // 检查并填充创建时间
         Object createdAt = this.getFieldValByName("createdAt", metaObject);
         if (createdAt == null) {
