@@ -121,14 +121,89 @@ public class ShardingAutoConfiguration implements ApplicationListener<ContextRef
      * 初始化元数据表
      */
     private void initMetadataTable(JdbcTemplate jdbcTemplate) {
-        log.info("创建分表元数据表");
+        log.info("检查并创建分表元数据表");
+        
+        // 先检查表是否存在
+        if (tableExists(jdbcTemplate, "sharding_metadata")) {
+            log.info("分片元数据表已存在，跳过创建");
+            return;
+        }
+        
+        log.info("分片元数据表不存在，开始创建");
         try {
             String createTableSql = CreateSQL.getSqlByDbType(this.dbType);
-
-            jdbcTemplate.execute(createTableSql);
+            if(createTableSql != null) {
+                if (createTableSql.indexOf(";") != 0) {
+                    String[] sqlStatements = createTableSql.split(";");
+                    for (String sql : sqlStatements) {
+                        sql = sql.trim();
+                        if (!sql.isEmpty() && !sql.equalsIgnoreCase("commit")) {
+                            jdbcTemplate.execute(sql);
+                        }
+                    }
+                } else {
+                    jdbcTemplate.execute(createTableSql);
+                }
+            }
             log.info("分片元数据表初始化完成");
         } catch (Exception e) {
             log.warn("初始化分片元数据表失败", e);
+        }
+    }
+
+    /**
+     * 检查表是否存在
+     * 根据不同的数据库类型使用不同的查询方式
+     *
+     * @param jdbcTemplate JdbcTemplate
+     * @param tableName 表名
+     * @return 表是否存在
+     */
+    private boolean tableExists(JdbcTemplate jdbcTemplate, String tableName) {
+        if (jdbcTemplate == null || tableName == null || tableName.isEmpty()) {
+            return false;
+        }
+
+        try {
+            String checkSql;
+            String dbTypeLower = this.dbType != null ? this.dbType.toLowerCase() : "mysql";
+            
+            switch (dbTypeLower) {
+                case "mysql":
+                    checkSql = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?";
+                    break;
+                case "postgresql":
+                case "pg":
+                    checkSql = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name = ?";
+                    break;
+                case "dm":
+                case "dameng":
+                    // 达梦数据库：查询 user_tables（当前用户表）或 dba_tables（所有表）
+                    checkSql = "SELECT COUNT(*) FROM user_tables WHERE table_name = UPPER(?)";
+                    break;
+                case "sqlserver":
+                case "sql_server":
+                case "mssql":
+                    checkSql = "SELECT COUNT(*) FROM sys.tables WHERE name = ?";
+                    break;
+                case "oracle":
+                    checkSql = "SELECT COUNT(*) FROM user_tables WHERE table_name = UPPER(?)";
+                    break;
+                default:
+                    // 默认使用 MySQL 方式
+                    checkSql = "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = ?";
+                    log.debug("未知数据库类型: {}，使用默认 MySQL 方式检查表是否存在", this.dbType);
+            }
+
+            Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class, tableName);
+            boolean exists = count != null && count > 0;
+            log.debug("检查表是否存在: tableName={}, exists={}", tableName, exists);
+            return exists;
+        } catch (Exception e) {
+            // 如果查询失败，可能是表不存在，也可能是数据库不支持该查询方式
+            // 返回 false，让后续的 CREATE TABLE IF NOT EXISTS 来处理
+            log.debug("检查表是否存在时出错: tableName={}, error={}", tableName, e.getMessage());
+            return false;
         }
     }
 
@@ -143,7 +218,8 @@ public class ShardingAutoConfiguration implements ApplicationListener<ContextRef
         }
 
         if (tableManager == null) {
-            log.debug("TableManager 未注入，将直接使用 JdbcTemplate 创建分表");
+            log.warn("TableManager 未注入，无法创建分表");
+            return;
         }
 
         try {
@@ -231,17 +307,12 @@ public class ShardingAutoConfiguration implements ApplicationListener<ContextRef
                             physicalTables.add(logicTable + "_" + i);
                         }
 
-                        // 使用 TableManager 或直接使用 JdbcTemplate
+                        // 使用 TableManager 创建分表
                         int successCount = 0;
                         if (tableManager != null) {
                             successCount = tableManager.createTablesLike(actualTemplateTable, physicalTables);
                         } else {
-                            // 如果没有 TableManager，直接使用 JdbcTemplate 创建
-                            for (String physicalTable : physicalTables) {
-                                if (createTableLike(actualTemplateTable, physicalTable)) {
-                                    successCount++;
-                                }
-                            }
+                            log.warn("TableManager 未注入，无法创建分表: logicTable={}", logicTable);
                         }
                         log.info("逻辑表 {} 自动创建分表完成，成功创建 {} 个分表", logicTable, successCount);
                         
@@ -332,34 +403,6 @@ public class ShardingAutoConfiguration implements ApplicationListener<ContextRef
     }
 
     /**
-     * 基于模板表创建新表（直接使用 JdbcTemplate）
-     */
-    private boolean createTableLike(String templateTable, String newTable) {
-        if (jdbcTemplate == null) {
-            log.warn("JdbcTemplate 未配置，无法创建表");
-            return false;
-        }
-        try {
-            // 检查表是否已存在
-            String checkSql = "SELECT COUNT(*) FROM sharding_metadata WHERE physical_table = ?";
-            Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class, newTable);
-            if (count != null && count > 0) {
-                log.debug("表已存在: {}", newTable);
-                return true;
-            }
-
-            // 基于模板表创建新表
-            String sql = String.format("CREATE TABLE IF NOT EXISTS %s LIKE %s", newTable, templateTable);
-            jdbcTemplate.execute(sql);
-            log.info("创建表成功: {} (基于模板表: {})", newTable, templateTable);
-            return true;
-        } catch (Exception e) {
-            log.error("创建表失败: templateTable={}, newTable={}", templateTable, newTable, e);
-            return false;
-        }
-    }
-
-    /**
      * 从 resources 目录读取 SQL 文件并创建模板表
      *
      * @param sqlFileName SQL 文件名（如：user_template.sql）
@@ -417,16 +460,10 @@ public class ShardingAutoConfiguration implements ApplicationListener<ContextRef
                 return null;
             }
 
-            // 检查表是否已存在
-            try {
-                String checkSql = "SELECT COUNT(*) FROM sharding_metadata WHERE physical_table = ?";
-                Integer count = jdbcTemplate.queryForObject(checkSql, Integer.class, tableName);
-                if (count != null && count > 0) {
-                    log.info("模板表 {} 已存在（根据元数据表），跳过创建", tableName);
-                    return tableName;
-                }
-            } catch (Exception e) {
-                log.debug("检查模板表是否存在时出错，继续创建: {}", e.getMessage());
+            // 检查表是否已存在（使用 TableManager）
+            if (tableManager != null && tableManager.tableExists(tableName)) {
+                log.info("模板表 {} 已存在，跳过创建", tableName);
+                return tableName;
             }
 
             // 执行 SQL 创建模板表

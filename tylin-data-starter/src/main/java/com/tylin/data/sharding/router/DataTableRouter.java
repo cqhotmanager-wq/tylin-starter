@@ -1,7 +1,8 @@
 package com.tylin.data.sharding.router;
 
-import com.tylin.data.sharding.metadata.entity.ShardingMetadata;
 import com.tylin.data.sharding.metadata.service.ShardingMetadataService;
+import com.tylin.data.sharding.strategy.ShardingStrategy;
+import com.tylin.data.sharding.strategy.ShardingStrategyFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -13,6 +14,9 @@ import java.util.Optional;
 /**
  * Data 表路由器
  * 根据分片键路由到对应的物理表
+ * 
+ * 注意：路由时直接根据分片键计算物理表名，不查询或创建元数据记录
+ * 元数据记录只在建表时创建，不在每次插入时创建
  *
  * @author tylin
  * @since 1.0.0
@@ -27,6 +31,7 @@ public class DataTableRouter {
 
     /**
      * 根据逻辑表名和分片键路由到物理表
+     * 直接根据分片键计算物理表名，不查询或创建元数据记录
      *
      * @param logicTable 逻辑表名
      * @param shardingKey 分片键
@@ -38,41 +43,30 @@ public class DataTableRouter {
             return Optional.empty();
         }
 
-        log.info("开始路由: logicTable={}, shardingKey={}", logicTable, shardingKey);
+        log.debug("开始路由: logicTable={}, shardingKey={}", logicTable, shardingKey);
 
         try {
-            // 1. 先尝试查找已存在的元数据
-            ShardingMetadata metadata = shardingMetadataService.findByLogicTableAndShardingKey(logicTable, shardingKey);
-            if (metadata != null) {
-                log.info("找到已存在的元数据: logicTable={}, shardingKey={}, physicalTable={}", 
-                        logicTable, shardingKey, metadata.getPhysicalTable());
-                return Optional.of(metadata.getPhysicalTable());
-            }
-            log.info("ShardingMetadata:{}", metadata);
-            // 2. 如果不存在，尝试动态创建（需要获取分表配置）
-            // 获取逻辑表的所有物理表，计算应该路由到哪个表
+            // 获取逻辑表的所有物理表，用于计算表数量
             List<String> physicalTables = shardingMetadataService.findAllPhysicalTables(logicTable);
-            log.info("逻辑表 {} 的物理表列表: {}", logicTable, physicalTables);
             
-            if (!physicalTables.isEmpty()) {
-                // 根据物理表数量计算分片索引
-                int tableCount = physicalTables.size();
-                
-                // 创建元数据记录（会自动计算并创建，固定使用 HASH 策略）
-                String createdTable = shardingMetadataService.getOrCreatePhysicalTableName(
-                        logicTable, shardingKey, tableCount);
-                log.info("动态创建元数据: logicTable={}, shardingKey={}, physicalTable={}", 
-                        logicTable, shardingKey, createdTable);
-                return Optional.of(createdTable);
+            if (physicalTables.isEmpty()) {
+                log.warn("无法找到逻辑表 {} 的物理表，分片键: {}", logicTable, shardingKey);
+                return Optional.empty();
             }
 
-            log.info("无法找到逻辑表 {} 的物理表，分片键: {}", logicTable, shardingKey);
-        } catch (Exception e) {
-            e.printStackTrace();
-            log.error("路由表失败: logicTable={}, shardingKey={}", logicTable, shardingKey, e);
-        }
+            // 根据物理表数量计算分片索引（固定使用 HASH 策略）
+            int tableCount = physicalTables.size();
+            ShardingStrategy shardingStrategy = ShardingStrategyFactory.getStrategy("hash");
+            String suffix = shardingStrategy.calculateTableSuffix(shardingKey, tableCount);
+            String physicalTable = logicTable + suffix;
 
-        return Optional.empty();
+            log.debug("路由计算完成: logicTable={}, shardingKey={}, tableCount={}, physicalTable={}", 
+                    logicTable, shardingKey, tableCount, physicalTable);
+            return Optional.of(physicalTable);
+        } catch (Exception e) {
+            log.error("路由表失败: logicTable={}, shardingKey={}", logicTable, shardingKey, e);
+            return Optional.empty();
+        }
     }
 
     /**

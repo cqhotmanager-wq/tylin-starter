@@ -136,11 +136,67 @@ public class DataShardingInterceptor implements Interceptor {
             log.info("SQL 重写成功: 逻辑表 {} -> {}, 原始SQL: {}, 重写后SQL: {}", 
                     context.getLogicTable(), physicalTableInfo, originalSql, rewrittenSql);
             
+            // 检查是否是 UNION ALL 查询（需要复制参数映射）
+            boolean isUnionAll = rewrittenSql.toUpperCase().contains("UNION ALL");
+            java.util.List<org.apache.ibatis.mapping.ParameterMapping> parameterMappings = boundSql.getParameterMappings();
+            
+            // 如果是 UNION ALL 查询，需要为每个 SELECT 语句复制参数映射
+            if (isUnionAll && parameterMappings != null && !parameterMappings.isEmpty()) {
+                // 计算 UNION ALL 的数量（通过统计 "UNION ALL" 的出现次数）
+                String upperSql = rewrittenSql.toUpperCase();
+                int unionAllCount = 0;
+                int index = 0;
+                while ((index = upperSql.indexOf("UNION ALL", index)) != -1) {
+                    unionAllCount++;
+                    index += "UNION ALL".length();
+                }
+                int totalSelects = unionAllCount + 1; // UNION ALL 数量 + 1 = SELECT 语句总数
+                
+                log.info("检测到 UNION ALL 查询，SELECT 语句数量: {}, 原始参数映射数量: {}", 
+                        totalSelects, parameterMappings.size());
+                
+                // 为每个 SELECT 语句复制参数映射
+                java.util.List<org.apache.ibatis.mapping.ParameterMapping> expandedMappings = new java.util.ArrayList<>();
+                for (int i = 0; i < totalSelects; i++) {
+                    for (org.apache.ibatis.mapping.ParameterMapping mapping : parameterMappings) {
+                        // 创建新的 ParameterMapping（复制原有映射）
+                        org.apache.ibatis.mapping.ParameterMapping.Builder builder = new org.apache.ibatis.mapping.ParameterMapping.Builder(
+                                ms.getConfiguration(),
+                                mapping.getProperty(),
+                                mapping.getJavaType()
+                        );
+                        if (mapping.getJdbcType() != null) {
+                            builder.jdbcType(mapping.getJdbcType());
+                        }
+                        if (mapping.getJdbcTypeName() != null) {
+                            builder.jdbcTypeName(mapping.getJdbcTypeName());
+                        }
+                        if (mapping.getMode() != null) {
+                            builder.mode(mapping.getMode());
+                        }
+                        if (mapping.getNumericScale() != null) {
+                            builder.numericScale(mapping.getNumericScale());
+                        }
+                        if (mapping.getResultMapId() != null) {
+                            builder.resultMapId(mapping.getResultMapId());
+                        }
+                        if (mapping.getTypeHandler() != null) {
+                            builder.typeHandler(mapping.getTypeHandler());
+                        }
+                        expandedMappings.add(builder.build());
+                    }
+                }
+                
+                log.info("扩展后的参数映射数量: {} (原始: {} × SELECT数量: {})", 
+                        expandedMappings.size(), parameterMappings.size(), totalSelects);
+                parameterMappings = expandedMappings;
+            }
+            
             // 创建新的 BoundSql 对象
             BoundSql newBoundSql = new BoundSql(
                     ms.getConfiguration(),
                     rewrittenSql,
-                    boundSql.getParameterMappings(),
+                    parameterMappings,
                     parameter
             );
             
