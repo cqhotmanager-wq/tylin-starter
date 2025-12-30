@@ -1,5 +1,6 @@
 package com.tylin.data.sharding.config;
 
+import com.tylin.data.enums.CreateSQL;
 import com.tylin.data.sharding.annotation.Sharding;
 import com.tylin.data.sharding.metadata.entity.ShardingMetadata;
 import com.tylin.data.sharding.metadata.service.ShardingMetadataService;
@@ -8,6 +9,7 @@ import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.annotations.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.ApplicationContext;
@@ -56,6 +58,8 @@ public class ShardingAutoConfiguration implements ApplicationListener<ContextRef
 
     @Autowired(required = false)
     private ShardingMetadataService shardingMetadataService;
+    @Value("${mybatis-plus.configuration.db-type:mysql}")
+    private String dbType;
 
     /**
      * PostConstruct：确认配置类被 Spring 管理
@@ -119,22 +123,7 @@ public class ShardingAutoConfiguration implements ApplicationListener<ContextRef
     private void initMetadataTable(JdbcTemplate jdbcTemplate) {
         log.info("创建分表元数据表");
         try {
-            String createTableSql = "CREATE TABLE IF NOT EXISTS sharding_metadata (" +
-                    "id BIGINT AUTO_INCREMENT PRIMARY KEY," +
-                    "logic_table VARCHAR(100) NOT NULL COMMENT '逻辑表名'," +
-                    "physical_table VARCHAR(100) NOT NULL COMMENT '物理表名'," +
-                    "sharding_key VARCHAR(100) NOT NULL COMMENT '分片键值'," +
-                    "table_index INT NOT NULL COMMENT '分表索引'," +
-                    "start_time DATETIME COMMENT '开始时间'," +
-                    "end_time DATETIME COMMENT '结束时间'," +
-                    "db_name VARCHAR(100) COMMENT '数据库名称'," +
-                    "create_time DATETIME NOT NULL COMMENT '创建时间'," +
-                    "update_time DATETIME NOT NULL COMMENT '更新时间'," +
-                    "UNIQUE KEY uk_logic_sharding (logic_table, sharding_key)," +
-                    "KEY idx_logic_table (logic_table)," +
-                    "KEY idx_table_index (logic_table, table_index)," +
-                    "KEY idx_db_name (db_name)" +
-                    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='分片元数据表'";
+            String createTableSql = CreateSQL.getSqlByDbType(this.dbType);
 
             jdbcTemplate.execute(createTableSql);
             log.info("分片元数据表初始化完成");
