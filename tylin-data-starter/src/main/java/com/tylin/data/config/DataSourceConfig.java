@@ -99,7 +99,35 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
              */
 
             MybatisPlusInterceptor mybatisPlusInterceptor = new MybatisPlusInterceptor();
-            mybatisPlusInterceptor.addInnerInterceptor(new PaginationInnerInterceptor(DbType.MYSQL)); // 如果配置多个插件, 切记分页最后添加
+            // 根据配置自动识别数据库类型，设置分页插件
+            PaginationInnerInterceptor pagination = new PaginationInnerInterceptor();
+            // 设置数据库类型，可根据需求切换
+            switch (dbType.toLowerCase()) {
+                case "mysql":
+                    pagination.setDbType(DbType.MYSQL);
+                    break;
+                case "oracle":
+                    pagination.setDbType(DbType.ORACLE);
+                    break;
+                case "dm":    // 达梦数据库
+                case "dameng":
+                    pagination.setDbType(DbType.DM);
+                    break;
+                case "postgresql":
+                case "pg":
+                    pagination.setDbType(DbType.POSTGRE_SQL);
+                    break;
+                case "sqlserver":
+                case "sql_server":
+                case "mssql":
+                    pagination.setDbType(DbType.SQL_SERVER);
+                    break;
+                // 还可以继续扩展其他数据库
+                default:
+                    pagination.setDbType(DbType.MYSQL); // 默认mysql
+            }
+            interceptor.addInnerInterceptor(pagination);
+            mybatisPlusInterceptor.addInnerInterceptor(interceptor); // 如果配置多个插件, 切记分页最后添加
 
 
 
