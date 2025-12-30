@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationListener;
@@ -42,8 +43,8 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
     @Autowired
     private DataTableRouter dataTableRouter;
 
-    @Autowired
-    private SnowflakeIdUtils snowflakeIdUtils;
+    @Value("${mybatis-plus.configuration.db-type:mysql}")
+    private String dbType;
 
     public DataShardingInterceptor getShardingInterceptor() {
         return new DataShardingInterceptor(dataTableRouter);
@@ -126,8 +127,7 @@ public class DataSourceConfig implements ApplicationListener<ContextRefreshedEve
                 default:
                     pagination.setDbType(DbType.MYSQL); // 默认mysql
             }
-            interceptor.addInnerInterceptor(pagination);
-            mybatisPlusInterceptor.addInnerInterceptor(interceptor); // 如果配置多个插件, 切记分页最后添加
+            mybatisPlusInterceptor.addInnerInterceptor(pagination); // 如果配置多个插件, 切记分页最后添加
 
 
 
