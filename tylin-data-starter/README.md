@@ -1,6 +1,6 @@
 # Tylin Data Starter
 
-数据源管理模块，提供动态数据源切换、多数据源配置、基础实体类、数据权限、分表路由等功能。基于 MyBatis-Flex 实现，支持自动填充、逻辑删除、分表分片、跨表查询等特性。
+数据源管理模块，提供动态数据源切换、多数据源配置、基础实体类、数据权限、分表路由等功能。基于 MyBatis-Plus 实现，支持自动填充、逻辑删除、分表分片、跨表查询等特性。
 
 ## 功能特性
 
@@ -10,7 +10,7 @@
 - ✅ **AOP切面**：自动拦截方法调用切换数据源
 - ✅ **基础实体类**：提供 BaseEntity 和 TreeEntity
 - ✅ **数据源上下文**：线程安全的数据源上下文管理
-- ✅ **数据权限**：基于 MyBatis-Flex 的数据权限拦截器，自动添加数据权限过滤条件
+- ✅ **数据权限**：基于 MyBatis-Plus 的数据权限拦截器，自动添加数据权限过滤条件
 - ✅ **自动填充**：支持创建时间、更新时间等字段的自动填充
 - ✅ **逻辑删除**：支持逻辑删除功能
 - ✅ **分表功能**：基于元数据的分表路由、跨表 Flux 查询、读写分离与自动建表（可选，通过配置启用）
@@ -236,8 +236,8 @@ app:
   datasource:
     active: ds1  # 默认数据源
 
-# MyBatis-Flex 配置
-mybatis-flex:
+# MyBatis-Plus 配置
+mybatis-plus:
   mapper-packages: com.example.mapper  # Mapper接口扫描路径
 
 # 分表配置（可选）
@@ -459,7 +459,7 @@ public class TenantService {
 
 ### 功能概述
 
-基于 MyBatis-Flex + JDBC 的分表路由、跨表 Flux 查询、读写分离与自动建表功能。支持基于元数据的分表管理，自动路由 SQL 到对应的物理表，并提供跨分表的流式查询能力。
+基于 MyBatis-Plus + JDBC 的分表路由、跨表 Flux 查询、读写分离与自动建表功能。支持基于元数据的分表管理，自动路由 SQL 到对应的物理表，并提供跨分表的流式查询能力。
 
 ### 启用分表功能
 
@@ -517,9 +517,9 @@ app:
 ```java
 package com.example.entity;
 
-import com.mybatisflex.annotation.Id;
-import com.mybatisflex.annotation.KeyType;
-import com.mybatisflex.annotation.Table;
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
@@ -527,10 +527,10 @@ import lombok.Data;
  * 使用 @ShardingTable 注解标识需要进行分表
  */
 @Data
-@Table("user")  // MyBatis-Flex 表名注解
+@TableName("user")  // MyBatis-Plus 表名注解
 public class User {
 
-    @Id(keyType = KeyType.Auto)
+    @TableId(type = IdType.AUTO)
     private Long id;
 
     private String username;
@@ -584,7 +584,7 @@ public class User {
 package com.example.mapper;
 
 import com.example.entity.User;
-import com.mybatisflex.core.BaseMapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -866,11 +866,12 @@ public class UserQueryService {
                 context.setPhysicalTable(physicalTableName);
                 context.setLogicTableName("user");
                 try {
-                    // 使用 MyBatis-Flex 的 QueryWrapper 构建查询条件
-                    QueryWrapper queryWrapper = QueryWrapper.create()
-                        .where("status = ?", status)
-                        .orderBy("create_time", false);
-                    return userMapper.selectListByQuery(queryWrapper);
+                    // 使用 MyBatis-Plus 的 QueryWrapper 构建查询条件
+                    com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<User> queryWrapper = 
+                        new com.baomidou.mybatisplus.core.conditions.query.QueryWrapper<User>()
+                        .eq("status", status)
+                        .orderByDesc("create_time");
+                    return userMapper.selectList(queryWrapper);
                 } finally {
                     ShardingContext.clear();
                 }
@@ -1470,4 +1471,4 @@ public class DataSourceHealthChecker {
 - **v1.0.1**: 添加基础实体类和树形实体类
 - **v1.0.2**: 优化数据源上下文管理和性能
 - **v1.1.0**: 添加数据权限功能，支持基于 MyBatis-Plus 的数据权限拦截器
-- **v2.0.0**: 迁移到 MyBatis-Flex，添加分表功能（基于元数据的分表路由、跨表 Flux 查询、读写分离与自动建表）
+- **v2.0.0**: 添加分表功能（基于元数据的分表路由、跨表 Flux 查询、读写分离与自动建表）
