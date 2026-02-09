@@ -21,7 +21,7 @@ import java.util.Map;
 
 @Configuration
 @ConditionalOnProperty(prefix = "spring.datasource.ds1", name = "url")
-@MapperScan(basePackages = "${mybatis-flex.mapper-packages:com.tylin.mapper}", sqlSessionFactoryRef = "sqlSessionFactory")
+@MapperScan(basePackages = "${mybatis-plus.mapper-packages:com.tylin.mapper}", sqlSessionFactoryRef = "sqlSessionFactory")
 public class DynamicDataSourceConfig {
 
     @Bean
