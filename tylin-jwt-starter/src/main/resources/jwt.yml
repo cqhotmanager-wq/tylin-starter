@@ -1,5 +1,0 @@
-app:
-  jwt:
-    enabled: true
-    secret: my-super-secret-key-123456
-    expiration: 7200

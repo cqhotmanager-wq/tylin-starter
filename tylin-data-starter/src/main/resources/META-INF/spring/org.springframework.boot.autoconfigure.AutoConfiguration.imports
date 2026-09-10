@@ -1,3 +1,0 @@
-com.tylin.data.config.DataSourceConfig
-com.tylin.data.config.DynamicDataSourceConfig
-com.tylin.data.sharding.config.ShardingAutoConfiguration

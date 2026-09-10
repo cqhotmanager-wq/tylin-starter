@@ -1,0 +1,95 @@
+{
+  "groups": [
+    {
+      "name": "chunyuw.swagger",
+      "type": "com.chunyuw.doc.properties.ApiDocProperties",
+      "sourceType": "com.chunyuw.doc.properties.ApiDocProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "chunyuw.swagger.title",
+      "type": "java.lang.String",
+      "description": "API 文档标题",
+      "defaultValue": "API Documentation"
+    },
+    {
+      "name": "chunyuw.swagger.description",
+      "type": "java.lang.String",
+      "description": "API 文档描述",
+      "defaultValue": "API Documentation for chunyuw Application"
+    },
+    {
+      "name": "chunyuw.swagger.version",
+      "type": "java.lang.String",
+      "description": "API 版本",
+      "defaultValue": "1.0.0"
+    },
+    {
+      "name": "chunyuw.swagger.contact-name",
+      "type": "java.lang.String",
+      "description": "联系人姓名",
+      "defaultValue": "chunyuw Team"
+    },
+    {
+      "name": "chunyuw.swagger.contact-email",
+      "type": "java.lang.String",
+      "description": "联系人邮箱",
+      "defaultValue": "contact@chunyuw.com"
+    },
+    {
+      "name": "chunyuw.swagger.contact-url",
+      "type": "java.lang.String",
+      "description": "联系人网址",
+      "defaultValue": "https://www.chunyuw.com"
+    },
+    {
+      "name": "chunyuw.swagger.license",
+      "type": "java.lang.String",
+      "description": "许可证名称",
+      "defaultValue": "Apache License 2.0"
+    },
+    {
+      "name": "chunyuw.swagger.license-url",
+      "type": "java.lang.String",
+      "description": "许可证网址",
+      "defaultValue": "https://www.apache.org/licenses/LICENSE-2.0"
+    },
+    {
+      "name": "chunyuw.swagger.terms-of-service-url",
+      "type": "java.lang.String",
+      "description": "服务条款网址",
+      "defaultValue": "https://www.chunyuw.com/terms"
+    },
+    {
+      "name": "chunyuw.swagger.base-package",
+      "type": "java.lang.String",
+      "description": "扫描的基础包路径",
+      "defaultValue": "com.chunyuw"
+    },
+    {
+      "name": "chunyuw.swagger.path-mapping",
+      "type": "java.lang.String",
+      "description": "扫描的路径",
+      "defaultValue": "/"
+    },
+    {
+      "name": "chunyuw.swagger.ui-enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用 Swagger UI",
+      "defaultValue": true
+    },
+    {
+      "name": "chunyuw.swagger.ui-path",
+      "type": "java.lang.String",
+      "description": "Swagger UI 访问路径",
+      "defaultValue": "/swagger-ui.html"
+    },
+    {
+      "name": "chunyuw.swagger.api-docs-path",
+      "type": "java.lang.String",
+      "description": "API 文档 JSON 路径",
+      "defaultValue": "/v2/api-docs"
+    }
+  ]
+}

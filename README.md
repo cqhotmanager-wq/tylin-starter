@@ -1,407 +1,196 @@
-# Tylin Starter
+# chunyuw Starter
 
-一套功能完善的 Spring Boot Starter 集合，提供企业级应用开发所需的各种功能模块，开箱即用，快速构建现代化应用。
+`chunyuw Starter` 是一套基于 Spring Boot 4.0.0 的多模块 Starter 集合，按能力拆分为可独立引入的模块，并通过 Spring Boot
+自动配置提供开箱即用的基础设施能力。
 
-## 📋 项目简介
+面向 LLM 和维护者的结构化项目知识库见 [`LLM-WIKI/`](LLM-WIKI/README.md)，其中包含架构、构建、配置和全部模块的源码导航。
 
-Tylin Starter 是一个基于 Spring Boot 3.x 的多模块 Starter 集合，旨在为 Java 企业级应用开发提供一站式解决方案。所有模块都遵循 Spring Boot 自动配置规范，支持零配置启动，同时提供丰富的配置选项以满足不同业务需求。
+面向代码生成和开发引导的可复用 Skills 见 [`chunyuw-skills/`](chunyuw-skills/README.md)。
 
-## ✨ 核心特性
+## 项目状态
 
-- 🚀 **开箱即用**：所有模块都支持 Spring Boot 自动配置，无需复杂配置即可使用
-- 📦 **模块化设计**：按功能划分模块，可按需引入，避免依赖冗余
-- 🔧 **灵活配置**：提供丰富的配置选项，支持通过配置文件自定义行为
-- 🛡️ **生产就绪**：经过充分测试，可直接用于生产环境
-- 📚 **完整文档**：每个模块都提供详细的 README 文档和使用示例
-- 🔒 **安全可靠**：内置安全认证、数据加密、权限控制等功能
-
-## 📦 模块列表
-
-| 模块 | 功能描述 | 版本 |
-|------|---------|------|
-| **tylin-common-starter** | 通用工具类模块，提供字符串、日期、文件、加密、Excel等常用工具 | 1.0-SNAPSHOT |
-| **tylin-data-starter** | 数据源管理模块，支持动态数据源切换、多数据源配置、分表路由等 | 1.0-SNAPSHOT |
-| **tylin-security-starter** | 安全认证模块，基于 Spring Security 和 JWT 的完整认证解决方案 | 1.0-SNAPSHOT |
-| **tylin-jwt-starter** | JWT Token 管理模块，提供 Token 生成、验证、刷新等功能 | 1.0-SNAPSHOT |
-| **tylin-redis-starter** | Redis 工具模块，提供缓存穿透、击穿、雪崩的完整解决方案 | 1.0-SNAPSHOT |
-| **tylin-elastic-starter** | Elasticsearch 集成模块，提供便捷的搜索功能 | 1.0-SNAPSHOT |
-| **tylin-oss-starter** | 对象存储模块，支持多种云存储服务 | 1.0-SNAPSHOT |
-| **tylin-doc-starter** | API 文档模块，基于 Swagger 的自动文档生成 | 1.0-SNAPSHOT |
-| **tylin-http-starter** | HTTP 客户端模块，提供便捷的 HTTP 请求工具 | 1.0-SNAPSHOT |
-| **tylin-request-starter** | 请求处理模块，提供请求日志、参数校验等功能 | 1.0-SNAPSHOT |
-| **tylin-encrypt-starter** | 数据加密模块，提供敏感数据加密解密功能 | 1.0-SNAPSHOT |
-| **tylin-scheduler-starter** | 任务调度模块，提供定时任务管理功能 | 1.0-SNAPSHOT |
-| **tylin-ws-starter** | WebSocket 模块，提供实时通信功能 | 1.0-SNAPSHOT |
-| **tylin-sse-starter** | Server-Sent Events 模块，支持服务端推送 | 1.0-SNAPSHOT |
-| **tylin-workflow-starter** | 工作流模块，提供流程引擎功能 | 1.0-SNAPSHOT |
-| **tylin-eventbus-starter** | 事件总线模块，提供事件发布订阅功能 | 1.0-SNAPSHOT |
-| **tylin-executor-starter** | 线程池管理模块，提供异步任务执行功能 | 1.0-SNAPSHOT |
-
-## 🚀 快速开始
-
-### 环境要求
-
-- JDK 21+
+- Java 25（Maven 编译基线为 `--release 25`）
 - Maven 3.6+
-- Spring Boot 3.2.0+
+- Spring Boot 4.0.0（Spring Framework 7、Spring Security 7）
+- 当前聚合 25 个 Starter 模块
+- 版本：`1.0-SNAPSHOT`
 
-### 安装方式
+## 快速开始
 
-#### 方式一：克隆项目（开发模式）
+### 环境准备
 
 ```bash
-git clone https://github.com/your-org/tylin-starter.git
-cd tylin-starter
-mvn clean install
+java -version
+mvn -version
 ```
 
-#### 方式二：添加依赖（使用模式）
+### 构建项目
 
-在项目的 `pom.xml` 中添加需要的模块依赖：
+```bash
+mvn -U clean verify
+```
+
+使用 JDK 25 编译试验：
+
+```bash
+mvn -Dmaven.compiler.release=25 clean verify
+```
+
+只构建某个模块及其测试：
+
+```bash
+mvn -pl chunyuw-search-starter test
+```
+
+### 引入模块
+
+每个 Starter 都以独立 Maven 坐标发布。以 OpenSearch 搜索模块为例：
 
 ```xml
-<dependency>
-    <groupId>com.tylin.common</groupId>
-    <artifactId>tylin-common-starter</artifactId>
-    <version>1.0-SNAPSHOT</version>
-</dependency>
 
 <dependency>
-    <groupId>com.tylin.data</groupId>
-    <artifactId>tylin-data-starter</artifactId>
+    <groupId>com.chunyuw.search</groupId>
+    <artifactId>chunyuw-search-starter</artifactId>
     <version>1.0-SNAPSHOT</version>
 </dependency>
-
-<!-- 按需添加其他模块 -->
 ```
 
-### 基础配置
+其他模块的坐标、配置和 API 示例请查看对应模块 README。引入 Starter 后，Spring Boot 会根据类路径和配置自动注册可用组件；各模块的专属配置以模块文档为准。
 
-在 `application.yml` 中添加基础配置：
+## 模块目录
+
+| 模块                        | 能力说明                                                                      | 文档                                          |
+|-----------------------------|-------------------------------------------------------------------------------|-----------------------------------------------|
+| `chunyuw-common-starter`    | 通用工具、异常、JSON、Excel、文件、图片视频和数据脱敏                         | [README](chunyuw-common-starter/README.md)    |
+| `chunyuw-data-starter`      | 单库 MySQL、默认 HikariCP、原生 MyBatis、Mapper 扫描注解、会话工厂和事务管理  | [README](chunyuw-data-starter/README.md)      |
+| `chunyuw-security-starter`  | Spring Security、JWT 登录、刷新令牌和 JSON 安全响应                           | [README](chunyuw-security-starter/README.md)  |
+| `chunyuw-jwt-starter`       | JWT 令牌生成、解析和验证                                                      | [README](chunyuw-jwt-starter/README.md)       |
+| `chunyuw-redis-starter`     | Redis 访问、缓存工具、分布式锁和缓存保护                                      | [README](chunyuw-redis-starter/README.md)     |
+| `chunyuw-search-starter`    | OpenSearch 客户端、查询构建、仓库和健康检查                                   | [README](chunyuw-search-starter/README.md)    |
+| `chunyuw-timeseries-starter`| TDengine / InfluxDB 时序数据库抽象、后端切换和统一客户端                         | [README](chunyuw-timeseries-starter/README.md)|
+| `chunyuw-oss-starter`       | 阿里云 OSS、腾讯云 COS 和 MinIO 对象存储                                      | [README](chunyuw-oss-starter/README.md)       |
+| `chunyuw-doc-starter`       | Springdoc/Swagger API 文档自动配置                                            | [README](chunyuw-doc-starter/README.md)       |
+| `chunyuw-http-starter`      | Apache HttpClient 请求封装、连接池、SSL 和文件传输                            | [README](chunyuw-http-starter/README.md)      |
+| `chunyuw-request-starter`   | 请求指纹和防重复提交                                                          | [README](chunyuw-request-starter/README.md)   |
+| `chunyuw-encrypt-starter`   | 请求与响应加密传输                                                            | [README](chunyuw-encrypt-starter/README.md)   |
+| `chunyuw-scheduler-starter` | PowerJob 任务调度集成                                                         | [README](chunyuw-scheduler-starter/README.md) |
+| `chunyuw-ws-starter`        | WebSocket 会话、群组、角色和主题广播                                          | [README](chunyuw-ws-starter/README.md)        |
+| `chunyuw-sse-starter`       | Server-Sent Events 推送和订阅                                                 | [README](chunyuw-sse-starter/README.md)       |
+| `chunyuw-workflow-starter`  | Flowable 流程部署、启动和任务管理                                             | [README](chunyuw-workflow-starter/README.md)  |
+| `chunyuw-eventbus-starter`  | 统一业务事件入口，支持 Spring Boot 本地事件与 MQ 分布式事件自动转发           | [README](chunyuw-eventbus-starter/README.md)  |
+| `chunyuw-mq-starter`        | Kafka 与 RocketMQ 通用 MQ 消息发布/接收                                       | [README](chunyuw-mq-starter/README.md)        |
+| `chunyuw-mqtt-starter`      | 基于 HiveMQ MQTT Client 的 MQTT 5 消息接收                                    | [README](chunyuw-mqtt-starter/README.md)      |
+| `chunyuw-executor-starter`  | Disruptor 异步任务执行和线程池管理                                            | [README](chunyuw-executor-starter/README.md)  |
+| `chunyuw-log-starter`       | Log4j2 异步日志、滚动文件、动态级别和 MDC 链路追踪                            | [README](chunyuw-log-starter/README.md)       |
+| `chunyuw-lock-starter`      | Redisson 可重入分布式锁、自动续期和注解 AOP                                   | [README](chunyuw-lock-starter/README.md)      |
+| `chunyuw-generator-starter` | 基于 CosId 的唯一 ID 和业务场景主键生成，支持 Snowflake/Segment/SegmentChain，号段模式使用 Redis | [README](chunyuw-generator-starter/README.md) |
+| `chunyuw-sso-client-starter` | SSO 用户令牌内省、撤销、刷新与 Bearer Token 资源服务器过滤器 | [README](chunyuw-sso-client-starter/README.md) |
+| `chunyuw-sso-service-starter` | 微服务 client credentials 服务令牌获取、内省与 Redis 缓存 | [README](chunyuw-sso-service-starter/README.md) |
+
+## 配置约定
+
+模块配置通常使用 `app.<module>` 命名空间，具体配置项请以模块 README 和示例 YAML 为准。下面是一个不包含敏感值的通用结构：
 
 ```yaml
 spring:
   application:
-    name: your-application-name
-  profiles:
-    active: dev
+    name: your-application
 
-# 各模块的具体配置请参考对应模块的 README 文档
-```
-
-## 📚 模块详细说明
-
-### tylin-common-starter
-
-通用工具类模块，提供常用的工具类和基础功能。
-
-**主要功能：**
-- 字符串、日期、文件等工具类
-- 异常处理和全局异常处理器
-- 敏感数据脱敏和加密
-- Excel 导入导出
-- JSON 处理
-- 图片视频处理
-
-**快速使用：**
-```java
-import com.tylin.common.util.StringUtils;
-import com.tylin.common.util.DateUtils;
-
-// 字符串工具
-boolean isEmpty = StringUtils.isEmpty("");
-
-// 日期工具
-Date now = DateUtils.getNowDate();
-```
-
-**详细文档：** [tylin-common-starter/README.md](tylin-common-starter/README.md)
-
-### tylin-data-starter
-
-数据源管理模块，基于 MyBatis-Plus 实现。
-
-**主要功能：**
-- 动态数据源切换
-- 多数据源配置
-- 基础实体类和树形实体类
-- 数据权限控制
-- 分表路由和跨表查询
-- 自动填充和逻辑删除
-
-**快速使用：**
-```java
-@Service
-public class UserService {
-    
-    @DS("ds1")  // 切换到指定数据源
-    public List<User> getUsers() {
-        return userMapper.selectList(null);
-    }
-}
-```
-
-**详细文档：** [tylin-data-starter/README.md](tylin-data-starter/README.md)
-
-### tylin-security-starter
-
-安全认证模块，基于 Spring Security 和 JWT。
-
-**主要功能：**
-- JWT Token 认证
-- 刷新 Token 机制
-- JSON 格式错误响应
-- 自动配置和灵活配置
-- RESTful API 支持
-
-**快速使用：**
-```yaml
 app:
   security:
     jwt:
-      secret: your-secret-key
+      secret: ${JWT_SECRET}
       expiration: 3600
-      refresh-expiration: 86400
-```
-
-**详细文档：** [tylin-security-starter/README.md](tylin-security-starter/README.md)
-
-### tylin-redis-starter
-
-Redis 工具模块，提供完整的缓存解决方案。
-
-**主要功能：**
-- 缓存穿透、击穿、雪崩防护
-- 分布式锁
-- Redis 工具类
-- JSON 序列化
-- 配置驱动
-
-**快速使用：**
-```java
-@Autowired
-private RedisUtil redisUtil;
-
-public void cacheData(String key, Object value) {
-    redisUtil.set(key, value, 3600);
-}
-```
-
-**详细文档：** [tylin-redis-starter/README.md](tylin-redis-starter/README.md)
-
-### tylin-elastic-starter
-
-Elasticsearch 集成模块。
-
-**主要功能：**
-- Elasticsearch 客户端封装
-- 便捷的搜索 API
-- 自动配置
-- 健康检查
-
-**详细文档：** [tylin-elastic-starter/README.md](tylin-elastic-starter/README.md)
-
-### tylin-doc-starter
-
-API 文档模块，基于 Swagger。
-
-**主要功能：**
-- 自动生成 API 文档
-- Swagger UI 界面
-- 丰富的配置选项
-- 零配置启动
-
-**详细文档：** [tylin-doc-starter/README.md](tylin-doc-starter/README.md)
-
-### 其他模块
-
-更多模块的详细说明请参考各模块目录下的 README.md 文件。
-
-## 🛠️ 技术栈
-
-- **Java**: 21
-- **Spring Boot**: 3.2.0
-- **Spring Security**: 6.x
-- **MyBatis-Plus**: 3.5.5
-- **Redis**: Lettuce
-- **Elasticsearch**: 8.x
-- **Maven**: 3.6+
-
-## 📁 项目结构
-
-```
-tylin-starter/
-├── tylin-common-starter/          # 通用工具模块
-├── tylin-data-starter/            # 数据源管理模块
-├── tylin-security-starter/        # 安全认证模块
-├── tylin-jwt-starter/             # JWT 模块
-├── tylin-redis-starter/           # Redis 模块
-├── tylin-elastic-starter/         # Elasticsearch 模块
-├── tylin-oss-starter/             # 对象存储模块
-├── tylin-doc-starter/             # API 文档模块
-├── tylin-http-starter/            # HTTP 客户端模块
-├── tylin-request-starter/         # 请求处理模块
-├── tylin-encrypt-starter/         # 数据加密模块
-├── tylin-scheduler-starter/       # 任务调度模块
-├── tylin-ws-starter/              # WebSocket 模块
-├── tylin-sse-starter/             # SSE 模块
-├── tylin-workflow-starter/        # 工作流模块
-├── tylin-eventbus-starter/        # 事件总线模块
-├── tylin-executor-starter/        # 线程池管理模块
-├── pom.xml                        # 父 POM
-└── README.md                      # 项目说明文档
-```
-
-## 🔧 配置说明
-
-### 通用配置
-
-所有模块都支持通过 `application.yml` 进行配置，配置项通常以 `app.{module-name}` 开头。
-
-### 模块配置示例
-
-```yaml
-# 数据源配置
-spring:
-  datasource:
-    ds1:
-      url: jdbc:mysql://localhost:3306/db1
-      username: root
-      password: password
-
-app:
-  datasource:
-    active: ds1
-
-# Redis 配置
-spring:
-  redis:
-    host: localhost
-    port: 6379
-
-app:
   redis:
     enabled: true
-    default-expire-time: 3600
-
-# 安全配置
-app:
-  security:
-    jwt:
-      secret: your-secret-key
-      expiration: 3600
+  opensearch:
+    hosts:
+      - https://opensearch.example.com:9200
+    username: ${OPENSEARCH_USERNAME}
+    password: ${OPENSEARCH_PASSWORD}
+  timeseries:
+    backend: tdengine
+    tdengine:
+      jdbc-url: jdbc:TAOS-WS://localhost:6041/demo
+      username: ${TDENGINE_USERNAME}
+      password: ${TDENGINE_PASSWORD}
+    influxdb:
+      url: http://localhost:8086
+      token: ${INFLUXDB_TOKEN}
+      org: ${INFLUXDB_ORG}
+      bucket: ${INFLUXDB_BUCKET}
+  generator:
+    enabled: true
+    mode: snowflake
+    node-id: 1
+    scenes:
+      order:
+        prefix: ORD
+        date-pattern: yyyyMMdd
+        sequence-width: 18
 ```
 
-更多配置选项请参考各模块的 README 文档。
+OpenSearch 模块当前使用 `chunyuw-search-starter` 坐标、`com.chunyuw.search` 包名和 `app.opensearch`
+配置前缀，详见 [chunyuw-search-starter/README.md](chunyuw-search-starter/README.md)。
 
-## 📖 使用示例
+## 项目结构
 
-### 示例 1：使用通用工具类
-
-```java
-import com.tylin.common.util.StringUtils;
-import com.tylin.common.util.DateUtils;
-
-@Service
-public class ExampleService {
-    
-    public void example() {
-        // 字符串工具
-        String result = StringUtils.format("Hello {}", "World");
-        
-        // 日期工具
-        Date now = DateUtils.getNowDate();
-    }
-}
+```text
+chunyuw-starter/
+├── chunyuw-common-starter/
+├── chunyuw-data-starter/
+├── chunyuw-security-starter/
+├── chunyuw-jwt-starter/
+├── chunyuw-redis-starter/
+├── chunyuw-search-starter/
+├── chunyuw-timeseries-starter/
+├── chunyuw-oss-starter/
+├── chunyuw-doc-starter/
+├── chunyuw-http-starter/
+├── chunyuw-request-starter/
+├── chunyuw-encrypt-starter/
+├── chunyuw-scheduler-starter/
+├── chunyuw-ws-starter/
+├── chunyuw-sse-starter/
+├── chunyuw-workflow-starter/
+├── chunyuw-eventbus-starter/
+├── chunyuw-executor-starter/
+├── chunyuw-log-starter/
+├── chunyuw-lock-starter/
+├── chunyuw-generator-starter/
+├── pom.xml
+└── README.md
 ```
 
-### 示例 2：使用数据源切换
+## LLM 文档与 Skills
 
-```java
-@Service
-public class DataService {
-    
-    @Autowired
-    private UserMapper userMapper;
-    
-    @DS("ds1")
-    public List<User> getUsersFromDs1() {
-        return userMapper.selectList(null);
-    }
-    
-    @DS("ds2")
-    public List<User> getUsersFromDs2() {
-        return userMapper.selectList(null);
-    }
-}
+`LLM-WIKI/` 保存架构、模块 API 和代码片段；`chunyuw-skills/` 按 codegen、starter、security、redis、data、idgen 分类提供
+`skill.json` 和 prompts。模块 API、配置或依赖变更时，请同步维护两处文档资产。
+
+完整模块知识库入口：[`LLM-WIKI/README.md`](LLM-WIKI/README.md)。其中的模块表覆盖根 POM 的全部 25 个 Starter，架构说明见 [
+`LLM-WIKI/architecture.md`](LLM-WIKI/architecture.md)，常用示例见 [`LLM-WIKI/code-snippets/`](LLM-WIKI/code-snippets/)。
+
+## 文档维护约定
+
+新增、删除或重命名 Starter 时，必须同时更新根 `pom.xml`、本 README、`LLM-WIKI/modules/` 模块文档、`LLM-WIKI/README.md` 模块表和相关
+Skills prompt。API、配置前缀、Maven 坐标或外部依赖发生变化时，应在同一提交中更新对应文档与示例，并执行链接、JSON、编码和
+`git diff --check` 校验。文档示例只能使用环境变量占位符，禁止提交真实密码、密钥或令牌。
+
+## 开发与验证
+
+提交文档或代码变更前，建议至少执行：
+
+```bash
+mvn clean verify
+git diff --check
 ```
 
-### 示例 3：使用 Redis 缓存
+项目默认使用 JDK 25 编译。外部数据库、消息队列、Redis、OpenSearch、对象存储和工作流引擎的真实服务集成测试，需要在具备相应基础设施的环境中单独验证。
 
-```java
-@Service
-public class CacheService {
-    
-    @Autowired
-    private RedisUtil redisUtil;
-    
-    public void cacheUser(Long userId, User user) {
-        redisUtil.set("user:" + userId, user, 3600);
-    }
-    
-    public User getUser(Long userId) {
-        return redisUtil.get("user:" + userId, User.class);
-    }
-}
-```
+## 贡献
 
-## 🤝 贡献指南
+提交变更时请同步更新受影响模块的 README 和示例，保持 Maven 坐标、包名、配置前缀与源码一致；不要在文档、测试或提交内容中写入真实密码、令牌或其他敏感信息。
 
-欢迎贡献代码！请遵循以下步骤：
+## 许可证
 
-1. Fork 本仓库
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 开启 Pull Request
-
-### 代码规范
-
-- 遵循 Java 编码规范
-- 使用 4 个空格缩进
-- 编写单元测试
-- 更新相关文档
-
-## 📝 版本历史
-
-### v1.0-SNAPSHOT (当前版本)
-
-- 初始版本发布
-- 包含 17 个功能模块
-- 支持 Spring Boot 3.2.0
-- 支持 JDK 21
-
-## 📄 许可证
-
-本项目采用 [MIT License](LICENSE) 许可证。
-
-## 🙏 致谢
-
-感谢所有为这个项目做出贡献的开发者！
-
-## 📮 联系方式
-
-如有问题或建议，请通过以下方式联系：
-
-- 提交 Issue: [GitHub Issues](https://github.com/your-org/tylin-starter/issues)
-- 邮箱: your-email@example.com
-
-## 🔗 相关链接
-
-- [Spring Boot 官方文档](https://spring.io/projects/spring-boot)
-- [MyBatis-Plus 官方文档](https://baomidou.com/)
-- [Spring Security 官方文档](https://spring.io/projects/spring-security)
-
----
-
-**注意：** 本项目仍在积极开发中，API 可能会发生变化。建议在生产环境使用前仔细测试。
+本项目采用 MIT License，具体以仓库中的许可证文件为准。
