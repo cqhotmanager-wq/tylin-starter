@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             typeLanguage="http://www.w3.org/2001/XMLSchema"
+             expressionLanguage="http://www.w3.org/1999/XPath"
+             targetNamespace="http://flowable.org/bpmn"
+             xsi:schemaLocation="http://www.omg.org/spec/BPMN/20100524/MODEL http://www.omg.org/spec/BPMN/2.0/20100501/BPMN20.xsd">
+
+    <process id="simpleProcess" name="简单审批流程" isExecutable="true">
+
+        <startEvent id="startEvent" name="开始"/>
+
+        <userTask id="managerApproval" name="经理审批" flowable:assignee="manager">
+            <documentation>经理审批任务</documentation>
+        </userTask>
+
+        <endEvent id="endEvent" name="结束"/>
+
+        <sequenceFlow id="flow1" sourceRef="startEvent" targetRef="managerApproval"/>
+        <sequenceFlow id="flow2" sourceRef="managerApproval" targetRef="endEvent"/>
+
+    </process>
+
+</definitions>

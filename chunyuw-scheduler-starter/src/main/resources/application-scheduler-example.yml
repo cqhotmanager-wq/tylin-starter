@@ -1,0 +1,57 @@
+# 调度器示例配置
+chunyuw:
+  scheduler:
+    # 是否启用调度器
+    enabled: true
+    
+    # PowerJob配置
+    powerjob:
+      # 是否启用PowerJob
+      enabled: true
+      # PowerJob服务器地址
+      server-address: 127.0.0.1:7700
+      # 应用名称
+      app-name: chunyuw-scheduler
+      # Worker端口
+      port: 27777
+      # 最大工作线程数
+      max-worker-count: 4
+      # 应用类型
+      app-type: powerjob-worker
+      # 是否启用测试模式
+      test-mode: false
+    
+    # 简单定时任务配置
+    simple-task:
+      # 是否启用简单定时任务
+      enabled: true
+      # 线程池大小
+      thread-pool-size: 5
+      # 线程名称前缀
+      thread-name-prefix: simple-scheduler-
+      # 等待任务完成关闭
+      wait-for-tasks-to-complete-on-shutdown: true
+      # 等待终止时间（秒）
+      await-termination-seconds: 30
+      # 是否允许核心线程超时
+      allow-core-thread-time-out: true
+      # 核心线程超时时间（秒）
+      core-thread-time-out: 60
+
+# 日志配置
+logging:
+  level:
+    com.chunyuw.scheduler: DEBUG
+    tech.powerjob: DEBUG
+    org.springframework.scheduling: DEBUG
+
+# 服务器配置
+server:
+  port: 8080
+  servlet:
+    context-path: /
+
+# Spring配置
+spring:
+  application:
+    name: chunyuw-scheduler-example

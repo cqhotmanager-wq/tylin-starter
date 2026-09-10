@@ -1,0 +1,3 @@
+com.chunyuw.scheduler.config.SchedulerAutoConfiguration
+com.chunyuw.scheduler.config.PowerJobConfig
+

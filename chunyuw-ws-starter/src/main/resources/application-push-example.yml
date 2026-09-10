@@ -1,0 +1,62 @@
+# 推送服务示例配置
+app:
+  ws:
+    # 是否启用推送服务
+    enabled: true
+    
+    # WebSocket配置
+    websocket:
+      # 是否启用WebSocket
+      enabled: true
+      # WebSocket端点路径
+      endpoint: /ws
+      # 允许的源
+      allowed-origins: [ "*" ]
+      # 心跳间隔（毫秒）
+      heartbeat-interval: 30000
+      # 连接超时时间（毫秒）
+      connection-timeout: 60000
+      # 最大消息大小
+      max-message-size: 65536
+      # 最大文本消息缓冲区大小
+      max-text-message-buffer-size: 8192
+      # 最大二进制消息缓冲区大小
+      max-binary-message-buffer-size: 8192
+    
+    # SSE配置
+    sse:
+      # 是否启用SSE
+      enabled: true
+      # SSE端点路径
+      endpoint: /sse
+      # 连接超时时间（毫秒）
+      connection-timeout: 300000
+      # 重连间隔（毫秒）
+      reconnect-interval: 1000
+      # 最大重连次数
+      max-reconnect-attempts: 5
+      # 心跳间隔（毫秒）
+      heartbeat-interval: 30000
+    
+    # 消息队列配置
+    message-queue:
+      # 是否启用消息队列
+      enabled: false
+      # 消息队列类型：memory, redis, rabbitmq, kafka
+      type: memory
+      # 消息队列名称
+      queue-name: push-message-queue
+      # 消息过期时间（秒）
+      message-expire-time: 3600
+
+# 日志配置
+logging:
+  level:
+    com.chunyuw.ws: DEBUG
+    org.springframework.web.socket: DEBUG
+
+# 服务器配置
+server:
+  port: 8080
+  servlet:
+    context-path: /

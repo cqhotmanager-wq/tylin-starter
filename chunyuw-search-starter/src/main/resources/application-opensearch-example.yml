@@ -1,0 +1,9 @@
+# OpenSearch 配置示例
+app:
+  opensearch:
+    hosts:
+      - http://localhost:9200
+    connect-timeout: 5000
+    socket-timeout: 60000
+    max-conn-total: 100
+    max-conn-per-route: 100

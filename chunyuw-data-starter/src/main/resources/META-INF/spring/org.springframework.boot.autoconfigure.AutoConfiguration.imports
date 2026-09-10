@@ -1,0 +1,2 @@
+com.chunyuw.data.autoconfigure.DataSourceAutoConfiguration
+com.chunyuw.data.autoconfigure.MybatisAutoConfiguration

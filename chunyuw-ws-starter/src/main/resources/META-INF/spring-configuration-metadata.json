@@ -1,0 +1,137 @@
+{
+  "groups": [
+    {
+      "name": "chunyuw.ws",
+      "type": "com.chunyuw.ws.config.PushServiceProperties",
+      "sourceType": "com.chunyuw.ws.config.PushServiceProperties"
+    },
+    {
+      "name": "chunyuw.ws.websocket",
+      "type": "com.chunyuw.ws.config.WebSocketProperties",
+      "sourceType": "com.chunyuw.ws.config.WebSocketProperties"
+    },
+    {
+      "name": "chunyuw.ws.sse",
+      "type": "com.chunyuw.ws.config.SseProperties",
+      "sourceType": "com.chunyuw.ws.config.SseProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "chunyuw.ws.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用推送服务",
+      "defaultValue": true
+    },
+    {
+      "name": "chunyuw.ws.websocket.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用WebSocket服务",
+      "defaultValue": true
+    },
+    {
+      "name": "chunyuw.ws.websocket.endpoint",
+      "type": "java.lang.String",
+      "description": "WebSocket端点路径",
+      "defaultValue": "/ws"
+    },
+    {
+      "name": "chunyuw.ws.websocket.allowed-origins",
+      "type": "java.lang.String[]",
+      "description": "允许的源",
+      "defaultValue": [
+        "*"
+      ]
+    },
+    {
+      "name": "chunyuw.ws.websocket.heartbeat-interval",
+      "type": "java.lang.Long",
+      "description": "心跳间隔（毫秒）",
+      "defaultValue": 30000
+    },
+    {
+      "name": "chunyuw.ws.websocket.connection-timeout",
+      "type": "java.lang.Long",
+      "description": "连接超时时间（毫秒）",
+      "defaultValue": 60000
+    },
+    {
+      "name": "chunyuw.ws.websocket.max-message-size",
+      "type": "java.lang.Integer",
+      "description": "最大消息大小",
+      "defaultValue": 65536
+    },
+    {
+      "name": "chunyuw.ws.websocket.max-text-message-buffer-size",
+      "type": "java.lang.Integer",
+      "description": "最大文本消息缓冲区大小",
+      "defaultValue": 8192
+    },
+    {
+      "name": "chunyuw.ws.websocket.max-binary-message-buffer-size",
+      "type": "java.lang.Integer",
+      "description": "最大二进制消息缓冲区大小",
+      "defaultValue": 8192
+    },
+    {
+      "name": "chunyuw.ws.sse.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用SSE服务",
+      "defaultValue": true
+    },
+    {
+      "name": "chunyuw.ws.sse.endpoint",
+      "type": "java.lang.String",
+      "description": "SSE端点路径",
+      "defaultValue": "/sse"
+    },
+    {
+      "name": "chunyuw.ws.sse.connection-timeout",
+      "type": "java.lang.Long",
+      "description": "连接超时时间（毫秒）",
+      "defaultValue": 300000
+    },
+    {
+      "name": "chunyuw.ws.sse.reconnect-interval",
+      "type": "java.lang.Long",
+      "description": "重连间隔（毫秒）",
+      "defaultValue": 1000
+    },
+    {
+      "name": "chunyuw.ws.sse.max-reconnect-attempts",
+      "type": "java.lang.Integer",
+      "description": "最大重连次数",
+      "defaultValue": 5
+    },
+    {
+      "name": "chunyuw.ws.sse.heartbeat-interval",
+      "type": "java.lang.Long",
+      "description": "心跳间隔（毫秒）",
+      "defaultValue": 30000
+    },
+    {
+      "name": "chunyuw.ws.message-queue.enabled",
+      "type": "java.lang.Boolean",
+      "description": "是否启用消息队列",
+      "defaultValue": false
+    },
+    {
+      "name": "chunyuw.ws.message-queue.type",
+      "type": "java.lang.String",
+      "description": "消息队列类型：memory, redis, rabbitmq, kafka",
+      "defaultValue": "memory"
+    },
+    {
+      "name": "chunyuw.ws.message-queue.queue-name",
+      "type": "java.lang.String",
+      "description": "消息队列名称",
+      "defaultValue": "push-message-queue"
+    },
+    {
+      "name": "chunyuw.ws.message-queue.message-expire-time",
+      "type": "java.lang.Long",
+      "description": "消息过期时间（秒）",
+      "defaultValue": 3600
+    }
+  ]
+}

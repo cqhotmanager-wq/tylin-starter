@@ -1,0 +1,72 @@
+{
+  "groups": [
+    {
+      "name": "app.generator",
+      "type": "com.chunyuw.generator.config.IdProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "app.generator.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true
+    },
+    {
+      "name": "app.generator.mode",
+      "type": "java.lang.String",
+      "defaultValue": "snowflake"
+    },
+    {
+      "name": "app.generator.node-id",
+      "type": "java.lang.Integer",
+      "defaultValue": 0
+    },
+    {
+      "name": "app.generator.clock-backwards",
+      "type": "java.lang.String",
+      "defaultValue": "exception"
+    },
+    {
+      "name": "app.generator.max-batch-size",
+      "type": "java.lang.Integer",
+      "defaultValue": 100
+    },
+    {
+      "name": "app.generator.segment-step",
+      "type": "java.lang.Long",
+      "defaultValue": 1000
+    },
+    {
+      "name": "app.generator.scenes",
+      "type": "java.util.Map"
+    },
+    {
+      "name": "app.generator.scenes.*.prefix",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "app.generator.scenes.*.suffix",
+      "type": "java.lang.String"
+    },
+    {
+      "name": "app.generator.scenes.*.date-pattern",
+      "type": "java.lang.String",
+      "defaultValue": "yyyyMMdd"
+    },
+    {
+      "name": "app.generator.scenes.*.separator",
+      "type": "java.lang.String",
+      "defaultValue": "-"
+    },
+    {
+      "name": "app.generator.scenes.*.sequence-width",
+      "type": "java.lang.Integer",
+      "defaultValue": 0
+    },
+    {
+      "name": "app.generator.scenes.*.enabled",
+      "type": "java.lang.Boolean",
+      "defaultValue": true
+    }
+  ]
+}
